@@ -1,0 +1,107 @@
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
+import { addToCart } from '@/lib/supabase/cart'
+import { createClient } from '@/lib/supabase/client'
+
+interface StickyHeaderProps {
+  title: string
+  price: number
+  compareAtPrice: number | null
+  productId: string
+  productImage: string
+  brand?: string
+  variantId?: string
+}
+
+export function StickyHeader({
+  title,
+  price,
+  compareAtPrice,
+  productId,
+  productImage,
+  brand,
+  variantId,
+}: StickyHeaderProps) {
+  const router = useRouter()
+  const saveAmount = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0
+
+  const handleBuyNow = async () => {
+    try {
+      // Check if user is logged in
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+      
+      if (!user) {
+        toast.error('Please sign in', {
+          description: 'You need to be logged in to add items to cart'
+        })
+        return
+      }
+      
+      if (!variantId) {
+        toast.error('Product variant not found')
+        return
+      }
+      
+      await addToCart({
+        product_id: productId,
+        variant_id: variantId,
+        title,
+        price,
+        compare_at_price: compareAtPrice,
+        image: productImage,
+        quantity: 1,
+        brand
+      })
+      
+      window.dispatchEvent(new Event('cartUpdated'))
+      
+      toast.success('Added to cart')
+      router.push('/cart')
+    } catch (error) {
+      console.error('Error adding to cart:', error)
+      toast.error('Failed to add to cart')
+    }
+  }
+
+  return (
+    <div className="sticky top-26 z-40 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between min-h-[56px] sm:h-16 gap-2 sm:gap-4 py-2 sm:py-0">
+          {/* Title — truncated on mobile */}
+          <h1 className="font-bold text-sm sm:text-xl text-black line-clamp-1 flex-1 min-w-0">{title}</h1>
+
+          {/* Price and Buy Button */}
+          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2">
+              {/* Save badge — hidden on mobile to save space */}
+              {saveAmount > 0 && (
+                <span className="hidden sm:inline text-sm text-green-600 font-medium">
+                  Save ₹{saveAmount.toLocaleString('en-IN')}
+                </span>
+              )}
+              {/* Strikethrough — hidden on mobile */}
+              {compareAtPrice && compareAtPrice > price && (
+                <span className="hidden sm:inline text-sm text-gray-400 line-through">
+                  ₹{compareAtPrice.toLocaleString('en-IN')}
+                </span>
+              )}
+              <span className="text-base sm:text-xl font-bold text-black whitespace-nowrap">
+                ₹{price.toLocaleString('en-IN')}
+              </span>
+            </div>
+            <Button 
+              onClick={handleBuyNow}
+              className="bg-red-600 hover:bg-red-700 text-white font-semibold text-xs sm:text-sm px-3 sm:px-6"
+            >
+              Buy Now
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

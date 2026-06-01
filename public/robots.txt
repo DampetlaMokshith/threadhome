@@ -1,0 +1,13 @@
+# ThreadHome Robots.txt
+# https://www.robotstxt.org/robotstxt.html
+
+User-agent: *
+Allow: /
+
+# Disallow admin/studio paths
+Disallow: /studio
+Disallow: /studio/
+Disallow: /api/
+
+# Sitemap
+Sitemap: https://threadhome.vercel.app/sitemap.xml
