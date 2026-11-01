@@ -72,30 +72,30 @@ export function StickyHeader({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between min-h-[56px] sm:h-16 gap-2 sm:gap-4 py-2 sm:py-0">
           {/* Title — truncated on mobile */}
-          <h1 className="font-bold text-sm sm:text-xl text-black line-clamp-1 flex-1 min-w-0">{title}</h1>
+          <h1 className="type-link text-foreground line-clamp-1 flex-1 min-w-0">{title}</h1>
 
           {/* Price and Buy Button */}
           <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
             <div className="flex items-center gap-1 sm:gap-2">
               {/* Save badge — hidden on mobile to save space */}
               {saveAmount > 0 && (
-                <span className="hidden sm:inline text-sm text-green-600 font-medium">
+                <span className="type-small-body hidden sm:inline text-green-600">
                   Save ₹{saveAmount.toLocaleString('en-IN')}
                 </span>
               )}
               {/* Strikethrough — hidden on mobile */}
               {compareAtPrice && compareAtPrice > price && (
-                <span className="hidden sm:inline text-sm text-gray-400 line-through">
+                <span className="type-small-body-14 hidden sm:inline text-gray-400 line-through">
                   ₹{compareAtPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="text-base sm:text-xl font-bold text-black whitespace-nowrap">
+              <span className="type-large-body text-foreground whitespace-nowrap">
                 ₹{price.toLocaleString('en-IN')}
               </span>
             </div>
             <Button 
               onClick={handleBuyNow}
-              className="bg-red-600 hover:bg-red-700 text-white font-semibold text-xs sm:text-sm px-3 sm:px-6"
+              className="type-small-body bg-red-600 hover:bg-red-700 text-white px-3 sm:px-6"
             >
               Buy Now
             </Button>

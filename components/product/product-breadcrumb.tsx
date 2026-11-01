@@ -94,7 +94,7 @@ export function ProductBreadcrumb({
   return (
     <div className="hidden sm:block">
       <Breadcrumb className="-mt-8 sm:-mt-12 mb-4">
-        <BreadcrumbList className="text-xs sm:text-sm flex-wrap">
+        <BreadcrumbList className="type-small-body-14 flex-wrap">
           <BreadcrumbItem>
             <BreadcrumbLink asChild>
               <Link href="/">Home</Link>

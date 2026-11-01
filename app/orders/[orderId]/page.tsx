@@ -116,7 +116,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
             
             <div className="flex items-start justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-black mb-2">
+                <h1 className="text-3xl font-semibold text-black mb-2">
                   Order {order.order_number}
                 </h1>
                 <p className="text-gray-600">
@@ -161,7 +161,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
               {/* Delivery Estimate */}
               <div className="p-6">
                 <h3 className="font-semibold text-black mb-2">Delivery Estimate</h3>
-                <p className="text-2xl font-bold text-black">{estimatedDelivery}</p>
+                <p className="text-2xl font-semibold text-black">{estimatedDelivery}</p>
               </div>
 
               <Separator />
@@ -181,7 +181,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
 
               {/* Items Ordered */}
               <div className="p-6">
-                <h2 className="text-xl font-bold text-black mb-4">Items Ordered</h2>
+                <h2 className="text-xl font-semibold text-black mb-4">Items Ordered</h2>
                 <div className="space-y-4">
                   {order.items?.map((item) => (
                     <div key={item.id} className="flex gap-4 pb-4 border-b border-gray-200 last:border-0 last:pb-0">
@@ -216,7 +216,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
 
                       {/* Price */}
                       <div className="text-right">
-                        <p className="font-bold text-black">
+                        <p className="font-semibold text-black">
                           {formatCurrency(item.total, order.currency)}
                         </p>
                         <p className="text-sm text-gray-500">
@@ -315,7 +315,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 transition={{ duration: 0.3, delay: 0.2 }}
                 className="bg-white border border-gray-200 p-6 sticky top-24"
               >
-                <h2 className="text-xl font-bold text-black mb-6">Order Summary</h2>
+                <h2 className="text-xl font-semibold text-black mb-6">Order Summary</h2>
 
                 <div className="space-y-4 mb-6">
                   <div className="flex justify-between text-gray-700">
@@ -353,7 +353,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
 
                   <Separator />
 
-                  <div className="flex justify-between text-lg font-bold text-black">
+                  <div className="flex justify-between text-lg font-semibold text-black">
                     <span>Total</span>
                     <span>{formatCurrency(order.total_amount, order.currency)}</span>
                   </div>

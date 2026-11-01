@@ -117,7 +117,7 @@ export function Connect() {
 
                 <div className="-mt-20 flex h-full flex-col justify-center p-2 md:-mt-4 md:ml-10 md:w-[400px]">
                   <div className="flex flex-col items-left">
-                    <h3 className="mt-6 pb-1 font-bold ">
+                    <h3 className="mt-6 pb-1 font-semibold ">
                       <span className="text-2xl md:text-4xl">
                         Need Help?
                       </span>

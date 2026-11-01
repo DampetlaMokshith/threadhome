@@ -66,13 +66,13 @@ const Card = ({ card }: { card: CardT }) => (
       <img className="size-11 rounded-full object-cover" src={card.image} alt={card.name} />
       <div className="flex flex-col">
         <div className="flex items-center gap-1">
-          <p className="font-medium">{card.name}</p>
+          <p className="type-small-body text-black">{card.name}</p>
           <VerifyIcon />
         </div>
-        <span className="text-xs text-slate-500">{card.handle}</span>
+        <span className="type-body-12-400 text-slate-500">{card.handle}</span>
       </div>
     </div>
-    <p className="text-sm pt-4 text-gray-800">
+    <p className="type-small-body-14 pt-4 text-gray-800">
       {card.review}
     </p>
   </div>

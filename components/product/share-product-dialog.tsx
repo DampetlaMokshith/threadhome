@@ -75,7 +75,7 @@ export function ShareProductDialog({ productTitle, productImage, productUrl }: S
             <div className="space-y-6">
               <div>
                 
-                <h2 className="text-lg text-black font-bold">{productTitle}</h2>
+                <h2 className="text-lg text-black font-semibold">{productTitle}</h2>
               </div>
 
               {/* Product Link */}

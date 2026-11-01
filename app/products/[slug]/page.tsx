@@ -27,38 +27,20 @@ interface ProductPageProps {
 }
 
 // Get product data from Sanity
-// NOTE: Images are NOT fetched here - they come from Shopify Storefront API
-// This query gets: title, description, features, specs, FAQs, pricing, etc.
 async function getProductData(slug: string) {
   try {
     const product = await client.fetch(getProductBySlugQuery(slug))
     return product
   } catch (error) {
-    console.error('Error fetching product:', error);
+    console.error('Error fetching product:', error)
     return null
   }
 }
 
 export default async function ProductPage({ params }: ProductPageProps) {
-  // Await params in Next.js 15+
   const { slug } = await params
 
-  // ==========================================
-  // DATA FETCHING STRATEGY
-  // ==========================================
-  // 1. Product Content (from Sanity):
-  //    - Title, description, features, specs, FAQs
-  //    - Brand, category, tags, ratings
-  //    - Warranty, delivery, support info
-  //    - Shopify product reference (for handle & pricing)
-  //
-  // 2. Product Images (from Shopify Storefront API):
-  //    - Fetched directly using the product handle
-  //    - High-quality media from Shopify CDN
-  //    - Supports multiple images for carousel
-  // ==========================================
-
-  // Fetch product data from Sanity (everything except images)
+  // Fetch base product data from Sanity
   const product = await getProductData(slug)
 
   if (!product) {
@@ -66,42 +48,36 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   // Get Shopify handle for fetching media from Shopify Storefront API
-  // Sanity Connect stores the handle in store.slug.current
   const shopifyHandle = 
     product.shopifyProduct?.store?.slug?.current || 
     product.slug?.current
 
-  // Fetch product media from Shopify Storefront API
+  // Parallel fetch: Shopify media + Sanity reviews simultaneously
+  const [productMedia, reviewsData] = await Promise.all([
+    shopifyHandle
+      ? getProductMediaByHandle(shopifyHandle).catch(() => null)
+      : Promise.resolve(null),
+    client.fetch(getProductReviewsQuery(product._id)).catch(() => []),
+  ])
+
   let images: ProductImage[] = []
 
-  if (shopifyHandle) {
-    try {
-      const productMedia = await getProductMediaByHandle(shopifyHandle)
-      
-      if (productMedia) {
-        // Get media items from nodes
-        const mediaItems = productMedia.media?.nodes ?? []
-        
-        // Filter for MediaImage items and extract images
-        const imageItems = mediaItems
-          .filter((m) => m.__typename === 'MediaImage' && m.image)
-          .map((m) => m.image!)
-        
-        // Convert to ProductImage format
-        images = imageItems.map((img, index) => ({
-          id: `${index}`,
-          url: img.url,
-          altText: img.altText ?? product.title,
-          width: img.width,
-          height: img.height,
-        }))
-      }
-    } catch {
-      // Error fetching media, will use placeholder below
-    }
+  if (productMedia) {
+    const mediaItems = productMedia.media?.nodes ?? []
+    const imageItems = mediaItems
+      .filter((m) => m.__typename === 'MediaImage' && m.image)
+      .map((m) => m.image!)
+
+    images = imageItems.map((img, index) => ({
+      id: `${index}`,
+      url: img.url,
+      altText: img.altText ?? product.title,
+      width: img.width,
+      height: img.height,
+    }))
   }
 
-  // If no images found, use a placeholder so the carousel doesn't break
+  // If no images found, use placeholder
   if (images.length === 0) {
     images = [{
       id: 'placeholder',
@@ -118,21 +94,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const compareAtPrice = firstVariant?.compareAtPrice || null
   const variantId = firstVariant?.gid || product.shopifyProduct?.store?.variants?.[0]?.store?.gid || ''
 
-  // Parse tags from comma-separated string (Shopify format)
+  // Parse tags
   const tags = product.shopifyProduct?.store?.tags 
     ? product.shopifyProduct.store.tags.split(',').map((t: string) => t.trim()).filter(Boolean)
     : []
 
-  // Fetch reviews for this product
-  const reviews = await client.fetch(getProductReviewsQuery(product._id))
-  
-  // Calculate average rating and total reviews from fetched reviews
+  const reviews = Array.isArray(reviewsData) ? reviewsData : []
   const totalReviews = reviews.length
   const averageRating = totalReviews > 0 
     ? reviews.reduce((sum: number, r: { rating: number }) => sum + r.rating, 0) / totalReviews 
     : 0
 
-  // Add reviews data to product
   const productWithReviews = {
     ...product,
     reviews: reviews.map((review: { comment: string; reviewImages: unknown[]; [key: string]: unknown }) => ({
@@ -144,7 +116,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
     totalReviews,
   }
 
-  // Construct full product URL for sharing
   const productUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/products/${slug}`
 
   return (
@@ -162,7 +133,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
         variantId={variantId}
       />
 
-      {/* Main content with proper padding to account for fixed navbar */}
       <main className="pt-14 pb-16 sm:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}

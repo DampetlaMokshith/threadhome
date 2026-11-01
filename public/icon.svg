@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32" fill="none">
+  <style>
+    .cabinet-doors { fill: #939393; }
+    .cabinet-black { fill: #000000; }
+    .cabinet-black-stroke { stroke: #000000; }
+    @media (prefers-color-scheme: dark) {
+      .cabinet-black { fill: #ffffff; }
+      .cabinet-black-stroke { stroke: #ffffff; }
+    }
+  </style>
+  <!-- Left Door -->
+  <path
+    class="cabinet-doors"
+    d="M6 2.5H11.2C11.45 2.5 11.6 2.65 11.6 2.9V14.1C11.6 14.35 11.45 14.5 11.2 14.5H2.4C2.15 14.5 2 14.35 2 14.1V6.5C2 4.29 3.79 2.5 6 2.5Z"
+  />
+  <!-- Right Door -->
+  <path
+    class="cabinet-doors"
+    d="M12.4 2.9C12.4 2.65 12.55 2.5 12.8 2.5H18C20.21 2.5 22 4.29 22 6.5V14.1C22 14.35 21.85 14.5 21.6 14.5H12.8C12.55 14.5 12.4 14.35 12.4 14.1V2.9Z"
+  />
+  <!-- Left Handle -->
+  <rect class="cabinet-black" x="8.3" y="7.1" width="1.4" height="2.5" rx="0.7" />
+  <!-- Right Handle -->
+  <rect class="cabinet-black" x="14.3" y="7.1" width="1.4" height="2.5" rx="0.7" />
+  <!-- Bottom Frame / Cradle -->
+  <path
+    class="cabinet-black-stroke"
+    d="M2.35 14.5V15.6C2.35 16.65 3.2 17.5 4.25 17.5H19.75C20.8 17.5 21.65 16.65 21.65 15.6V14.5"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Left Leg -->
+  <path
+    class="cabinet-black-stroke"
+    d="M5.8 17.5L4.7 21"
+    stroke-width="1.8"
+    stroke-linecap="round"
+  />
+  <!-- Right Leg -->
+  <path
+    class="cabinet-black-stroke"
+    d="M18.2 17.5L19.3 21"
+    stroke-width="1.8"
+    stroke-linecap="round"
+  />
+</svg>

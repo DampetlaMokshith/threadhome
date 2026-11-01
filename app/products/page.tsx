@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import { getAllProductsQuery } from '@/sanity/lib/queries'
 import { fetchSanity } from '@/sanity/lib/fetch'
 import Navbar from '@/components/layout/navbar'
@@ -48,7 +47,6 @@ export default function ProductsPage() {
 
     switch (sortBy) {
       case 'newest':
-        // Sort by _id (newer documents have higher IDs in most cases)
         sorted.sort((a, b) => {
           const idA = parseInt(a._id) || 0
           const idB = parseInt(b._id) || 0
@@ -77,7 +75,6 @@ export default function ProductsPage() {
         })
         break
       default:
-        // Default order - featured first, then by publish date
         sorted.sort((a, b) => {
           if (a.isFeatured && !b.isFeatured) return -1
           if (!a.isFeatured && b.isFeatured) return 1
@@ -111,10 +108,10 @@ export default function ProductsPage() {
           <div className="text-center py-20">
             <div className="max-w-md mx-auto">
               <div className="text-6xl mb-4">📦</div>
-              <h2 className="text-2xl font-semibold text-black mb-2">
+              <h2 className="type-title text-foreground mb-2">
                 No Products Yet
               </h2>
-              <p className="text-gray-600">
+              <p className="type-body text-gray-600">
                 Products will appear here once they are added to your catalog.
               </p>
             </div>
@@ -132,11 +129,11 @@ export default function ProductsPage() {
         {/* Page Header with Sorting */}
         <div className="mb-8 sm:mb-12">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
-            <h1 className="text-3xl sm:text-4xl font-bold text-black">
+            <h1 className="type-h1 text-foreground">
               All Products
             </h1>
             <div className="flex items-center gap-4">
-              <p className="text-xs sm:text-sm text-gray-500 font-bold whitespace-nowrap">
+              <p className="type-small-body text-gray-500 whitespace-nowrap">
                 {sortedProducts.length} {sortedProducts.length === 1 ? 'product' : 'products'}
               </p>
               <Select value={sortBy} onValueChange={(value: SortOption) => setSortBy(value)}>
@@ -155,30 +152,14 @@ export default function ProductsPage() {
           </div>
         </div>
 
-        {/* Products Grid with Animation */}
-        <motion.div 
-          layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {sortedProducts.map((product: Product) => (
-              <motion.div
-                key={product._id}
-                layout
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.8 }}
-                transition={{
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 30
-                }}
-              >
-                <ProductCard product={product} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {/* Products Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
+          {sortedProducts.map((product: Product) => (
+            <div key={product._id} className="transition-opacity duration-200">
+              <ProductCard product={product} />
+            </div>
+          ))}
+        </div>
       </main>
       <Footer />
     </div>

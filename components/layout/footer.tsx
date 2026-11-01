@@ -75,12 +75,12 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
   }
 
   return (
-    <footer className="bg-white text-black">
+    <footer className="bg-white text-foreground">
       {/* Product Images Catalog Section - Only shown on homepage */}
       {showProductCatalog && (
         <div className="relative">
           <div className="text-center py-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-black">
+            <h2 className="type-h2 text-foreground">
               Product Images Catalog
             </h2>
           </div>
@@ -99,8 +99,8 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
             {/* Left Side - Stay in Know */}
             <div className="space-y-6">
               <div>
-                <h3 className="text-2xl font-bold text-black mb-2">Stay in the know</h3>
-                <p className="text-gray-600 text-sm">
+                <h3 className="type-title text-foreground mb-2">Stay in the know</h3>
+                <p className="type-small-body-14 text-gray-600">
                   Subscribe to get special offers, free giveaways, and updates.
                 </p>
               </div>
@@ -126,7 +126,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
               {/* Globe Component */}
               <div className="relative flex max-w-lg items-center justify-center overflow-hidden border bg-white px-6 py-10 sm:px-10 md:px-16 lg:px-20 min-h-[260px] sm:min-h-[300px] md:min-h-[360px] mx-auto lg:mx-0">
-                <span className="pointer-events-none absolute top-2 sm:top-4 md:top-6 z-0 bg-gradient-to-b from-black to-gray-300/80 bg-clip-text text-center text-5xl sm:text-6xl md:text-7xl leading-none font-bold whitespace-pre-wrap text-transparent">
+                <span className="pointer-events-none absolute top-2 sm:top-4 md:top-6 z-0 bg-gradient-to-b from-black to-gray-300/80 bg-clip-text text-center text-5xl sm:text-6xl md:text-7xl leading-none font-semibold whitespace-pre-wrap text-transparent">
                   ACROSS
                 </span>
                 <Globe className="absolute inset-0 z-10 translate-y-5 sm:translate-y-7" />
@@ -138,13 +138,13 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-8">
               {/* All Products */}
               <div>
-                <h3 className="font-semibold text-black mb-4">All Products</h3>
+                <h3 className="type-link text-foreground mb-4">All Products</h3>
                 <ul className="space-y-2">
                   {products.map((product) => (
                     <li key={product._id}>
                       <Link 
                         href={`/products/${product.slug}`} 
-                        className="text-gray-400 hover:text-black transition-colors text-sm line-clamp-1"
+                        className="type-small-body-14 text-gray-400 hover:text-black transition-colors line-clamp-1"
                       >
                         {product.title}
                       </Link>
@@ -155,13 +155,13 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
               {/* Brands */}
               <div>
-                <h3 className="font-semibold text-black mb-4">Brands</h3>
+                <h3 className="type-link text-foreground mb-4">Brands</h3>
                 <ul className="space-y-2">
                   {brands.map((brand) => (
                     <li key={brand._id}>
                       <Link 
                         href={`/brands/${brand.slug}`} 
-                        className="text-gray-400 hover:text-black transition-colors text-sm"
+                        className="type-small-body-14 text-gray-400 hover:text-black transition-colors"
                       >
                         {brand.name}
                       </Link>
@@ -172,13 +172,13 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
               {/* Categories */}
               <div>
-                <h3 className="font-semibold text-black mb-4">Categories</h3>
+                <h3 className="type-link text-foreground mb-4">Categories</h3>
                 <ul className="space-y-2">
                   {categories.map((category) => (
                     <li key={category._id}>
                       <Link 
                         href={`/categories/${category.slug}`} 
-                        className="text-gray-400 hover:text-black transition-colors text-sm"
+                        className="type-small-body-14 text-gray-400 hover:text-black transition-colors"
                       >
                         {category.name}
                       </Link>
@@ -189,20 +189,20 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
               {/* Account */}
               <div>
-                <h3 className="font-semibold text-black mb-4">Account</h3>
+                <h3 className="type-link text-foreground mb-4">Account</h3>
                 <ul className="space-y-2">
                   <li>
-                    <Link href="/wishlist" className="text-gray-400 hover:text-black transition-colors text-sm">
+                    <Link href="/wishlist" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
                       Wishlist
                     </Link>
                   </li>
                   <li>
-                    <Link href="/cart" className="text-gray-400 hover:text-black transition-colors text-sm">
+                    <Link href="/cart" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
                       Cart
                     </Link>
                   </li>
                   <li>
-                    <Link href="/orders" className="text-gray-400 hover:text-black transition-colors text-sm">
+                    <Link href="/orders" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
                       My Orders
                     </Link>
                   </li>
@@ -211,15 +211,15 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
               {/* Company */}
               <div>
-                <h3 className="font-semibold text-black mb-4">Company</h3>
+                <h3 className="type-link text-foreground mb-4">Company</h3>
                 <ul className="space-y-2">
                   <li>
-                    <Link href="/about" className="text-gray-400 hover:text-black transition-colors text-sm">
+                    <Link href="/about" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
                       About Us
                     </Link>
                   </li>
                   <li>
-                    <Link href="/about#contact" className="text-gray-400 hover:text-black transition-colors text-sm">
+                    <Link href="/about#contact" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
                       Contact
                     </Link>
                   </li>
@@ -228,13 +228,13 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
               {/* Social */}
               <div>
-                <h3 className="font-semibold text-black mb-4">Social</h3>
+                <h3 className="type-link text-foreground mb-4">Social</h3>
                 <ul className="space-y-2">
                   <li>
                     <Link 
                       href="https://instagram.com" 
                       target="_blank"
-                      className="text-gray-400 hover:text-black transition-colors text-sm flex items-center gap-2"
+                      className="type-small-body-14 text-gray-400 hover:text-black transition-colors flex items-center gap-2"
                     >
                       <Instagram className="h-4 w-4" />
                       Instagram
@@ -244,7 +244,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                     <Link 
                       href="https://twitter.com" 
                       target="_blank"
-                      className="text-gray-400 hover:text-black transition-colors text-sm flex items-center gap-2"
+                      className="type-small-body-14 text-gray-400 hover:text-black transition-colors flex items-center gap-2"
                     >
                       <Twitter className="h-4 w-4" />
                       Twitter
@@ -254,7 +254,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                     <Link 
                       href="https://facebook.com" 
                       target="_blank"
-                      className="text-gray-400 hover:text-black transition-colors text-sm flex items-center gap-2"
+                      className="type-small-body-14 text-gray-400 hover:text-black transition-colors flex items-center gap-2"
                     >
                       <Facebook className="h-4 w-4" />
                       Facebook
@@ -264,7 +264,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                     <Link 
                       href="https://youtube.com" 
                       target="_blank"
-                      className="text-gray-400 hover:text-black transition-colors text-sm flex items-center gap-2"
+                      className="type-small-body-14 text-gray-400 hover:text-black transition-colors flex items-center gap-2"
                     >
                       <Youtube className="h-4 w-4" />
                       Youtube
@@ -279,7 +279,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
       {/* Bottom Section - Large ThreadHome Text */}
       <section className="relative w-full overflow-hidden text-center text-white flex items-center justify-center mx-auto pointer-events-none">
-        <div className="text-[4.5rem] tracking-tighter sm:text-[10rem] md:text-[12rem] lg:text-[15rem] leading-[1] font-bold duration-200 -mb-[2%] sm:-mb-[2%] ease-in-out drop-shadow-xl whitespace-nowrap">
+        <div className="text-[4.5rem] tracking-tighter sm:text-[10rem] md:text-[12rem] lg:text-[15rem] leading-[1] font-semibold duration-200 -mb-[2%] sm:-mb-[2%] ease-in-out drop-shadow-xl whitespace-nowrap">
           ThreadHome
         </div>
         <div className="bg-gradient-to-b from-transparent via-white to-white h-[10%] w-full absolute bottom-0 left-0 z-20"></div>

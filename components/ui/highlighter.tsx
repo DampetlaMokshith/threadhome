@@ -47,12 +47,13 @@ export const HighlightGroup: React.FC<HighlightGroupProps> = ({
   const [boxes, setBoxes] = useState<HTMLElement[]>([]);
 
   useEffect(() => {
-    containerRef.current &&
+    if (containerRef.current) {
       setBoxes(
         Array.from(containerRef.current.children).map(
           (el) => el as HTMLElement,
         ),
       );
+    }
   }, []);
 
   useEffect(() => {
@@ -62,8 +63,8 @@ export const HighlightGroup: React.FC<HighlightGroupProps> = ({
     return () => {
       window.removeEventListener("resize", initContainer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setBoxes]);
+
 
   useEffect(() => {
     onMouseMove();
@@ -72,7 +73,6 @@ export const HighlightGroup: React.FC<HighlightGroupProps> = ({
 
   useEffect(() => {
     initContainer();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refresh]);
 
   const initContainer = () => {
@@ -139,6 +139,19 @@ interface ParticlesProps {
   vy?: number;
 }
 
+type Circle = {
+  x: number;
+  y: number;
+  translateX: number;
+  translateY: number;
+  size: number;
+  alpha: number;
+  targetAlpha: number;
+  dx: number;
+  dy: number;
+  magnetism: number;
+};
+
 function hexToRgb(hex: string): number[] {
   hex = hex.replace("#", "");
   const hexInt = parseInt(hex, 16);
@@ -161,11 +174,12 @@ export const Particles: React.FC<ParticlesProps> = ({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
   const context = useRef<CanvasRenderingContext2D | null>(null);
-  const circles = useRef<any[]>([]);
+  const circles = useRef<Circle[]>([]);
   const mousePosition = useMousePosition();
   const mouse = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const canvasSize = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
-  const dpr = typeof window !== "undefined" ? window.devicePixelRatio : 1;
+  const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+  const animationFrameId = useRef<number | null>(null);
 
   useEffect(() => {
     if (canvasRef.current) {
@@ -176,6 +190,9 @@ export const Particles: React.FC<ParticlesProps> = ({
     window.addEventListener("resize", initCanvas);
 
     return () => {
+      if (animationFrameId.current !== null) {
+        window.cancelAnimationFrame(animationFrameId.current);
+      }
       window.removeEventListener("resize", initCanvas);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -208,19 +225,6 @@ export const Particles: React.FC<ParticlesProps> = ({
         mouse.current.y = y;
       }
     }
-  };
-
-  type Circle = {
-    x: number;
-    y: number;
-    translateX: number;
-    translateY: number;
-    size: number;
-    alpha: number;
-    targetAlpha: number;
-    dx: number;
-    dy: number;
-    magnetism: number;
   };
 
   const resizeCanvas = () => {
@@ -363,7 +367,7 @@ export const Particles: React.FC<ParticlesProps> = ({
         );
       }
     });
-    window.requestAnimationFrame(animate);
+    animationFrameId.current = window.requestAnimationFrame(animate);
   };
 
   return (

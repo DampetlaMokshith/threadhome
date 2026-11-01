@@ -120,7 +120,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
             placeholder="Search products, brands, categories..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 text-base"
+            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 type-body"
             autoFocus
           />
           {isSearching && (
@@ -167,7 +167,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 
                   {/* Product Info */}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-medium text-sm text-black line-clamp-1 mb-1">
+                    <h3 className="type-small-body text-black line-clamp-1 mb-1">
                       {product.title}
                     </h3>
                     <div className="flex items-center gap-2 flex-wrap">
@@ -186,7 +186,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 
                   {/* Price */}
                   {product.shopifyProduct?.store.priceRange.minVariantPrice && (
-                    <div className="text-sm font-semibold text-black">
+                    <div className="type-small-body text-foreground">
                       ₹{product.shopifyProduct.store.priceRange.minVariantPrice.toLocaleString()}
                     </div>
                   )}

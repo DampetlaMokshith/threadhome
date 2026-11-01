@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { use } from 'react'
-import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
@@ -103,7 +102,7 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
         ])
         
         setBrand(brandData)
-        setProducts(productsData)
+        setProducts(productsData || [])
       } catch (error) {
         console.error('Error fetching brand data:', error)
       } finally {
@@ -124,7 +123,7 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
               <div className="h-10 bg-gray-200 w-48 mb-8"></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[...Array(8)].map((_, i) => (
-                  <div key={i} className="h-96 bg-gray-200 "></div>
+                  <div key={i} className="h-96 bg-gray-200"></div>
                 ))}
               </div>
             </div>
@@ -162,12 +161,7 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
     <div className="min-h-screen bg-white">
       <Navbar />
       
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="pt-[140px] pb-12"
-      >
+      <main className="pt-[140px] pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back Button */}
           <div className="mb-8">
@@ -180,12 +174,7 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
           </div>
 
           {/* Brand Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="mb-12 border-b border-gray-200 pb-8"
-          >
+          <div className="mb-12 border-b border-gray-200 pb-8">
             <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
               {/* Brand Logo */}
               {brand.logo && (
@@ -195,17 +184,16 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
                     alt={brand.name}
                     fill
                     className="object-contain p-4"
-                    unoptimized
+                    sizes="128px"
                   />
                 </div>
               )}
-              
 
               {/* Brand Info */}
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-4 mb-3">
                   <div className="flex items-center gap-4">
-                    <h1 className="text-3xl md:text-4xl font-bold text-black">
+                    <h1 className="text-3xl md:text-4xl font-semibold text-black">
                       {brand.name}
                     </h1>
                     <p className="text-gray-500">
@@ -224,10 +212,9 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
                     {brand.description}
                   </p>
                 )}
-                
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Products Grid */}
           {products.length === 0 ? (
@@ -247,20 +234,15 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {products.map((product, index) => (
-                <motion.div
-                  key={product._id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                >
+              {products.map((product) => (
+                <div key={product._id}>
                   <ProductCard product={product} />
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
         </div>
-      </motion.main>
+      </main>
       <Footer />
     </div>
   )

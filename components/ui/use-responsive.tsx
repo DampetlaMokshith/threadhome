@@ -7,27 +7,42 @@ const BREAKPOINTS = {
   XL: 1200
 };
 
-export const useResponsive = (styles: any) => {
-  const [responsiveStyles, setResponsiveStyles] = useState();
+export interface ResponsiveValue<T> {
+  sm?: T;
+  md?: T;
+  lg?: T;
+  xl?: T;
+}
+
+export const useResponsive = <T,>(styles: ResponsiveValue<T> | T | undefined): T | undefined => {
+  const [responsiveStyles, setResponsiveStyles] = useState<T | undefined>(() => {
+    if (styles === undefined) return undefined;
+    if (typeof styles !== "object" || styles === null) return styles as T;
+    const obj = styles as ResponsiveValue<T>;
+    return obj.xl ?? obj.lg ?? obj.md ?? obj.sm;
+  });
 
   useEffect(() => {
-    const getResponsive = (styles: any) => {
-      let current;
-      if (typeof styles === "object") {
-        if (styles.sm && window.innerWidth >= BREAKPOINTS.SM) {
-          current = styles.sm;
+    if (styles === undefined) return;
+
+    const getResponsive = (currentStyles: ResponsiveValue<T> | T): T | undefined => {
+      let current: T | undefined;
+      if (typeof currentStyles === "object" && currentStyles !== null) {
+        const obj = currentStyles as ResponsiveValue<T>;
+        if (obj.sm && window.innerWidth >= BREAKPOINTS.SM) {
+          current = obj.sm;
         }
-        if (styles.md && window.innerWidth >= BREAKPOINTS.MD) {
-          current = styles.md;
+        if (obj.md && window.innerWidth >= BREAKPOINTS.MD) {
+          current = obj.md;
         }
-        if (styles.lg && window.innerWidth >= BREAKPOINTS.LG) {
-          current = styles.lg;
+        if (obj.lg && window.innerWidth >= BREAKPOINTS.LG) {
+          current = obj.lg;
         }
-        if (styles.xl && window.innerWidth >= BREAKPOINTS.XL) {
-          current = styles.xl;
+        if (obj.xl && window.innerWidth >= BREAKPOINTS.XL) {
+          current = obj.xl;
         }
       } else {
-        current = styles;
+        current = currentStyles as T;
       }
       return current;
     };
@@ -43,6 +58,7 @@ export const useResponsive = (styles: any) => {
     return () => {
       window.removeEventListener("resize", listener);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(styles)]);
 
   return responsiveStyles;

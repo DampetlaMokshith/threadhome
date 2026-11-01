@@ -5,6 +5,15 @@
 
 import { client } from '../sanity/lib/client'
 
+interface SanityImageAssetDoc {
+  _id: string
+  url: string
+  originalFilename: string
+  extension: string
+  size: number
+  usedIn: unknown
+}
+
 async function findHEIFImages() {
   const query = `
     *[_type == "sanity.imageAsset" && extension == "heif"] {
@@ -18,12 +27,12 @@ async function findHEIFImages() {
   `
 
   try {
-    const heifImages = await client.fetch(query)
+    const heifImages = await client.fetch<SanityImageAssetDoc[]>(query)
     
     console.log('\n====== HEIF IMAGES FOUND ======')
     console.log(`Total HEIF images: ${heifImages.length}\n`)
     
-    heifImages.forEach((image: any, index: number) => {
+    heifImages.forEach((image: SanityImageAssetDoc, index: number) => {
       console.log(`${index + 1}. ${image.originalFilename}`)
       console.log(`   ID: ${image._id}`)
       console.log(`   URL: ${image.url}`)

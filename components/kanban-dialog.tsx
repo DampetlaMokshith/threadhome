@@ -151,7 +151,7 @@ export function KanbanDialog({ open, onOpenChange }: KanbanDialogProps) {
             {/* Header */}
             <div className="flex items-center justify-between p-4 sm:p-6 border-b bg-white">
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-black">Shopping Overview</h2>
+                <h2 className="text-xl sm:text-2xl font-semibold text-black">Shopping Overview</h2>
               </div>
               <Button
                 variant="ghost"

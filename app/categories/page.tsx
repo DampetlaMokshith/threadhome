@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import Link from 'next/link'
@@ -32,7 +31,7 @@ export default function CategoriesPage() {
     const fetchCategories = async () => {
       try {
         const data = await fetchSanity<Category[]>(getAllCategoriesQuery)
-        setCategories(data)
+        setCategories(data || [])
       } catch (error) {
         console.error('Error fetching categories:', error)
       } finally {
@@ -51,7 +50,7 @@ export default function CategoriesPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
               <div className="h-10 bg-gray-200 w-48 mb-4"></div>
-              <div className="h-6 bg-gray-200  w-96 mb-12"></div>
+              <div className="h-6 bg-gray-200 w-96 mb-12"></div>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {[...Array(8)].map((_, i) => (
                   <div key={i} className="h-64 bg-gray-200"></div>
@@ -68,38 +67,23 @@ export default function CategoriesPage() {
     <div className="min-h-screen bg-white">
       <Navbar />
       
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="pt-[140px] pb-12"
-      >
+      <main className="pt-[140px] pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-12">
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3 }}
-              className="text-4xl md:text-4xl font-bold text-black mb-4"
-            >
+            <h1 className="type-h1 text-foreground mb-4">
               Shop by Category
-            </motion.h1>
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
-              className="text-md text-gray-600"
-            >
+            </h1>
+            <p className="type-body text-gray-600">
               Browse products by category to find exactly what you need
-            </motion.p>
+            </p>
           </div>
 
           {/* Categories Grid */}
           {categories.length === 0 ? (
             <div className="text-center py-16">
               <Package className="mx-auto h-24 w-24 text-gray-300 mb-6" />
-              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              <h2 className="type-title text-foreground mb-2">
                 No categories found
               </h2>
               <p className="text-gray-600">
@@ -108,40 +92,32 @@ export default function CategoriesPage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-              {categories.map((category, index) => (
-                <motion.div
-                  key={category._id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                >
+              {categories.map((category) => (
+                <div key={category._id}>
                   <Link href={`/categories/${category.slug.current}`}>
                     <div className="group relative bg-white border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-300 h-full">
                       {/* Category Image */}
                       <div className="aspect-[4/3] relative bg-gray-50 overflow-hidden">
                         {category.image ? (
-                          <div className="relative w-full h-full">
-                            <Image
-                              src={getSanityImageUrl(category.image, { width: 600, height: 450, fit: 'crop', quality: 85 })}
-                              alt={category.name}
-                              fill
-                              className="object-cover group-hover:scale-110 transition-transform duration-300"
-                              unoptimized
-                            />
-                          </div>
+                          <Image
+                            src={getSanityImageUrl(category.image, { width: 600, height: 400, fit: 'crop', quality: 85 })}
+                            alt={category.name}
+                            fill
+                            className="object-cover group-hover:scale-105 transition-transform duration-300"
+                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                            loading="lazy"
+                          />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">
                             <Package className="h-16 w-16 text-gray-300" />
                           </div>
                         )}
-                        {/* Overlay */}
-                        <div className="absolute inset-0  group-hover:opacity-100 transition-opacity duration-300" />
                       </div>
 
                       {/* Category Info */}
                       <div className="p-4 border-t border-gray-200">
                         <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-black text-lg group-hover:text-gray-700 transition-colors">
+                          <h3 className="type-large-body text-foreground group-hover:text-gray-700 transition-colors">
                             {category.name}
                           </h3>
                           <ChevronRight className="h-5 w-5 text-gray-400 group-hover:text-black group-hover:translate-x-1 transition-all" />
@@ -163,12 +139,12 @@ export default function CategoriesPage() {
                       )}
                     </div>
                   </Link>
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
         </div>
-      </motion.main>
+      </main>
       <Footer />
     </div>
   )

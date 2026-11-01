@@ -155,7 +155,7 @@ export default function WishlistPage() {
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  
   const handleAddToCart = (_productId: string) => {
     // Cart functionality is handled by ProductCard component
   }
@@ -201,9 +201,9 @@ export default function WishlistPage() {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
 
-                <h1 className="text-4xl font-bold text-black">My Wishlist</h1>
+                <h1 className="type-h1 text-foreground">My Wishlist</h1>
               </div>
-              <p className="text-gray-600">
+              <p className="type-small-body-14 text-gray-600">
                 {wishlistItems.length} {wishlistItems.length === 1 ? 'item' : 'items'} saved
               </p>
             </div>
@@ -218,7 +218,7 @@ export default function WishlistPage() {
               className="text-center py-22"
             >
               <Heart className="h-24 w-24 mx-auto text-gray-300 mb-4" />
-              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              <h2 className="type-title text-foreground mb-2">
                 Please sign in to view your wishlist
               </h2>
               <p className="text-gray-600 mb-6">
@@ -233,7 +233,7 @@ export default function WishlistPage() {
               className="text-center py-22"
             >
               <Heart className="h-24 w-24 mx-auto text-gray-300 mb-4" />
-              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              <h2 className="type-title text-foreground mb-2">
                 Your wishlist is empty
               </h2>
               <motion.a

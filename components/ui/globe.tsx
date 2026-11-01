@@ -105,7 +105,9 @@ export function Globe({
     setIsWebGLSupported(true)
 
     const onResize = () => {
-      widthRef.current = canvas.offsetWidth
+      if (canvas) {
+        widthRef.current = canvas.offsetWidth || 600
+      }
     }
 
     window.addEventListener("resize", onResize)
@@ -114,15 +116,17 @@ export function Globe({
     let globe: ReturnType<typeof createGlobe> | null = null
 
     try {
+      const initialWidth = (widthRef.current || canvas.offsetWidth || 600) * 2
       globe = createGlobe(canvas, {
         ...config,
-        width: widthRef.current * 2,
-        height: widthRef.current * 2,
+        width: initialWidth,
+        height: initialWidth,
         onRender: (state) => {
           if (!pointerInteracting.current) phiRef.current += 0.005
           state.phi = phiRef.current + rs.get()
-          state.width = widthRef.current * 2
-          state.height = widthRef.current * 2
+          const currentWidth = (widthRef.current || canvas.offsetWidth || 600) * 2
+          state.width = currentWidth
+          state.height = currentWidth
           if (!hasRenderedRef.current) {
             hasRenderedRef.current = true
             setHasRendered(true)
@@ -175,13 +179,23 @@ export function Globe({
           onPointerDown={(e) => {
             pointerInteracting.current = e.clientX
             updatePointerInteraction(e.clientX)
+            try {
+              e.currentTarget.setPointerCapture(e.pointerId)
+            } catch {}
           }}
-          onPointerUp={() => updatePointerInteraction(null)}
-          onPointerOut={() => updatePointerInteraction(null)}
-          onMouseMove={(e) => updateMovement(e.clientX)}
-          onTouchMove={(e) =>
-            e.touches[0] && updateMovement(e.touches[0].clientX)
-          }
+          onPointerUp={(e) => {
+            updatePointerInteraction(null)
+            try {
+              e.currentTarget.releasePointerCapture(e.pointerId)
+            } catch {}
+          }}
+          onPointerCancel={(e) => {
+            updatePointerInteraction(null)
+            try {
+              e.currentTarget.releasePointerCapture(e.pointerId)
+            } catch {}
+          }}
+          onPointerMove={(e) => updateMovement(e.clientX)}
         />
       )}
     </div>

@@ -107,8 +107,8 @@ export default function OrdersPage() {
           <div className="mb-8">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h1 className="text-4xl font-bold text-black mb-2">My Orders</h1>
-                <p className="text-gray-600 font-semibold">View and track your recent orders.</p>
+                <h1 className="type-h1 text-foreground mb-2">My Orders</h1>
+                <p className="type-body text-gray-600">View and track your recent orders.</p>
               </div>
               <div className="hidden md:flex gap-2">
                 <Link href="/products">
@@ -238,7 +238,6 @@ export default function OrdersPage() {
                                             alt={order.items[0].product_title}
                                             fill
                                             className="object-cover"
-                                            unoptimized
                                           />
                                         ) : (
                                           <div className="w-full h-full flex items-center justify-center">
@@ -256,7 +255,6 @@ export default function OrdersPage() {
                                                   alt={item.product_title}
                                                   fill
                                                   className="object-cover"
-                                                  unoptimized
                                                 />
                                               ) : (
                                                 <div className="w-full h-full flex items-center justify-center bg-gray-50">
@@ -278,7 +276,6 @@ export default function OrdersPage() {
                                                     alt={item.product_title}
                                                     fill
                                                     className="object-cover"
-                                                    unoptimized
                                                   />
                                                 ) : (
                                                   <div className="w-full h-full flex items-center justify-center bg-gray-50">
@@ -295,7 +292,6 @@ export default function OrdersPage() {
                                                 alt={order.items[2].product_title}
                                                 fill
                                                 className="object-cover"
-                                                unoptimized
                                               />
                                             ) : (
                                               <div className="w-full h-full flex items-center justify-center bg-gray-50">
@@ -315,7 +311,6 @@ export default function OrdersPage() {
                                                   alt={item.product_title}
                                                   fill
                                                   className="object-cover"
-                                                  unoptimized
                                                 />
                                               ) : (
                                                 <div className="w-full h-full flex items-center justify-center bg-gray-50">
@@ -374,7 +369,7 @@ export default function OrdersPage() {
 
                               {/* Total */}
                               <div className="col-span-3">
-                                <p className="font-bold text-black">
+                                <p className="font-semibold text-black">
                                   {formatCurrency(order.total_amount, order.currency)}
                                 </p>
                               </div>
@@ -419,7 +414,6 @@ export default function OrdersPage() {
                                       alt={order.items[0].product_title}
                                       fill
                                       className="object-cover"
-                                      unoptimized
                                     />
                                   ) : (
                                     <div className="w-full h-full flex items-center justify-center">
@@ -436,7 +430,6 @@ export default function OrdersPage() {
                                             alt={item.product_title}
                                             fill
                                             className="object-cover"
-                                            unoptimized
                                           />
                                         ) : (
                                           <div className="w-full h-full flex items-center justify-center bg-gray-50">
@@ -457,7 +450,6 @@ export default function OrdersPage() {
                                               alt={item.product_title}
                                               fill
                                               className="object-cover"
-                                              unoptimized
                                             />
                                           ) : (
                                             <div className="w-full h-full flex items-center justify-center bg-gray-50">
@@ -474,7 +466,6 @@ export default function OrdersPage() {
                                           alt={order.items[2].product_title}
                                           fill
                                           className="object-cover"
-                                          unoptimized
                                         />
                                       ) : (
                                         <div className="w-full h-full flex items-center justify-center bg-gray-50">
@@ -493,7 +484,6 @@ export default function OrdersPage() {
                                             alt={item.product_title}
                                             fill
                                             className="object-cover"
-                                            unoptimized
                                           />
                                         ) : (
                                           <div className="w-full h-full flex items-center justify-center bg-gray-50">
@@ -549,7 +539,7 @@ export default function OrdersPage() {
                             <p className="text-sm text-gray-500">
                               {formatOrderDate(order.order_date)}
                             </p>
-                            <p className="font-bold text-black text-lg">
+                            <p className="font-semibold text-black text-lg">
                               {formatCurrency(order.total_amount, order.currency)}
                             </p>
                           </div>

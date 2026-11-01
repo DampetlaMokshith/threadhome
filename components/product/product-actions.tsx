@@ -162,7 +162,7 @@ export function ProductActions({
     <div className="space-y-6">
       {/* Title — stacks above tags on mobile, side-by-side on sm+ */}
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-4">
-        <h1 className="text-2xl sm:text-3xl font-bold text-black mb-1 sm:mb-2 flex-1">{productTitle}</h1>
+        <h1 className="type-title text-foreground mb-1 sm:mb-2 flex-1">{productTitle}</h1>
         
         {/* Tags */}
         {tags && tags.length > 0 && (
@@ -170,7 +170,7 @@ export function ProductActions({
             {tags.map((tag, index) => (
               <span
                 key={index}
-                className="px-2 sm:px-3 py-0.5 sm:py-1 text-xs font-medium bg-black text-white"
+                className="type-body-12 px-2 sm:px-3 py-0.5 sm:py-1 bg-black text-white"
               >
                 {tag}
               </span>
@@ -181,7 +181,7 @@ export function ProductActions({
 
       {/* Brand, Category, Ratings & Chat with Expert */}
       <div className="flex items-center justify-between gap-2 sm:gap-4 flex-wrap">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-xs sm:text-sm">
+        <div className="type-small-body-14 flex flex-wrap items-center gap-2 sm:gap-4">
           {brand && (
             <span className="text-black">
               <span className="font-medium">Brand:</span> {brand.name}
@@ -228,15 +228,15 @@ export function ProductActions({
       {/* Price and Share */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <span className="text-2xl sm:text-3xl font-bold text-black">
+          <span className="type-title text-foreground">
             ₹{price.toLocaleString('en-IN')}
           </span>
           {compareAtPrice && compareAtPrice > price && (
             <>
-              <span className="text-base sm:text-lg text-gray-400 line-through">
+              <span className="type-large-body text-gray-400 line-through">
                 ₹{compareAtPrice.toLocaleString('en-IN')}
               </span>
-              <span className="text-xs sm:text-sm text-white font-medium px-2 py-1 bg-black">
+              <span className="type-body-12 text-white px-2 py-1 bg-black">
                 Save ₹{saveAmount.toLocaleString('en-IN')}
               </span>
             </>

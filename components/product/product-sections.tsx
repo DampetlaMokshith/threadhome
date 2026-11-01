@@ -108,8 +108,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const activeTabRef = useRef(activeTab)
   const supabase = createClient()
-  const isSanityUrl = (url: string | null | undefined) =>
-    Boolean(url && url.includes('cdn.sanity.io/images/'))
 
   const setActiveTabIfChanged = useCallback((tabId: string) => {
     if (activeTabRef.current !== tabId) {
@@ -131,7 +129,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
     })
 
     return () => subscription.unsubscribe()
-  }, [supabase.auth])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleWriteReview = () => {
     if (!user) {
@@ -285,7 +284,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         {/* Features Section */}
         {product.features && product.features.length > 0 && (
           <section id="features" className="scroll-mt-28 sm:scroll-mt-40">
-            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-bold">Features</h2>
+            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-semibold">Features</h2>
             <div className="space-y-8">
               {product.features.map((feature, index) => {
                 const imageUrl = feature.image?.asset ? 
@@ -304,7 +303,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                       fill
                       className="object-cover"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
-                      unoptimized={isSanityUrl(imageUrl)}
                     />
                   ) : (
                     <div className="w-full h-full bg-gray-200 flex items-center justify-center">
@@ -316,10 +314,10 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                   <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent">
                     <div className="flex items-end sm:items-center h-full px-4 sm:px-8 md:px-16 pb-6 sm:pb-0 max-w-2xl">
                       <div className="text-white">
-                        <h3 className="text-xl sm:text-2xl md:text-4xl font-bold mb-2 sm:mb-4">
+                        <h3 className="type-h2 mb-2 sm:mb-4">
                           {feature.title}
                         </h3>
-                        <p className="text-sm sm:text-base md:text-lg leading-relaxed">
+                        <p className="type-large-body">
                           {feature.description}
                         </p>
                       </div>
@@ -333,7 +331,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         {/* Specifications Section */}
         {product.specifications && product.specifications.length > 0 && (
           <section id="specs" className="scroll-mt-28 sm:scroll-mt-40">
-            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-bold">Specifications</h2>
+            <h2 className="type-title mb-6 sm:mb-8">Specifications</h2>
             
             {/* Specification Image - from first specification with image */}
             {(() => {
@@ -349,7 +347,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                     fill
                     className="object-contain bg-white"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
-                    unoptimized={isSanityUrl(specImageUrl)}
                   />
                 </div>
               ) : null;
@@ -359,7 +356,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
               {product.specifications.map((specGroup, groupIndex) => (
                 <div key={groupIndex}>
                   {specGroup.category && (
-                    <h3 className="mb-4 text-xl font-semibold">
+                    <h3 className="type-large-body mb-4">
                       {specGroup.category}
                     </h3>
                   )}
@@ -392,7 +389,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* Reviews Section */}
         <section id="reviews" className="scroll-mt-28 sm:scroll-mt-40">
-          <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-bold">Reviews</h2>
+          <h2 className="type-title mb-6 sm:mb-8">Reviews</h2>
           
           {product.reviews && product.reviews.length > 0 ? (
             <div className="flex gap-6">
@@ -429,7 +426,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                 <div className="bg-black text-white p-6 sm:p-8">
                   <p className="text-sm uppercase tracking-wider mb-3 sm:mb-4">REVIEWS</p>
                   <div className="flex items-baseline gap-2 mb-3 sm:mb-4">
-                    <span className="text-5xl sm:text-6xl font-bold">
+                    <span className="text-5xl sm:text-6xl font-semibold">
                       {product.averageRating.toFixed(1)}
                     </span>
                     <span className="text-2xl text-gray-300">/5</span>
@@ -510,7 +507,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                           </span>
                         ))}
                       </div>
-                      <span className="text-lg font-bold">{product.averageRating.toFixed(1)}</span>
+                      <span className="text-lg font-semibold">{product.averageRating.toFixed(1)}</span>
                       <span className="text-gray-600">{product.totalReviews} Reviews</span>
                     </div>
                   </div>
@@ -600,7 +597,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                                   alt={img.alt || 'Review image'}
                                   fill
                                   className="object-cover"
-                                  unoptimized={isSanityUrl(imageUrl)}
                                 />
                               </button>
                             );
@@ -642,7 +638,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                 <div className="md:col-span-2 bg-black text-white p-8 sm:p-12 flex flex-col justify-center">
                   <p className="text-sm uppercase tracking-wider mb-4">REVIEWS</p>
                   <div className="flex items-baseline gap-2 mb-4">
-                    <span className="text-5xl sm:text-6xl font-bold">0.0</span>
+                    <span className="text-5xl sm:text-6xl font-semibold">0.0</span>
                     <span className="text-xl sm:text-2xl text-gray-400">/5</span>
                   </div>
                   <div className="flex items-center gap-1 mb-4">
@@ -678,7 +674,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         {/* FAQs Section */}
         {product.faqs && product.faqs.length > 0 && (
           <section id="faqs" className="scroll-mt-28 sm:scroll-mt-40">
-            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-bold">FAQs</h2>
+            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-semibold">FAQs</h2>
             <Accordion type="single" collapsible className="w-full space-y-4">
               {product.faqs.filter(faq => faq && faq.question && faq.answer).map((faq, index) => (
                 <AccordionItem
@@ -700,7 +696,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* Support Section */}
         <section id="support" className="scroll-mt-28 sm:scroll-mt-40">
-          <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-bold">Support</h2>
+          <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-semibold">Support</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 items-center">
             {/* Left Side - Connect Component */}
             <div className="flex items-center justify-center md:justify-start lg:pr-8">
@@ -772,7 +768,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                 alt="Review image preview"
                 fill
                 className="object-contain p-4"
-                unoptimized={isSanityUrl(previewImage)}
               />
             </div>
           )}

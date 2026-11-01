@@ -15,7 +15,7 @@ export interface Product {
     slug: {
       current: string
     }
-    logo?: any
+    logo?: unknown
   }
   category: {
     _id: string

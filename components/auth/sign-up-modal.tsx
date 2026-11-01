@@ -153,7 +153,7 @@ export function SignUpModal({ open, onOpenChange, onSwitchToSignIn }: SignUpModa
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl p-0 overflow-hidden border-0 font-[family-name:var(--font-inter)]">
+      <DialogContent className="sm:max-w-2xl p-0 overflow-hidden border-0 font-switzer">
         <div className="flex flex-col md:flex-row w-full shadow-[0_10px_50px_0_rgba(0,0,0,0.1)]">
           {/* Left Side - Branding */}
           <div className="bg-black text-white p-8 md:w-1/2 relative overflow-hidden flex flex-col justify-start pt-12">

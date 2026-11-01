@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { use } from 'react'
-import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
@@ -101,7 +100,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
         ])
         
         setCategory(categoryData)
-        setProducts(productsData)
+        setProducts(productsData || [])
       } catch (error) {
         console.error('Error fetching category data:', error)
       } finally {
@@ -119,7 +118,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
         <div className="pt-[140px] pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-10 bg-gray-200  w-48 mb-8"></div>
+              <div className="h-10 bg-gray-200 w-48 mb-8"></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[...Array(8)].map((_, i) => (
                   <div key={i} className="h-96 bg-gray-200"></div>
@@ -160,12 +159,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
     <div className="min-h-screen bg-white">
       <Navbar />
       
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="pt-[140px] pb-12"
-      >
+      <main className="pt-[140px] pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back Button */}
           <div className="mb-8">
@@ -178,12 +172,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
           </div>
 
           {/* Category Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="mb-12 border-b border-gray-200 pb-8"
-          >
+          <div className="mb-12 border-b border-gray-200 pb-8">
             <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
               {/* Category Image */}
               {category.image && (
@@ -193,7 +182,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
                     alt={category.name}
                     fill
                     className="object-cover"
-                    unoptimized
+                    sizes="192px"
                   />
                 </div>
               )}
@@ -201,7 +190,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
               {/* Category Info */}
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-4 mb-3">
-                  <h1 className="text-3xl md:text-4xl font-bold text-black">
+                  <h1 className="text-3xl md:text-4xl font-semibold text-black">
                     {category.name}
                   </h1>
                   <Link href="/products">
@@ -220,7 +209,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Products Grid */}
           {products.length === 0 ? (
@@ -240,20 +229,15 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {products.map((product, index) => (
-                <motion.div
-                  key={product._id}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                >
+              {products.map((product) => (
+                <div key={product._id}>
                   <ProductCard product={product} />
-                </motion.div>
+                </div>
               ))}
             </div>
           )}
         </div>
-      </motion.main>
+      </main>
       <Footer />
     </div>
   )

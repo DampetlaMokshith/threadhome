@@ -144,10 +144,10 @@ export default function AboutPage() {
               <div className="flex items-start gap-4 mb-6">
             
                 <div>
-                  <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-black mb-4 sm:mb-6">
+                  <h1 className="type-h1 text-foreground mb-4 sm:mb-6">
                     ThreadHome
                   </h1>
-                  <p className="text-base sm:text-lg text-gray-700 leading-relaxed">
+                  <p className="type-large-body text-gray-700">
                     ThreadHome is your premier destination for quality home appliances and electronics. 
                     We curate the best products from top brands to bring comfort and innovation 
                     to your home.
@@ -158,11 +158,11 @@ export default function AboutPage() {
               {/* Stats */}
               <div className="grid grid-cols-2 gap-4 sm:gap-6 mb-6">
                 <div className="bg-gray-50 p-4 sm:p-6 border border-gray-200">
-                  <div className="text-3xl sm:text-4xl font-bold text-black mb-2">{totalProducts}+</div>
+                  <div className="type-h2 text-foreground mb-2">{totalProducts}+</div>
                   <div className="text-sm sm:text-base text-gray-600">Products Available</div>
                 </div>
                 <div className="bg-gray-50 p-4 sm:p-6 border border-gray-200">
-                  <div className="text-3xl sm:text-4xl font-bold text-black mb-2">100%</div>
+                  <div className="type-h2 text-foreground mb-2">100%</div>
                   <div className="text-sm sm:text-base text-gray-600">Authentic Products</div>
                 </div>
               </div>
@@ -218,7 +218,7 @@ export default function AboutPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="text-4xl md:text-4xl font-bold text-black mb-4 text-left"
+            className="type-h2 text-foreground mb-4 text-left"
           >
             Contact our team
           </motion.h2>
@@ -226,7 +226,7 @@ export default function AboutPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3, delay: 0.1 }}
-            className="text-md text-gray-600 mb-12 text-left max-w-10xl mx-auto"
+            className="type-body text-gray-600 mb-12 text-left max-w-10xl mx-auto"
           >
             Got any questions about the product or scaling on our platform? We&apos;re here to help. 
             Chat to our friendly team 24/7.
@@ -248,7 +248,7 @@ export default function AboutPage() {
                       <div className="w-10 h-10 bg-gray-100  flex items-center justify-center">
                         <Mail className="h-5 w-5 text-black" />
                       </div>
-                      <h3 className="font-semibold text-black text-lg">Chat to us</h3>
+                      <h3 className="type-large-body text-foreground">Chat to us</h3>
                     </div>
                     <p className="text-gray-600 text-sm mb-2">Our friendly team is here to help.</p>
                     <a href="mailto:hi@threadstore.com" className="text-black font-medium hover:underline">
@@ -262,7 +262,7 @@ export default function AboutPage() {
                   <div className="w-10 h-10 bg-gray-100 flex items-center justify-center">
                     <MapPin className="h-5 w-5 text-black" />
                   </div>
-                  <h3 className="font-semibold text-black text-lg">Visit us</h3>
+                  <h3 className="type-large-body text-foreground">Visit us</h3>
                 </div>
                 <p className="text-gray-600 text-sm mb-2">Come say hello at our office HQ.</p>
                 <p className="text-black font-medium">
@@ -277,7 +277,7 @@ export default function AboutPage() {
                   <div className="w-10 h-10 bg-gray-100  flex items-center justify-center">
                     <Phone className="h-5 w-5 text-black" />
                   </div>
-                  <h3 className="font-semibold text-black text-lg">Call us</h3>
+                  <h3 className="type-large-body text-foreground">Call us</h3>
                 </div>
                 <p className="text-gray-600 text-sm mb-2">Mon-Fri from 8am to 5pm.</p>
                 <a href="tel:+15550000000" className="text-black font-medium hover:underline">
@@ -287,7 +287,7 @@ export default function AboutPage() {
 
               {/* FAQs */}
               <div>
-                <h3 className="font-semibold text-black text-xl mb-4">Frequently asked questions</h3>
+                <h3 className="type-title text-foreground mb-4">Frequently asked questions</h3>
                 <div className="space-y-3">
                   {faqs.map((faq, index) => (
                     <div key={index} className="border border-gray-200">

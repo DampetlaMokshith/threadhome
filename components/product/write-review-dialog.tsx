@@ -24,7 +24,7 @@ export function WriteReviewDialog({
   onOpenChange,
   productId,
   productTitle,
-  userEmail,
+  userEmail: _userEmail,
   userName,
 }: WriteReviewDialogProps) {
   const [rating, setRating] = useState(0)
@@ -121,7 +121,7 @@ export function WriteReviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh]">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">Write a Review</DialogTitle>
+          <DialogTitle className="text-2xl font-semibold">Write a Review</DialogTitle>
           <p className="text-sm text-gray-600">{productTitle}</p>
         </DialogHeader>
 

@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Heart, ShoppingCart, Star } from 'lucide-react'
-import { motion } from 'framer-motion'
 import { Badge } from '@/components/ui/badge'
 import { Product } from '@/types/product'
 import {
@@ -234,49 +233,37 @@ export default function ProductCard({
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
-      
-      className="group relative"
-    >
+    <div className="group relative">
       <Link href={`/products/${product.slug.current}`} onClick={handleProductClick}>
         <div className="relative bg-white overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-all duration-300">
           {/* Image Container */}
           <div className="relative aspect-square bg-gray-100 overflow-hidden">
             {/* Discount Badge */}
             {discountPercentage > 0 && (
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="absolute top-3 left-3 z-10"
-              >
-                <Badge className="bg-black px-2 py-1 ">
+              <div className="absolute top-3 left-3 z-10">
+                <Badge className="bg-black px-2 py-1">
                   {saveAmount > 0 && (
-                    <p className="text-xs text-white font-medium">
+                    <p className="type-body-12 text-white">
                       Save ₹{saveAmount.toLocaleString('en-IN')}
                     </p>
                   )}
                 </Badge>
-              </motion.div>
+              </div>
             )}
 
             {/* Out of Stock Badge */}
             {!isAvailable && (
               <div className="absolute top-3 left-3 z-10">
-                <Badge variant="destructive" className="font-semibold px-2 py-1 text-xs">
+                <Badge variant="destructive" className="type-body-12 px-2 py-1">
                   Out of Stock
                 </Badge>
               </div>
             )}
 
             {/* Wishlist Button */}
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+            <button
               onClick={handleWishlistClick}
-              className={`absolute top-3 right-3 z-10 bg-white p-2 shadow-md hover:shadow-lg transition-all ${
+              className={`absolute top-3 right-3 z-10 bg-white p-2 shadow-md hover:shadow-lg transition-all active:scale-95 ${
                 isWishlisted ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
               }`}
               aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
@@ -288,7 +275,7 @@ export default function ProductCard({
                   isWishlisted ? 'fill-black text-black' : 'text-gray-600'
                 }`}
               />
-            </motion.button>
+            </button>
 
             {/* Product Image */}
             <div className="relative w-full h-full">
@@ -304,6 +291,7 @@ export default function ProductCard({
                 }`}
                 onLoad={() => setImageLoading(false)}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                loading="lazy"
               />
             </div>
 
@@ -313,13 +301,13 @@ export default function ProductCard({
           <div className="p-4 space-y-2">
             {/* Brand and Category */}
             {(product.brand?.name || product.category?.name) && (
-              <p className="text-xs  text-gray-500 font-medium tracking-wide">
+              <p className="type-link-12 text-gray-500 uppercase tracking-wide">
                 {product.brand?.name}{product.brand?.name && product.category?.name ? ' ' : ''}{product.category?.name}
               </p>
             )}
 
             {/* Title */}
-            <h3 className="font-semibold text-sm text-black line-clamp-2 min-h-[2.5rem]">
+            <h3 className="type-small-body text-foreground line-clamp-2 min-h-[2.5rem]">
               {product.title}
             </h3>
 
@@ -339,7 +327,7 @@ export default function ProductCard({
                     />
                   ))}
                 </div>
-                <span className="text-xs text-gray-600">
+                <span className="type-body-12-400 text-gray-600">
                   ({product.totalReviews || 0})
                 </span>
               </div>
@@ -351,7 +339,7 @@ export default function ProductCard({
                 {tags.slice(0, 2).map((tag, index) => (
                   <span
                     key={index}
-                    className="text-xs bg-black text-white px-2 py-0.5"
+                    className="type-body-12 bg-black text-white px-2 py-0.5"
                   >
                     {tag}
                   </span>
@@ -363,29 +351,27 @@ export default function ProductCard({
             <div className="pt-0 space-y-1">
               <div className="flex items-center justify-between">
                 <div className="flex items-baseline gap-2">
-                  <span className="text-xl font-bold text-black">
+                  <span className="type-large-body text-foreground">
                     ₹{price.toLocaleString('en-IN')}
                   </span>
                   {compareAtPrice && compareAtPrice > price && (
-                    <span className="text-sm text-gray-400 line-through">
+                    <span className="type-small-body-14 text-gray-400 line-through">
                       ₹{compareAtPrice.toLocaleString('en-IN')}
                     </span>
                   )}
                 </div>
                 {/* Add to Cart Icon Button */}
-                <motion.button
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
+                <button
                   onClick={handleAddToCart}
                   disabled={!isAvailable}
-                  className="bg-black p-2 hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+                  className="bg-black p-2 hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
                   aria-label={`Add ${product.title} to cart`}
                   title="Add to cart"
                 >
                   <ShoppingCart size={16} className="text-white" />
-                </motion.button>
+                </button>
               </div>
-              <p className="text-xs text-gray-500">*Incl. of all taxes</p>
+              <p className="type-body-12-400 text-gray-500">*Incl. of all taxes</p>
             </div>
           </div>
         </div>
@@ -421,6 +407,6 @@ export default function ProductCard({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </motion.div>
+    </div>
   )
 }

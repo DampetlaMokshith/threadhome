@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from 'next/server'
  * Use this to verify your webhook endpoint is accessible
  * Test URL: https://[ngrok-url]/api/webhooks/shopify/health
  */
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
   return NextResponse.json({
     status: 'healthy',
     message: 'Shopify webhook endpoint is accessible',
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   })
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
   return NextResponse.json({
     status: 'ok',
     message: 'Webhook endpoint is working. Use /orders/paid for payment webhooks.',

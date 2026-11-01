@@ -3,11 +3,56 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Switzer Variable Font Faces */
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/Switzer-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Switzer';
+  src: url('/fonts/Switzer-VariableItalic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-switzer: 'Switzer', var(--font-switzer), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: 'Switzer', var(--font-switzer), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Typography – primitives (font families + sizes once) */
+  --text-12: 12px;
+  --text-14: 14px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-30: 30px;
+  --text-36: 36px;
+  --text-48: 48px;
+
+  /* Semantic leading / tracking (one per type style) */
+  --leading-h1: 1.25;
+  --tracking-h1: normal;
+  --leading-h2: 1.25;
+  --tracking-h2: -0.9px;
+  --leading-title: 1.20;
+  --tracking-title: -0.35px;
+  --leading-large-body: 1.56;
+  --tracking-large-body: -0.45px;
+  --leading-link: 1.25;
+  --leading-body: 1.50;
+  --leading-small-body: 1.43;
+  --tracking-small-body: -0.35px;
+  --leading-small-body-14: 1.43;
+  --leading-body-12: 1.33;
+  --leading-link-12: 1.33;
+  --leading-body-12-400: 1.33;
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,21 +91,21 @@
 :root {
   --radius: 0.625rem;
   --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --foreground: oklch(0.289 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.289 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
+  --popover-foreground: oklch(0.289 0 0);
   --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
+  --muted-foreground: oklch(0.556 0.008 84.559);
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
+  --border: oklch(0.912 0.006 84.559);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.646 0.222 41.116);
@@ -69,7 +114,7 @@
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-foreground: oklch(0.289 0 0);
   --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
@@ -112,12 +157,148 @@
   --sidebar-ring: oklch(0.556 0 0);
 }
 
+@layer components {
+  .type-h1 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-48);
+    font-weight: 500;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+  }
+
+  .type-h2 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-36);
+    font-weight: 500;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+
+  .type-title {
+    font-family: var(--font-switzer);
+    font-size: var(--text-30);
+    font-weight: 500;
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
+  }
+
+  .type-large-body {
+    font-family: var(--font-switzer);
+    font-size: var(--text-18);
+    font-weight: 500;
+    line-height: var(--leading-large-body);
+    letter-spacing: var(--tracking-large-body);
+  }
+
+  .type-link {
+    font-family: var(--font-switzer);
+    font-size: var(--text-16);
+    font-weight: 500;
+    line-height: var(--leading-link);
+  }
+
+  .type-body {
+    font-family: var(--font-switzer);
+    font-size: var(--text-16);
+    font-weight: 400;
+    line-height: var(--leading-body);
+  }
+
+  .type-small-body {
+    font-family: var(--font-switzer);
+    font-size: var(--text-14);
+    font-weight: 500;
+    line-height: var(--leading-small-body);
+    letter-spacing: var(--tracking-small-body);
+  }
+
+  .type-small-body-14 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-14);
+    font-weight: 400;
+    line-height: var(--leading-small-body-14);
+  }
+
+  .type-body-12 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-12);
+    font-weight: 500;
+    line-height: var(--leading-body-12);
+  }
+
+  .type-link-12 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-12);
+    font-weight: 500;
+    line-height: var(--leading-link-12);
+  }
+
+  .type-body-12-400 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-12);
+    font-weight: 400;
+    line-height: var(--leading-body-12-400);
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    font-family: var(--font-switzer);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-switzer);
+    font-size: var(--text-16);
+    font-weight: 400;
+    line-height: var(--leading-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-48);
+    font-weight: 500;
+    line-height: var(--leading-h1);
+    letter-spacing: var(--tracking-h1);
+  }
+  h2 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-36);
+    font-weight: 500;
+    line-height: var(--leading-h2);
+    letter-spacing: var(--tracking-h2);
+  }
+  h3 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-30);
+    font-weight: 500;
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
+  }
+  h4 {
+    font-family: var(--font-switzer);
+    font-size: var(--text-18);
+    font-weight: 500;
+    line-height: var(--leading-large-body);
+    letter-spacing: var(--tracking-large-body);
+  }
+  p {
+    font-family: var(--font-switzer);
+    font-size: var(--text-16);
+    font-weight: 400;
+    line-height: var(--leading-body);
+  }
+  button, input, select, textarea, a {
+    font-family: var(--font-switzer);
+  }
+  b, strong {
+    font-weight: 500;
   }
 }
 
@@ -162,4 +343,66 @@
 
 .animate-marquee {
   animation: marquee 20s linear infinite;
+}
+
+/* Shadcn-style Global Scrollbar */
+html {
+  scrollbar-gutter: stable;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+  background-color: #000000;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #000000;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #52525b;
+  border-radius: 9999px;
+  border: 2px solid #000000;
+  background-clip: padding-box;
+  transition: background-color 0.2s ease-in-out;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-corner {
+  background-color: #000000;
+}
+
+/* Firefox scrollbar support */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #52525b #000000;
+  }
+}
+
+.dark ::-webkit-scrollbar {
+  background-color: #000000;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background-color: #000000;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: #52525b;
+  border: 2px solid #000000;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: #a1a1aa;
 }

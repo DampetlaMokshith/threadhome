@@ -263,7 +263,7 @@ export default function CartPage() {
           {/* Header */}
           <div className="mb-8">
             <div className="flex items-center justify-between mb-2">
-              <h1 className="text-4xl font-bold tracking-tight text-black">Shopping Cart</h1>
+              <h1 className="text-4xl font-semibold tracking-tight text-black">Shopping Cart</h1>
               <p className="text-gray-600">
                 {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}
               </p>
@@ -343,11 +343,11 @@ export default function CartPage() {
                         {/* Product Details */}
                         <div className="flex-1 flex flex-col justify-between">
                           <div>
-                            <h3 className="font-semibold text-base text-black line-clamp-2 mb-1">
+                            <h3 className="type-link text-foreground line-clamp-2 mb-1">
                               {item.title}
                             </h3>
                             {item.brand && (
-                              <p className="text-xs text-gray-500 uppercase tracking-wide">
+                              <p className="type-body-12 text-gray-500 uppercase tracking-wide">
                                 {item.brand}
                               </p>
                             )}
@@ -379,15 +379,15 @@ export default function CartPage() {
                         {/* Price and Remove */}
                         <div className="flex flex-col items-end justify-between">
                           <div className="text-right">
-                            <p className="text-lg font-bold text-black">
+                            <p className="type-large-body text-foreground">
                               ₹{(item.price * item.quantity).toLocaleString('en-IN')}
                             </p>
                             {item.compareAtPrice && item.compareAtPrice > item.price && (
-                              <p className="text-sm text-gray-400 line-through">
+                              <p className="type-small-body-14 text-gray-400 line-through">
                                 ₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}
                               </p>
                             )}
-                            <p className="text-xs text-gray-500 mt-1">*Incl. of all taxes</p>
+                            <p className="type-body-12-400 text-gray-500 mt-1">*Incl. of all taxes</p>
                           </div>
 
                           <button
@@ -420,7 +420,7 @@ export default function CartPage() {
                   transition={{ duration: 0.3, delay: 0.2 }}
                   className="bg-white border border-gray-200 p-6 sticky top-24"
                 >
-                  <h2 className="text-2xl font-bold text-black mb-6">Order Summary</h2>
+                  <h2 className="type-title text-foreground mb-6">Order Summary</h2>
 
                   {/* Product Overview */}
                   <div className="mb-6">
@@ -454,7 +454,7 @@ export default function CartPage() {
 
                     <Separator />
 
-                    <div className="flex justify-between text-lg font-bold text-black">
+                    <div className="flex justify-between text-lg font-semibold text-black">
                       <span>Total</span>
                       <div className="text-right">
                         <div>₹{subtotal.toLocaleString('en-IN')}</div>
@@ -496,7 +496,7 @@ export default function CartPage() {
                   onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <h2 className="text-lg font-bold text-black">Order Summary</h2>
+                    <h2 className="text-lg font-semibold text-black">Order Summary</h2>
                     <button className="p-1">
                       {isSummaryExpanded ? (
                         <ChevronDown className="h-5 w-5 text-black" />
@@ -565,7 +565,7 @@ export default function CartPage() {
 
                           <Separator />
 
-                          <div className="flex justify-between text-lg font-bold text-black">
+                          <div className="flex justify-between text-lg font-semibold text-black">
                             <span>Total</span>
                             <div className="text-right">
                               <div>₹{subtotal.toLocaleString('en-IN')}</div>

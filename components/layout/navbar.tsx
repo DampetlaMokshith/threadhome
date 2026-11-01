@@ -31,6 +31,7 @@ import { SignInModal } from '@/components/auth/sign-in-modal'
 import { SignUpModal } from '@/components/auth/sign-up-modal'
 import { SignOutDialog } from '@/components/auth/sign-out-dialog'
 import { SearchDialog } from '@/components/search-dialog'
+import { CabinetIcon } from '@/components/icons/cabinet-icon'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { getWishlistCount } from '@/lib/supabase/wishlist'
@@ -245,7 +246,7 @@ export default function Navbar() {
                       <NavigationMenuLink asChild>
                         <Link
                           href={link.href}
-                          className="block py-2 px-3 hover:bg-gray-100 transition-colors"
+                          className="type-link block py-2 px-3 hover:bg-gray-100 transition-colors"
                         >
                           {link.label}
                         </Link>
@@ -291,7 +292,7 @@ export default function Navbar() {
                         <NavigationMenuLink asChild>
                           <Link
                             href="/orders"
-                            className="block py-2 px-3 hover:bg-gray-100 transition-colors"
+                            className="type-link block py-2 px-3 hover:bg-gray-100 transition-colors"
                           >
                             My orders
                           </Link>
@@ -315,9 +316,10 @@ export default function Navbar() {
 
           <Link 
             href="/" 
-            className="text-black hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2 text-black hover:opacity-80 transition-opacity"
           >
-            <h1 className="text-xl font-bold whitespace-nowrap">ThreadHome</h1>
+            <CabinetIcon className="size-6 shrink-0 text-black" color="currentColor" doorColor="#939393" />
+            <h1 className="type-title text-xl font-medium whitespace-nowrap text-foreground">ThreadHome</h1>
           </Link>
         </div>
 
@@ -331,7 +333,7 @@ export default function Navbar() {
                   <NavigationMenuLink asChild>
                     <Link
                       href={link.href}
-                      className={`relative px-3 py-2 font-medium transition-colors hover:text-black ${
+                      className={`type-link relative px-3 py-2 transition-colors hover:text-black ${
                         isActive ? 'text-black' : 'text-gray-600'
                       }`}
                       suppressHydrationWarning
@@ -364,7 +366,7 @@ export default function Navbar() {
               <SearchIcon size={16} />
             </div>
             <div className="text-gray-400 pointer-events-none absolute inset-y-0 end-0 flex items-center justify-center pe-3">
-              <kbd className="text-xs font-medium bg-gray-100 px-1.5 py-0.5 border border-gray-300">
+              <kbd className="type-link-12 bg-gray-100 px-1.5 py-0.5 border border-gray-300">
                 Ctrl+K
               </kbd>
             </div>
@@ -393,7 +395,7 @@ export default function Navbar() {
               <Link href="/wishlist" aria-label="Wishlist">
                 <Heart size={18} />
                 {dynamicWishlistCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] font-medium text-white">
+                  <span className="type-body-12 absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] text-white">
                     {dynamicWishlistCount > 9 ? '9+' : dynamicWishlistCount}
                   </span>
                 )}
@@ -412,7 +414,7 @@ export default function Navbar() {
               <Link href="/cart" aria-label="Shopping cart">
                 <ShoppingCart size={18} />
                 {dynamicCartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] font-medium text-white">
+                  <span className="type-body-12 absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black text-[10px] text-white">
                     {dynamicCartCount > 9 ? '9+' : dynamicCartCount}
                   </span>
                 )}

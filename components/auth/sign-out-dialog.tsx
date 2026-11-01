@@ -20,7 +20,7 @@ interface SignOutDialogProps {
 export function SignOutDialog({ open, onOpenChange, onConfirm }: SignOutDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="font-[family-name:var(--font-inter)]">
+      <AlertDialogContent className="font-switzer">
         <AlertDialogHeader>
           <AlertDialogTitle>Are you sure you want to sign out?</AlertDialogTitle>
           <AlertDialogDescription>

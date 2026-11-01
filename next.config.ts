@@ -2,13 +2,6 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
-    domains: [
-      'cdn.sanity.io',
-      'cdn.shopify.com',
-      'placehold.co',
-      'lh3.googleusercontent.com',
-      'www.svgrepo.com',
-    ],
     remotePatterns: [
       {
         protocol: 'https',
@@ -40,10 +33,25 @@ const nextConfig: NextConfig = {
         hostname: 'placehold.co',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'images.pexels.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        pathname: '/**',
+      },
     ],
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],
     imageSizes: [16, 32, 48, 64, 96, 128, 256],
+    // Explicitly allow qualities used across the site
+    qualities: [60, 75, 80, 85, 90, 95],
+    // Serve Sanity images through Next.js optimizer (removes need for unoptimized prop)
+    dangerouslyAllowSVG: false,
+    contentDispositionType: 'attachment',
   },
   // Compression for better performance
   compress: true,
@@ -54,9 +62,23 @@ const nextConfig: NextConfig = {
     serverActions: {
       bodySizeLimit: '2mb',
     },
-    optimizePackageImports: ['lucide-react', 'framer-motion'],
+    optimizePackageImports: [
+      'lucide-react',
+      'framer-motion',
+      'motion',
+      '@radix-ui/react-icons',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-select',
+      '@radix-ui/react-popover',
+      '@radix-ui/react-tooltip',
+      '@radix-ui/react-accordion',
+      '@radix-ui/react-scroll-area',
+      '@radix-ui/react-navigation-menu',
+      '@hugeicons/react',
+      'sonner',
+    ],
   },
 };
 
 export default nextConfig;
-

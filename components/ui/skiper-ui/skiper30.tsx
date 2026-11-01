@@ -6,7 +6,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 const images = [
-  
   "https://images.pexels.com/photos/4686953/pexels-photo-4686953.jpeg?auto=compress&cs=tinysrgb&w=800",
   "https://images.pexels.com/photos/4686818/pexels-photo-4686818.jpeg?auto=compress&cs=tinysrgb&w=800",
   "https://images.pexels.com/photos/2062426/pexels-photo-2062426.jpeg?auto=compress&cs=tinysrgb&w=800",
@@ -35,10 +34,11 @@ const Skiper30 = () => {
 
   useEffect(() => {
     const lenis = new Lenis();
+    let rafId: number;
 
     const raf = (time: number) => {
       lenis.raf(time);
-      requestAnimationFrame(raf);
+      rafId = requestAnimationFrame(raf);
     };
 
     const resize = () => {
@@ -46,10 +46,12 @@ const Skiper30 = () => {
     };
 
     window.addEventListener("resize", resize);
-    requestAnimationFrame(raf);
+    rafId = requestAnimationFrame(raf);
     resize();
 
     return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
       window.removeEventListener("resize", resize);
     };
   }, []);
