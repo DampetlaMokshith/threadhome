@@ -1,7 +1,15 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Minus, Plus, Heart, ShoppingCart, Check } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  MinusSignIcon,
+  PlusSignIcon,
+  FavouriteIcon,
+  ShoppingCart01Icon,
+  Tick01Icon,
+  StarIcon,
+} from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import {
   Accordion,
@@ -10,7 +18,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { ShareProductDialog } from './share-product-dialog'
-import { Star } from 'lucide-react'
+// Hugeicons used
 import { addToCart } from '@/lib/supabase/cart'
 import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
 import { createClient } from '@/lib/supabase/client'
@@ -196,7 +204,7 @@ export function ProductActions({
             <div className="flex items-center gap-1 sm:gap-2">
               <div className="flex items-center">
                 {[...Array(5)].map((_, i) => (
-                  <Star
+                  <HugeiconsIcon icon={StarIcon}
                     key={i}
                     size={14}
                     className={`${
@@ -207,7 +215,7 @@ export function ProductActions({
                   />
                 ))}
               </div>
-              <span className="text-xs sm:text-sm font-semibold text-black">
+              <span className="text-xs sm:text-sm font-medium text-black">
                 {averageRating.toFixed(1)}
               </span>
               <span className="text-xs sm:text-sm text-gray-600">
@@ -236,7 +244,7 @@ export function ProductActions({
               <span className="type-large-body text-gray-400 line-through">
                 ₹{compareAtPrice.toLocaleString('en-IN')}
               </span>
-              <span className="type-body-12 text-white px-2 py-1 bg-black">
+              <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-md">
                 Save ₹{saveAmount.toLocaleString('en-IN')}
               </span>
             </>
@@ -253,13 +261,13 @@ export function ProductActions({
       {/* Quantity and Add to Cart */}
       <div className="flex gap-3 sm:gap-4">
         {/* Quantity Selector */}
-        <div className="flex items-center border border-gray-300 overflow-hidden">
+        <div className="flex items-center border border-gray-300 overflow-hidden rounded-md">
           <button
             onClick={() => setQuantity(Math.max(1, quantity - 1))}
             className="px-3 sm:px-4 py-2 sm:py-3 hover:bg-gray-100 transition-colors"
             disabled={quantity <= 1}
           >
-            <Minus className="h-3 w-3 sm:h-4 sm:w-4" />
+            <HugeiconsIcon icon={MinusSignIcon} className="h-3 w-3 sm:h-4 sm:w-4" />
           </button>
           <div className="w-px h-6 bg-gray-300" />
           <input
@@ -275,7 +283,7 @@ export function ProductActions({
             onClick={() => setQuantity(quantity + 1)}
             className="px-3 sm:px-4 py-2 sm:py-3 hover:bg-gray-100 transition-colors"
           >
-            <Plus className="h-3 w-3 sm:h-4 sm:w-4" />
+            <HugeiconsIcon icon={PlusSignIcon} className="h-3 w-3 sm:h-4 sm:w-4" />
           </button>
         </div>
 
@@ -284,17 +292,17 @@ export function ProductActions({
           <Button
             onClick={handleAddToCart}
             disabled={isLoading}
-            className="flex-1 bg-black hover:bg-gray-800 text-white py-4 sm:py-6 text-sm sm:text-base font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-black hover:bg-gray-800 text-white py-4 sm:py-6 text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <ShoppingCart className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
+            <HugeiconsIcon icon={ShoppingCart01Icon} className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
             {isLoading ? 'ADDING...' : 'ADD TO CART'}
           </Button>
         ) : (
           <Button
             onClick={handleGoToCart}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white py-4 sm:py-6 text-sm sm:text-base font-semibold"
+            className="flex-1 bg-green-600 hover:bg-green-700 text-white py-4 sm:py-6 text-sm sm:text-base font-medium"
           >
-            <Check className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
+            <HugeiconsIcon icon={Tick01Icon} className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
             GO TO CART
           </Button>
         )}
@@ -309,7 +317,7 @@ export function ProductActions({
             isInWishlist ? 'text-black-500 shadow-md' : ''
           }`}
         >
-          <Heart className={`h-5 w-5 sm:h-6 sm:w-6 ${isInWishlist ? 'fill-current' : ''}`} />
+          <HugeiconsIcon icon={FavouriteIcon} className={`h-5 w-5 sm:h-6 sm:w-6 ${isInWishlist ? 'fill-current' : ''}`} />
         </Button>
       </div>
 
@@ -347,7 +355,7 @@ export function ProductActions({
       <Accordion type="single" collapsible className="w-full">
         {deliveryInfo && (
           <AccordionItem value="delivery">
-            <AccordionTrigger className="text-left font-semibold">
+            <AccordionTrigger className="text-left font-medium">
               Delivery Information
             </AccordionTrigger>
             <AccordionContent>
@@ -358,7 +366,7 @@ export function ProductActions({
 
         {supportInfo && (
           <AccordionItem value="support">
-            <AccordionTrigger className="text-left font-semibold">
+            <AccordionTrigger className="text-left font-medium">
               Support Information
             </AccordionTrigger>
             <AccordionContent>

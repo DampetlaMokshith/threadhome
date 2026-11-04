@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 import { useAnimate } from "framer-motion";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { HighlighterItem, HighlightGroup, Particles } from "@/components/ui/highlighter";
-import { Mail, MessageCircle } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Mail01Icon, BubbleChatIcon } from "@hugeicons/core-free-icons";
 
 export function Connect() {
   const [scope, animate] = useAnimate();
@@ -53,8 +54,8 @@ export function Connect() {
   return (
     <HighlightGroup className="group h-full">
       <div className="group/item h-full">
-        <HighlighterItem className=" p-6">
-          <div className="relative z-20 h-full overflow-hidden border border-slate-200 bg-white dark:border-slate-800 dark:bg-black">
+        <HighlighterItem className="rounded-2xl p-6">
+          <div className="relative z-20 h-full overflow-hidden rounded-2xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-black">
             <Particles
               className="absolute inset-0 -z-10 opacity-10 transition-opacity duration-1000 ease-in-out group-hover/item:opacity-100"
               quantity={200}
@@ -117,7 +118,7 @@ export function Connect() {
 
                 <div className="-mt-20 flex h-full flex-col justify-center p-2 md:-mt-4 md:ml-10 md:w-[400px]">
                   <div className="flex flex-col items-left">
-                    <h3 className="mt-6 pb-1 font-semibold ">
+                    <h3 className="mt-6 pb-1 font-medium ">
                       <span className="text-2xl md:text-4xl">
                         Need Help?
                       </span>
@@ -128,7 +129,7 @@ export function Connect() {
                   </p>
                   <div className="flex flex-wrap gap-2">
                     <Link href="mailto:support@threadhome.com" target="_blank">
-                      <Button>Contact Support</Button>
+                      <Button className="rounded-lg">Contact Support</Button>
                     </Link>
                     <Link
                       href="mailto:support@threadhome.com"
@@ -137,11 +138,12 @@ export function Connect() {
                         buttonVariants({
                           variant: "outline",
                           size: "icon",
+                          className: "rounded-lg",
                         }),
                       )}
                     >
                       <span className="flex items-center gap-1">
-                        <Mail strokeWidth={1} className="h-5 w-5" />
+                        <HugeiconsIcon icon={Mail01Icon} strokeWidth={1} className="h-5 w-5" />
                       </span>
                     </Link>
                     <Link
@@ -151,11 +153,12 @@ export function Connect() {
                         buttonVariants({
                           variant: "outline",
                           size: "icon",
+                          className: "rounded-lg",
                         }),
                       )}
                     >
                       <span className="flex items-center gap-1">
-                        <MessageCircle strokeWidth={1} className="h-5 w-5" />
+                        <HugeiconsIcon icon={BubbleChatIcon} strokeWidth={1} className="h-5 w-5" />
                       </span>
                     </Link>
                   </div>

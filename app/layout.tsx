@@ -4,8 +4,6 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { PageTransition } from "@/components/page-transition"
-import { StickyBanner } from "@/components/ui/sticky-banner"
-import Link from "next/link"
 
 
 const switzer = localFont({
@@ -53,15 +51,7 @@ export default function RootLayout({
             enableSystem={false}
             disableTransitionOnChange
           >
-            <StickyBanner className="bg-gradient-to-r from-red-600 to-red-700">
-              <p className="type-small-body mx-0 max-w-[90%] text-white drop-shadow-md text-center">
-                ⚡ <strong>FLASH SALE LIVE</strong> - Archive Sale up to 50% OFF! Use code{' '}
-                <span className="font-semibold">NEWYEAR26</span> for extra 50% OFF{' '}
-                <Link href="/products" className="transition hover:underline font-semibold">
-                  Shop Now →
-                </Link>
-              </p>
-            </StickyBanner>
+            {/* Top flash sale banner temporarily removed per user request */}
             <PageTransition>
               {children}
             </PageTransition>

@@ -89,7 +89,7 @@ export default function ProductsPage() {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[140px] pb-12">
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
             {[...Array(8)].map((_, i) => (
               <ProductCardSkeleton key={i} />
@@ -104,7 +104,7 @@ export default function ProductsPage() {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[140px] pb-12">
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12">
           <div className="text-center py-20">
             <div className="max-w-md mx-auto">
               <div className="text-6xl mb-4">📦</div>
@@ -125,11 +125,11 @@ export default function ProductsPage() {
     <div className="min-h-screen bg-white">
       <Navbar />
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[140px] pb-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12">
         {/* Page Header with Sorting */}
         <div className="mb-8 sm:mb-12">
           <div className="flex items-center justify-between mb-2 sm:mb-3">
-            <h1 className="type-h1 text-foreground">
+            <h1 className="type-h2 text-foreground">
               All Products
             </h1>
             <div className="flex items-center gap-4">

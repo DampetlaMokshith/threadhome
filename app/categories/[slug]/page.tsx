@@ -7,7 +7,8 @@ import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowLeft, Package } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft01Icon, PackageIcon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { fetchSanity } from '@/sanity/lib/fetch'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
@@ -138,13 +139,13 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
         <div className="pt-[140px] pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center py-16">
-              <Package className="mx-auto h-24 w-24 text-gray-300 mb-6" />
-              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              <HugeiconsIcon icon={PackageIcon} className="mx-auto h-24 w-24 text-gray-300 mb-6" />
+              <h2 className="text-2xl font-medium text-gray-800 mb-2">
                 Category not found
               </h2>
               <Link href="/categories">
                 <Button variant="outline" className="mt-6">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
                   Back to Categories
                 </Button>
               </Link>
@@ -165,7 +166,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
           <div className="mb-8">
             <Link href="/categories">
               <Button variant="ghost" className="mb-4 group">
-                <ArrowLeft className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
+                <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
                 Back to All Categories
               </Button>
             </Link>
@@ -190,7 +191,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
               {/* Category Info */}
               <div className="flex-1">
                 <div className="flex items-center justify-between gap-4 mb-3">
-                  <h1 className="text-3xl md:text-4xl font-semibold text-black">
+                  <h1 className="text-3xl md:text-4xl font-medium text-black">
                     {category.name}
                   </h1>
                   <Link href="/products">
@@ -214,8 +215,8 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
           {/* Products Grid */}
           {products.length === 0 ? (
             <div className="text-center py-16">
-              <Package className="mx-auto h-24 w-24 text-gray-300 mb-6" />
-              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              <HugeiconsIcon icon={PackageIcon} className="mx-auto h-24 w-24 text-gray-300 mb-6" />
+              <h2 className="text-2xl font-medium text-gray-800 mb-2">
                 No products yet
               </h2>
               <p className="text-gray-600 mb-6">

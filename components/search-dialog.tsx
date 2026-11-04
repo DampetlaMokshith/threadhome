@@ -1,18 +1,18 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
+import { motion, AnimatePresence } from 'framer-motion'
+import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { SearchIcon, Package } from 'lucide-react'
+  Search01Icon,
+  Cancel01Icon,
+  PackageIcon,
+  ArrowRight01Icon,
+} from '@hugeicons/core-free-icons'
+import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
 import { fetchSanity } from '@/sanity/lib/fetch'
-import { Badge } from '@/components/ui/badge'
 
 interface SearchProduct {
   _id: string
@@ -20,13 +20,16 @@ interface SearchProduct {
   slug: { current: string }
   shortDescription?: string
   brand?: { name: string }
-  category?: { name: string }
+  category?: { name: string; slug?: { current: string } }
   shopifyProduct?: {
-    store: {
-      previewImageUrl: string
-      priceRange: {
-        minVariantPrice: number
+    store?: {
+      previewImageUrl?: string
+      priceRange?: {
+        minVariantPrice?: number
       }
+    }
+    mainImage?: {
+      src?: string
     }
   }
 }
@@ -36,173 +39,484 @@ interface SearchDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
+// Fallback newest products for instant, zero-latency opening
+const initialNewestProducts: SearchProduct[] = [
+  {
+    _id: 'sample-1',
+    title: '1.38 m (55) Neo QLED 4K Smart TV',
+    slug: { current: '1-38-m-55-neo-qled-qn70f-4k-smart-tv' },
+    brand: { name: 'Samsung' },
+    category: { name: 'Smart TVs' },
+    shopifyProduct: {
+      store: {
+        previewImageUrl: '/threadhomehome1.jpg',
+        priceRange: { minVariantPrice: 91150 },
+      },
+    },
+  },
+  {
+    _id: 'sample-2',
+    title: 'Front Load AI Ecobubble Washing Machine 8kg',
+    slug: { current: 'front-load-ai-ecobubble-washing-machine-8kg' },
+    brand: { name: 'Samsung' },
+    category: { name: 'Washing Machines' },
+    shopifyProduct: {
+      store: {
+        previewImageUrl: '/threadhomehome2.jpg',
+        priceRange: { minVariantPrice: 38990 },
+      },
+    },
+  },
+  {
+    _id: 'sample-3',
+    title: 'French Door Convertible Refrigerator 580L',
+    slug: { current: 'french-door-convertible-refrigerator-580l' },
+    brand: { name: 'LG' },
+    category: { name: 'Refrigerators' },
+    shopifyProduct: {
+      store: {
+        previewImageUrl: '/threadhomehome3.webp',
+        priceRange: { minVariantPrice: 74990 },
+      },
+    },
+  },
+  {
+    _id: 'sample-4',
+    title: 'Dual Inverter Split Air Conditioner 1.5 Ton',
+    slug: { current: 'dual-inverter-split-air-conditioner-1-5-ton' },
+    brand: { name: 'LG' },
+    category: { name: 'Air Conditioners' },
+    shopifyProduct: {
+      store: {
+        previewImageUrl: '/threadhomehome4.webp',
+        priceRange: { minVariantPrice: 42490 },
+      },
+    },
+  },
+]
+
+// Browse categories matching user specification
+const browseCategories = [
+  { name: 'TVs & Audio', slug: 'televisions', query: 'tv' },
+  { name: 'Washing Machines', slug: 'washing-machines', query: 'washing machine' },
+  { name: 'Refrigerators', slug: 'refrigerators', query: 'refrigerator' },
+  { name: 'Air Conditioners', slug: 'air-conditioners', query: 'air conditioner' },
+  { name: 'Kitchen Appliances', slug: 'kitchen-appliances', query: 'kitchen' },
+  { name: 'Vacuum Cleaners', slug: 'vacuum-cleaners', query: 'vacuum' },
+  { name: 'All Products', slug: '', query: '' },
+]
+
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<SearchProduct[]>([])
+  const [newestProducts, setNewestProducts] = useState<SearchProduct[]>(initialNewestProducts)
   const [isSearching, setIsSearching] = useState(false)
+  const [selectedIndex, setSelectedIndex] = useState(0)
   const router = useRouter()
+  const panelRef = useRef<HTMLDivElement>(null)
 
-  const searchProducts = useCallback(async (query: string) => {
-    if (!query.trim()) {
+  // Fetch newest live products from Sanity on first mount or open
+  useEffect(() => {
+    if (!open) return
+
+    const loadNewest = async () => {
+      try {
+        const query = `
+          *[_type == "productContent" && isActive == true] | order(publishedAt desc, _createdAt desc)[0...4] {
+            _id,
+            "title": coalesce(customTitle, shopifyProduct->store.title, shopifyProduct->title),
+            slug,
+            shortDescription,
+            brand->{ name },
+            category->{ name, slug },
+            shopifyProduct->{
+              store {
+                previewImageUrl,
+                priceRange { minVariantPrice }
+              },
+              "mainImage": images[0]{ src }
+            }
+          }
+        `
+        const liveProducts = await fetchSanity<SearchProduct[]>(query)
+        if (liveProducts && liveProducts.length > 0) {
+          setNewestProducts(liveProducts)
+        }
+      } catch {
+        // Fall back gracefully to initialNewestProducts
+      }
+    }
+
+    loadNewest()
+  }, [open])
+
+  // Live search query
+  const performSearch = useCallback(async (query: string) => {
+    const trimmed = query.trim()
+    if (!trimmed) {
       setSearchResults([])
+      setIsSearching(false)
       return
     }
 
     setIsSearching(true)
     try {
-      const searchQuerySanity = `
+      const groqQuery = `
         *[_type == "productContent" && isActive == true && (
-          title match "*${query}*" ||
-          shortDescription match "*${query}*" ||
-          brand->name match "*${query}*" ||
-          category->name match "*${query}*"
-        )] | order(isFeatured desc, publishedAt desc) [0...10] {
+          title match "*${trimmed}*" ||
+          customTitle match "*${trimmed}*" ||
+          shortDescription match "*${trimmed}*" ||
+          shopifyProduct->store.title match "*${trimmed}*" ||
+          brand->name match "*${trimmed}*" ||
+          category->name match "*${trimmed}*" ||
+          tags[] match "*${trimmed}*"
+        )] | order(isFeatured desc, publishedAt desc)[0...8] {
           _id,
-          "title": coalesce(customTitle, shopifyProduct->store.title),
+          "title": coalesce(customTitle, shopifyProduct->store.title, shopifyProduct->title),
           slug,
           shortDescription,
-          brand->{
-            _id,
-            name
-          },
-          category->{
-            _id,
-            name
-          },
+          brand->{ name },
+          category->{ name, slug },
           shopifyProduct->{
             store {
               previewImageUrl,
-              priceRange {
-                minVariantPrice
-              }
-            }
+              priceRange { minVariantPrice }
+            },
+            "mainImage": images[0]{ src }
           }
         }
       `
-      
-      const results = await fetchSanity<SearchProduct[]>(searchQuerySanity)
-      setSearchResults(results)
-    } catch (error) {
-      console.error('Search error:', error)
+      const results = await fetchSanity<SearchProduct[]>(groqQuery)
+      setSearchResults(results || [])
+    } catch {
       setSearchResults([])
     } finally {
       setIsSearching(false)
     }
   }, [])
 
+  // Debounced search
   useEffect(() => {
-    const debounceTimer = setTimeout(() => {
-      searchProducts(searchQuery)
-    }, 300)
+    if (!searchQuery.trim()) {
+      setSearchResults([])
+      setIsSearching(false)
+      return
+    }
 
-    return () => clearTimeout(debounceTimer)
-  }, [searchQuery, searchProducts])
+    const timer = setTimeout(() => {
+      performSearch(searchQuery)
+    }, 220)
 
-  const handleProductClick = (slug: string) => {
+    return () => clearTimeout(timer)
+  }, [searchQuery, performSearch])
+
+  // Handle ESC key and backdrop click
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && open) {
+        e.preventDefault()
+        onOpenChange(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [open, onOpenChange])
+
+  // Reset state on close
+  useEffect(() => {
+    if (!open) {
+      setSearchQuery('')
+      setSearchResults([])
+      setSelectedIndex(0)
+    }
+  }, [open])
+
+  const handleProductClick = (slug?: { current: string }) => {
+    if (!slug?.current) return
     onOpenChange(false)
-    setSearchQuery('')
-    setSearchResults([])
-    router.push(`/products/${slug}`)
+    router.push(`/products/${slug.current}`)
+  }
+
+  const handleCategoryClick = (cat: typeof browseCategories[0]) => {
+    if (!cat.slug) {
+      onOpenChange(false)
+      router.push('/products')
+      return
+    }
+    onOpenChange(false)
+    router.push(`/categories/${cat.slug}`)
+  }
+
+  const getProductImage = (product: SearchProduct) => {
+    return (
+      product.shopifyProduct?.store?.previewImageUrl ||
+      product.shopifyProduct?.mainImage?.src ||
+      '/placeholder.png'
+    )
+  }
+
+  const getProductPrice = (product: SearchProduct) => {
+    const price = product.shopifyProduct?.store?.priceRange?.minVariantPrice
+    return price ? `₹${price.toLocaleString()}` : null
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden">
-        <DialogTitle className="sr-only">Search Products</DialogTitle>
-        <DialogDescription className="sr-only">
-          Search for products, brands, and categories in our store
-        </DialogDescription>
-        {/* Search Input */}
-        <div className="flex items-center gap-3 p-4 border-b border-gray-200">
-          <SearchIcon className="h-5 w-5 text-gray-400" />
-          <Input
-            type="text"
-            placeholder="Search products, brands, categories..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 type-body"
-            autoFocus
+    <AnimatePresence>
+      {open && (
+        <div className="fixed inset-0 z-[100] flex justify-center items-start pt-2 sm:pt-3 px-3 sm:px-4 font-switzer select-none">
+          {/* Backdrop Layer with subtle fade (CueDesign .sv-layer) */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            onClick={() => onOpenChange(false)}
+            className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
+            aria-hidden="true"
           />
-          {isSearching && (
-            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-black"></div>
-          )}
-        </div>
 
-        {/* Search Results */}
-        <div className="max-h-[60vh] overflow-y-auto">
-          {searchQuery.trim() === '' ? (
-            <div className="flex flex-col items-center justify-center py-12 text-gray-500">
-              <SearchIcon className="h-12 w-12 mb-4 text-gray-300" />
-              <p className="text-sm">Start typing to search products</p>
-            </div>
-          ) : searchResults.length === 0 && !isSearching ? (
-            <div className="flex flex-col items-center justify-center py-12 text-gray-500">
-              <Package className="h-12 w-12 mb-4 text-gray-300" />
-              <p className="text-sm">No products found</p>
-              <p className="text-xs mt-1">Try searching with different keywords</p>
-            </div>
-          ) : (
-            <div className="divide-y divide-gray-200">
-              {searchResults.map((product) => (
+          {/* Floating Panel (CueDesign .sv-panel Replica) */}
+          <motion.div
+            ref={panelRef}
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 w-full max-w-[540px] max-h-[calc(100vh-24px)] flex flex-col rounded-[22px] bg-white shadow-[0_22px_60px_rgba(23,24,26,0.18),0_0_0_1px_rgba(23,24,26,0.08)] overflow-hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search products"
+          >
+            {/* Top Search Input Row (.sv-input) */}
+            <div className="flex items-center gap-2.5 h-[50px] px-4 border-b border-black/[0.07] bg-white">
+              <HugeiconsIcon
+                icon={Search01Icon}
+                size={16}
+                className="text-neutral-400 shrink-0"
+              />
+
+              {/* SmoothInput from skiper106 with animated fluid caret */}
+              <div className="flex-1 flex items-center min-w-0">
+                <SmoothInput
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search products, brands, categories..."
+                  fontSize={15}
+                  autoFocus
+                  className="w-full bg-transparent text-[15px] font-normal text-neutral-900 placeholder:text-neutral-400 outline-none"
+                  wrapperClassName="w-full bg-transparent p-0 max-w-none border-0 has-[:focus-visible]:outline-none"
+                  caretClassName="bg-black"
+                />
+              </div>
+
+              {/* Clear Button if input has text */}
+              {searchQuery && (
                 <button
-                  key={product._id}
-                  onClick={() => handleProductClick(product.slug.current)}
-                  className="w-full flex items-center gap-4 p-4 hover:bg-gray-50 transition-colors text-left"
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="size-5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
+                  aria-label="Clear search"
                 >
-                  {/* Product Image */}
-                  <div className="relative w-16 h-16 bg-gray-100 rounded flex-shrink-0 overflow-hidden">
-                    {product.shopifyProduct?.store.previewImageUrl ? (
-                      <Image
-                        src={product.shopifyProduct.store.previewImageUrl}
-                        alt={product.title}
-                        fill
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <Package className="h-6 w-6 text-gray-300" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Product Info */}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="type-small-body text-black line-clamp-1 mb-1">
-                      {product.title}
-                    </h3>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      {product.brand && (
-                        <Badge variant="outline" className="text-xs">
-                          {product.brand.name}
-                        </Badge>
-                      )}
-                      {product.category && (
-                        <Badge variant="secondary" className="text-xs">
-                          {product.category.name}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Price */}
-                  {product.shopifyProduct?.store.priceRange.minVariantPrice && (
-                    <div className="type-small-body text-foreground">
-                      ₹{product.shopifyProduct.store.priceRange.minVariantPrice.toLocaleString()}
-                    </div>
-                  )}
+                  <HugeiconsIcon icon={Cancel01Icon} size={12} />
                 </button>
-              ))}
-            </div>
-          )}
-        </div>
+              )}
 
-        {/* Footer Hint */}
-        <div className="border-t border-gray-200 p-3 bg-gray-50">
-          <p className="text-xs text-gray-500 text-center">
-            Press <kbd className="px-2 py-1 bg-white border border-gray-300 rounded text-xs">ESC</kbd> to close
-          </p>
+              {/* Loading Spinner or Esc Badge */}
+              {isSearching ? (
+                <div className="size-4 rounded-full border-2 border-neutral-300 border-t-black animate-spin shrink-0" />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenChange(false)}
+                  className="text-[11px] font-medium text-neutral-500 bg-neutral-100 hover:bg-neutral-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer shrink-0"
+                  aria-label="Close search"
+                >
+                  Esc
+                </button>
+              )}
+            </div>
+
+            {/* Scrollable Content Body (.sv-body) */}
+            <div className="flex-1 overflow-y-auto px-2 pt-2 pb-3 max-h-[460px] scrollbar-none">
+              {/* STATE 1: Empty Search Query -> Show "Newest" and "Browse" */}
+              {searchQuery.trim() === '' ? (
+                <div>
+                  {/* Newest Section */}
+                  <div className="px-2 pt-1 pb-1 text-xs font-medium text-neutral-400 tracking-normal">
+                    Newest
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-1">
+                    {newestProducts.map((product) => {
+                      const image = getProductImage(product)
+                      const price = getProductPrice(product)
+                      return (
+                        <button
+                          key={product._id}
+                          type="button"
+                          onClick={() => handleProductClick(product.slug)}
+                          className="flex flex-col text-left p-1.5 rounded-[14px] hover:bg-neutral-50 transition-colors group cursor-pointer"
+                        >
+                          {/* 16:10 Aspect Ratio Thumbnail */}
+                          <div className="w-full aspect-[16/10] rounded-[10px] overflow-hidden bg-neutral-100 relative mb-1.5 border border-black/[0.04]">
+                            <Image
+                              src={image}
+                              alt={product.title}
+                              fill
+                              sizes="(max-width: 640px) 50vw, 25vw"
+                              className="object-cover group-hover:scale-105 transition-transform duration-200"
+                            />
+                          </div>
+                          {/* Title */}
+                          <div className="text-[12.5px] font-medium text-neutral-900 truncate leading-snug">
+                            {product.title}
+                          </div>
+                          {/* Category / Brand */}
+                          <div className="text-[11px] font-normal text-neutral-400 truncate mt-0.5">
+                            {product.brand?.name || product.category?.name || 'Home Appliance'}
+                          </div>
+                          {/* Price */}
+                          {price && (
+                            <div className="text-[11.5px] font-medium text-neutral-700 mt-1">
+                              {price}
+                            </div>
+                          )}
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {/* Browse Categories Section with progressive edge fade */}
+                  <div className="px-2 pt-3.5 pb-1.5 text-xs font-medium text-neutral-400 tracking-normal">
+                    Browse
+                  </div>
+                  <div className="relative group">
+                    {/* Left progressive edge fade & blur */}
+                    <div
+                      className="pointer-events-none absolute left-0 top-0 bottom-0 w-6 z-10 bg-gradient-to-r from-white via-white/80 to-transparent rounded-l-[10px]"
+                      aria-hidden="true"
+                    />
+
+                    {/* Scrollable category pills without visible scrollbar */}
+                    <div
+                      className="flex items-center gap-1.5 px-2 overflow-x-auto scrollbar-none pb-1"
+                      style={{
+                        scrollbarWidth: 'none',
+                        msOverflowStyle: 'none',
+                        maskImage:
+                          'linear-gradient(90deg, transparent 0%, #000 3%, #000 93%, transparent 100%)',
+                        WebkitMaskImage:
+                          'linear-gradient(90deg, transparent 0%, #000 3%, #000 93%, transparent 100%)',
+                      }}
+                    >
+                      {browseCategories.map((cat) => (
+                        <button
+                          key={cat.name}
+                          type="button"
+                          onClick={() => handleCategoryClick(cat)}
+                          className="shrink-0 h-[30px] px-3.5 rounded-full bg-neutral-100 hover:bg-neutral-200/80 text-[12.5px] font-medium text-neutral-800 transition-colors cursor-pointer"
+                        >
+                          {cat.name}
+                        </button>
+                      ))}
+                    </div>
+
+                    {/* Right progressive edge fade & blur */}
+                    <div
+                      className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 z-10 bg-gradient-to-l from-white via-white/80 to-transparent rounded-r-[10px]"
+                      aria-hidden="true"
+                    />
+                  </div>
+                </div>
+              ) : searchResults.length === 0 && !isSearching ? (
+                /* STATE 2: No Results Found */
+                <div className="flex flex-col items-center justify-center py-10 px-4 text-center">
+                  <div className="size-10 rounded-full bg-neutral-100 flex items-center justify-center text-neutral-400 mb-2.5">
+                    <HugeiconsIcon icon={PackageIcon} size={20} />
+                  </div>
+                  <p className="text-sm font-medium text-neutral-800">No products found</p>
+                  <p className="text-xs font-normal text-neutral-400 mt-1 mb-4">
+                    We could not find anything matching &quot;{searchQuery}&quot;
+                  </p>
+                  {/* Category Pills Suggestion */}
+                  <div className="flex flex-wrap justify-center gap-1.5 max-w-sm">
+                    {browseCategories.slice(0, 5).map((cat) => (
+                      <button
+                        key={cat.name}
+                        type="button"
+                        onClick={() => handleCategoryClick(cat)}
+                        className="h-[28px] px-3 rounded-full bg-neutral-100 hover:bg-neutral-200 text-xs font-medium text-neutral-700 transition-colors"
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                /* STATE 3: Search Results List (.sv-row) */
+                <div className="flex flex-col gap-1 px-1">
+                  {searchResults.map((product, idx) => {
+                    const image = getProductImage(product)
+                    const price = getProductPrice(product)
+                    const isSelected = idx === selectedIndex
+
+                    return (
+                      <button
+                        key={product._id}
+                        type="button"
+                        onClick={() => handleProductClick(product.slug)}
+                        onMouseEnter={() => setSelectedIndex(idx)}
+                        className={`w-full flex items-center gap-3 p-2 rounded-[14px] text-left transition-colors cursor-pointer ${
+                          isSelected ? 'bg-neutral-100/80' : 'hover:bg-neutral-50'
+                        }`}
+                      >
+                        {/* Thumbnail */}
+                        <div className="size-11 sm:w-14 sm:h-9 rounded-[9px] overflow-hidden bg-neutral-100 relative shrink-0 border border-black/[0.04]">
+                          <Image
+                            src={image}
+                            alt={product.title}
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        </div>
+
+                        {/* Info */}
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-medium text-neutral-900 truncate">
+                            {product.title}
+                          </div>
+                          <div className="flex items-center gap-2 text-xs font-normal text-neutral-400 truncate mt-0.5">
+                            {product.brand?.name && <span>{product.brand.name}</span>}
+                            {product.category?.name && (
+                              <>
+                                <span className="text-neutral-300">•</span>
+                                <span>{product.category.name}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Price & Arrow */}
+                        <div className="flex items-center gap-2 shrink-0">
+                          {price && (
+                            <span className="text-xs font-medium text-neutral-800">{price}</span>
+                          )}
+                          <HugeiconsIcon
+                            icon={ArrowRight01Icon}
+                            size={14}
+                            className="text-neutral-400"
+                          />
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+          </motion.div>
         </div>
-      </DialogContent>
-    </Dialog>
+      )}
+    </AnimatePresence>
   )
 }

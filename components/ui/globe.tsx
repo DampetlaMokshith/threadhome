@@ -12,12 +12,12 @@ const GLOBE_CONFIG: COBEOptions = {
   width: 800,
   height: 800,
   onRender: () => {},
-  devicePixelRatio: 2,
+  devicePixelRatio: 1.5,
   phi: 0,
   theta: 0.3,
   dark: 0,
   diffuse: 0.4,
-  mapSamples: 16000,
+  mapSamples: 6000,
   mapBrightness: 1.2,
   baseColor: [1, 1, 1],
   markerColor: [251 / 255, 100 / 255, 21 / 255],
@@ -124,7 +124,7 @@ export function Globe({
         onRender: (state) => {
           if (!pointerInteracting.current) phiRef.current += 0.005
           state.phi = phiRef.current + rs.get()
-          const currentWidth = (widthRef.current || canvas.offsetWidth || 600) * 2
+          const currentWidth = (widthRef.current || 600) * 2
           state.width = currentWidth
           state.height = currentWidth
           if (!hasRenderedRef.current) {

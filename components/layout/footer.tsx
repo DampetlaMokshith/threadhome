@@ -1,35 +1,60 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { Skiper30 } from '@/components/ui/skiper-ui/skiper30'
-import { Globe } from '@/components/ui/globe'
-import { Input } from '@/components/ui/input'
+import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
 import { Button } from '@/components/ui/button'
-import { ArrowRight, Instagram, Twitter, Facebook, Youtube } from 'lucide-react'
+import { CabinetIcon } from '@/components/icons/cabinet-icon'
 import { fetchSanity } from '@/sanity/lib/fetch'
+import { toast } from 'sonner'
 
 interface Brand {
-  _id: string
+  _id?: string
   name: string
-  slug: { current: string }
+  slug: string | { current: string }
 }
 
 interface Category {
-  _id: string
+  _id?: string
   name: string
-  slug: { current: string }
+  slug: string | { current: string }
 }
 
 interface Product {
-  _id: string
+  _id?: string
   title: string
-  slug: { current: string }
+  slug: string | { current: string }
 }
 
 interface FooterProps {
   showProductCatalog?: boolean
 }
+
+const DEFAULT_PRODUCTS = [
+  { title: 'Neo QLED 4K Smart TV', slug: 'samsung-neo-qled-4k' },
+  { title: 'OLED C3 4K TV', slug: 'lg-oled-c3-4k' },
+  { title: 'Bravia XR Series', slug: 'sony-bravia-xr' },
+  { title: 'InstaView Refrigerator', slug: 'lg-instaview' },
+  { title: 'Purifier Hot+Cool', slug: 'dyson-purifier-hot-cool' },
+]
+
+const DEFAULT_CATEGORIES = [
+  { name: 'Televisions', slug: 'televisions' },
+  { name: 'Refrigerators', slug: 'refrigerators' },
+  { name: 'Washing Machines', slug: 'washing-machines' },
+  { name: 'Air Conditioners', slug: 'air-conditioners' },
+  { name: 'Audio & Sound', slug: 'audio' },
+]
+
+const DEFAULT_BRANDS = [
+  { name: 'Samsung', slug: 'samsung' },
+  { name: 'LG', slug: 'lg' },
+  { name: 'Sony', slug: 'sony' },
+  { name: 'Dyson', slug: 'dyson' },
+  { name: 'Philips', slug: 'philips' },
+]
 
 export default function Footer({ showProductCatalog = false }: FooterProps) {
   const [email, setEmail] = useState('')
@@ -41,25 +66,25 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
     const fetchData = async () => {
       try {
         const [brandsData, categoriesData, productsData] = await Promise.all([
-          fetchSanity<Brand[]>(`*[_type == "brand" && isFeatured == true] | order(name asc) [0...6] {
+          fetchSanity<Brand[]>(`*[_type == "brand" && isFeatured == true] | order(name asc) [0...5] {
             _id,
             name,
             "slug": slug.current
           }`),
-          fetchSanity<Category[]>(`*[_type == "category"] | order(name asc) [0...6] {
+          fetchSanity<Category[]>(`*[_type == "category"] | order(name asc) [0...5] {
             _id,
             name,
             "slug": slug.current
           }`),
-          fetchSanity<Product[]>(`*[_type == "productContent" && isActive == true] | order(isFeatured desc, publishedAt desc) [0...6] {
+          fetchSanity<Product[]>(`*[_type == "productContent" && isActive == true] | order(isFeatured desc, publishedAt desc) [0...5] {
             _id,
             "title": coalesce(customTitle, shopifyProduct->store.title),
             "slug": slug.current
           }`)
         ])
-        setBrands(brandsData)
-        setCategories(categoriesData)
-        setProducts(productsData)
+        if (brandsData?.length) setBrands(brandsData)
+        if (categoriesData?.length) setCategories(categoriesData)
+        if (productsData?.length) setProducts(productsData)
       } catch (error) {
         if (process.env.NODE_ENV === 'development') console.error('Error fetching footer data:', error)
       }
@@ -70,208 +95,215 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault()
-    // Handle email subscription
-    setEmail('')
+    if (email) {
+      toast.success('Thank you for subscribing to ThreadHome!')
+      setEmail('')
+    }
   }
 
+  const getSlugString = (slug: string | { current: string }) => {
+    return typeof slug === 'string' ? slug : slug?.current || ''
+  }
+
+  const displayProducts = products.length ? products : DEFAULT_PRODUCTS
+  const displayCategories = categories.length ? categories : DEFAULT_CATEGORIES
+  const displayBrands = brands.length ? brands : DEFAULT_BRANDS
+
   return (
-    <footer className="bg-white text-foreground">
+    <footer className="bg-white text-foreground font-switzer overflow-hidden">
       {/* Product Images Catalog Section - Only shown on homepage */}
       {showProductCatalog && (
         <div className="relative">
           <div className="text-center py-12">
-            <h2 className="type-h2 text-foreground">
+            <h2 className="type-h2 text-foreground font-medium">
               Product Images Catalog
             </h2>
           </div>
-          
-          {/* Parallax Scroll Component */}
           <div className="relative">
             <Skiper30 />
           </div>
         </div>
       )}
 
-      {/* Footer Links Section */}
-      <div className="border-t">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
-            {/* Left Side - Stay in Know */}
-            <div className="space-y-6">
-              <div>
-                <h3 className="type-title text-foreground mb-2">Stay in the know</h3>
-                <p className="type-small-body-14 text-gray-600">
-                  Subscribe to get special offers, free giveaways, and updates.
-                </p>
-              </div>
+      {/* Top CTA Banner */}
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-16 sm:pt-20 lg:pt-24 pb-6 sm:pb-8">
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <h2 className="max-w-2xl text-[clamp(1.4rem,2.5vw,2.25rem)] leading-tight font-medium tracking-tight text-balance">
+            <span className="text-foreground">Find what makes your home feel complete.</span>{' '}
+            <span className="text-muted-foreground">Curated appliances crafted for modern living.</span>
+          </h2>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+              <SmoothInput
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                fontSize={12}
+                caretClassName="bg-black"
+                wrapperClassName="w-full sm:w-64 h-10 bg-white border border-gray-300 focus-within:border-black rounded-lg px-3 flex items-center transition-colors shadow-2xs"
+                className="w-full bg-transparent text-xs font-normal text-black placeholder:text-neutral-400 outline-none"
+              />
+              <Button
+                type="submit"
+                className="h-10 px-4 rounded-lg bg-black text-white hover:bg-neutral-800 text-xs font-medium transition-colors shrink-0 cursor-pointer w-full sm:w-auto"
+              >
+                Subscribe
+              </Button>
+            </form>
+          </div>
+        </div>
+      </div>
 
-              {/* Email Input */}
-              <form onSubmit={handleSubscribe} className="flex gap-2">
-                <Input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className=" w-96 h-12 border-gray-300 focus:border-black"
-                  required
-                />
-                <Button 
-                  type="submit" 
-                  size="icon"
-                  className="h-12 w-12 flex-shrink-0"
-                >
-                  <ArrowRight className="h-5 w-5" />
-                </Button>
-              </form>
-
-              {/* Globe Component */}
-              <div className="relative flex max-w-lg items-center justify-center overflow-hidden border bg-white px-6 py-10 sm:px-10 md:px-16 lg:px-20 min-h-[260px] sm:min-h-[300px] md:min-h-[360px] mx-auto lg:mx-0">
-                <span className="pointer-events-none absolute top-2 sm:top-4 md:top-6 z-0 bg-gradient-to-b from-black to-gray-300/80 bg-clip-text text-center text-5xl sm:text-6xl md:text-7xl leading-none font-semibold whitespace-pre-wrap text-transparent">
-                  ACROSS
-                </span>
-                <Globe className="absolute inset-0 z-10 translate-y-5 sm:translate-y-7" />
-                <div className="pointer-events-none absolute inset-0 h-full bg-[radial-gradient(circle_at_50%_200%,rgba(0,0,0,0.2),rgba(255,255,255,0))] z-20" />
-              </div>
+      {/* Links Grid */}
+      <div className="text-foreground mt-6 sm:mt-8 lg:mt-12">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 relative z-10 pt-8 sm:pt-10 lg:pt-14">
+          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12">
+            {/* Logo column */}
+            <div className="col-span-2 sm:col-span-3 lg:col-span-2 mb-2 lg:mb-0">
+              <Link href="/" aria-label="ThreadHome home" className="inline-block hover:opacity-80 transition-opacity">
+                <CabinetIcon className="size-8 text-black" color="currentColor" doorColor="#939393" />
+              </Link>
             </div>
 
-            {/* Right Side - 4 Columns */}
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-8">
-              {/* All Products */}
-              <div>
-                <h3 className="type-link text-foreground mb-4">All Products</h3>
-                <ul className="space-y-2">
-                  {products.map((product) => (
-                    <li key={product._id}>
-                      <Link 
-                        href={`/products/${product.slug}`} 
-                        className="type-small-body-14 text-gray-400 hover:text-black transition-colors line-clamp-1"
-                      >
-                        {product.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Brands */}
-              <div>
-                <h3 className="type-link text-foreground mb-4">Brands</h3>
-                <ul className="space-y-2">
-                  {brands.map((brand) => (
-                    <li key={brand._id}>
-                      <Link 
-                        href={`/brands/${brand.slug}`} 
-                        className="type-small-body-14 text-gray-400 hover:text-black transition-colors"
-                      >
-                        {brand.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Categories */}
-              <div>
-                <h3 className="type-link text-foreground mb-4">Categories</h3>
-                <ul className="space-y-2">
-                  {categories.map((category) => (
-                    <li key={category._id}>
-                      <Link 
-                        href={`/categories/${category.slug}`} 
-                        className="type-small-body-14 text-gray-400 hover:text-black transition-colors"
-                      >
-                        {category.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Account */}
-              <div>
-                <h3 className="type-link text-foreground mb-4">Account</h3>
-                <ul className="space-y-2">
-                  <li>
-                    <Link href="/wishlist" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
-                      Wishlist
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/cart" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
-                      Cart
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/orders" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
-                      My Orders
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Company */}
-              <div>
-                <h3 className="type-link text-foreground mb-4">Company</h3>
-                <ul className="space-y-2">
-                  <li>
-                    <Link href="/about" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
-                      About Us
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/about#contact" className="type-small-body-14 text-gray-400 hover:text-black transition-colors">
-                      Contact
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Social */}
-              <div>
-                <h3 className="type-link text-foreground mb-4">Social</h3>
-                <ul className="space-y-2">
-                  <li>
-                    <Link 
-                      href="https://instagram.com" 
-                      target="_blank"
-                      className="type-small-body-14 text-gray-400 hover:text-black transition-colors flex items-center gap-2"
+            {/* Products column */}
+            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
+              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Product</p>
+              <ul className="space-y-2 sm:space-y-1.5">
+                {displayProducts.slice(0, 5).map((product, idx) => (
+                  <li key={idx}>
+                    <Link
+                      href={`/products/${getSlugString(product.slug)}`}
+                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block line-clamp-1 py-0.5"
                     >
-                      <Instagram className="h-4 w-4" />
-                      Instagram
+                      {product.title}
                     </Link>
                   </li>
-                  <li>
-                    <Link 
-                      href="https://twitter.com" 
-                      target="_blank"
-                      className="type-small-body-14 text-gray-400 hover:text-black transition-colors flex items-center gap-2"
+                ))}
+              </ul>
+            </div>
+
+            {/* Categories column */}
+            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
+              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Categories</p>
+              <ul className="space-y-2 sm:space-y-1.5">
+                {displayCategories.slice(0, 5).map((category, idx) => (
+                  <li key={idx}>
+                    <Link
+                      href={`/categories/${getSlugString(category.slug)}`}
+                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
                     >
-                      <Twitter className="h-4 w-4" />
-                      Twitter
+                      {category.name}
                     </Link>
                   </li>
-                  <li>
-                    <Link 
-                      href="https://facebook.com" 
-                      target="_blank"
-                      className="type-small-body-14 text-gray-400 hover:text-black transition-colors flex items-center gap-2"
+                ))}
+              </ul>
+            </div>
+
+            {/* Brands column */}
+            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
+              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Brands</p>
+              <ul className="space-y-2 sm:space-y-1.5">
+                {displayBrands.slice(0, 5).map((brand, idx) => (
+                  <li key={idx}>
+                    <Link
+                      href={`/brands/${getSlugString(brand.slug)}`}
+                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
                     >
-                      <Facebook className="h-4 w-4" />
-                      Facebook
+                      {brand.name}
                     </Link>
                   </li>
-                  <li>
-                    <Link 
-                      href="https://youtube.com" 
-                      target="_blank"
-                      className="type-small-body-14 text-gray-400 hover:text-black transition-colors flex items-center gap-2"
-                    >
-                      <Youtube className="h-4 w-4" />
-                      Youtube
-                    </Link>
-                  </li>
-                </ul>
-              </div>
+                ))}
+              </ul>
+            </div>
+
+            {/* Company column */}
+            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
+              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Company</p>
+              <ul className="space-y-2 sm:space-y-1.5">
+                <li>
+                  <Link href="/about" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    About Us
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/about#contact" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    Contact
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/orders" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    My Orders
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/cart" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    Cart
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/wishlist" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    Wishlist
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Connect / Social column */}
+            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
+              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Connect</p>
+              <ul className="space-y-2 sm:space-y-1.5">
+                <li>
+                  <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    Instagram
+                  </a>
+                </li>
+                <li>
+                  <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    Twitter
+                  </a>
+                </li>
+                <li>
+                  <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    Facebook
+                  </a>
+                </li>
+                <li>
+                  <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    YouTube
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Watercolor Illustration + Animated Boat Section */}
+        {/* Constrained to max-w-[1920px] and aspect-[3/1] so it scales proportionally from 25% to 500% zoom without runaway height or position drift */}
+        <div className="relative mt-8 sm:mt-10 lg:mt-12 mx-auto w-full max-w-[1920px] select-none aspect-[3/1]">
+          <Image
+            src="/footerhome.webp"
+            alt="ThreadHome Village"
+            width={2560}
+            height={853}
+            loading="lazy"
+            className="pointer-events-none w-full h-full object-cover object-bottom select-none"
+            unoptimized
+          />
+          <Image
+            src="/image.png"
+            alt="Boat"
+            width={290}
+            height={94}
+            loading="lazy"
+            className="footer-boat pointer-events-none absolute select-none"
+            unoptimized
+          />
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 absolute inset-x-0 bottom-2 sm:bottom-4 lg:bottom-6 pointer-events-auto">
+            <div className="text-foreground ml-auto flex w-fit flex-col sm:flex-row sm:flex-wrap items-end justify-end gap-x-4 gap-y-0.5 text-right text-[10px] sm:text-xs font-normal">
+              <span>© {new Date().getFullYear()} ThreadHome. All rights reserved.</span>
+              
             </div>
           </div>
         </div>
@@ -279,7 +311,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
       {/* Bottom Section - Large ThreadHome Text */}
       <section className="relative w-full overflow-hidden text-center text-white flex items-center justify-center mx-auto pointer-events-none">
-        <div className="text-[4.5rem] tracking-tighter sm:text-[10rem] md:text-[12rem] lg:text-[15rem] leading-[1] font-semibold duration-200 -mb-[2%] sm:-mb-[2%] ease-in-out drop-shadow-xl whitespace-nowrap">
+        <div className="text-[4.5rem] tracking-tighter sm:text-[10rem] md:text-[12rem] lg:text-[15rem] leading-[1] font-medium duration-200 -mb-[2%] sm:-mb-[2%] ease-in-out drop-shadow-xl whitespace-nowrap">
           ThreadHome
         </div>
         <div className="bg-gradient-to-b from-transparent via-white to-white h-[10%] w-full absolute bottom-0 left-0 z-20"></div>

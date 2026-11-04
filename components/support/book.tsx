@@ -91,7 +91,7 @@ export const Book = ({
               style={{ containerType: "inline-size" }}
             >
               <span
-                className="leading-[1.25em] tracking-[-.02em] text-balance font-semibold text-[10.5cqw]"
+                className="leading-[1.25em] tracking-[-.02em] text-balance font-medium text-[10.5cqw]"
                 style={{ color: textColor }}
               >
                 {title}

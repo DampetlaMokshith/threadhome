@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
-import { Heart, ShoppingCart, Star } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FavouriteIcon, ShoppingCart01Icon, StarIcon } from '@hugeicons/core-free-icons'
 import { Badge } from '@/components/ui/badge'
 import { Product } from '@/types/product'
 import {
@@ -235,13 +236,13 @@ export default function ProductCard({
   return (
     <div className="group relative">
       <Link href={`/products/${product.slug.current}`} onClick={handleProductClick}>
-        <div className="relative bg-white overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-all duration-300">
+        <div className="relative bg-white rounded-xl overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-all duration-300">
           {/* Image Container */}
           <div className="relative aspect-square bg-gray-100 overflow-hidden">
             {/* Discount Badge */}
             {discountPercentage > 0 && (
               <div className="absolute top-3 left-3 z-10">
-                <Badge className="bg-black px-2 py-1">
+                <Badge className="bg-black px-2.5 py-1 rounded-md">
                   {saveAmount > 0 && (
                     <p className="type-body-12 text-white">
                       Save ₹{saveAmount.toLocaleString('en-IN')}
@@ -254,7 +255,7 @@ export default function ProductCard({
             {/* Out of Stock Badge */}
             {!isAvailable && (
               <div className="absolute top-3 left-3 z-10">
-                <Badge variant="destructive" className="type-body-12 px-2 py-1">
+                <Badge variant="destructive" className="type-body-12 px-2.5 py-1 rounded-md">
                   Out of Stock
                 </Badge>
               </div>
@@ -263,13 +264,13 @@ export default function ProductCard({
             {/* Wishlist Button */}
             <button
               onClick={handleWishlistClick}
-              className={`absolute top-3 right-3 z-10 bg-white p-2 shadow-md hover:shadow-lg transition-all active:scale-95 ${
+              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-md shadow-md hover:shadow-lg transition-all active:scale-95 ${
                 isWishlisted ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
               }`}
               aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
               title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
             >
-              <Heart
+              <HugeiconsIcon icon={FavouriteIcon}
                 size={18}
                 className={`transition-colors ${
                   isWishlisted ? 'fill-black text-black' : 'text-gray-600'
@@ -316,7 +317,7 @@ export default function ProductCard({
               <div className="flex items-center gap-1">
                 <div className="flex items-center">
                   {[...Array(5)].map((_, i) => (
-                    <Star
+                    <HugeiconsIcon icon={StarIcon}
                       key={i}
                       size={12}
                       className={`${
@@ -339,7 +340,7 @@ export default function ProductCard({
                 {tags.slice(0, 2).map((tag, index) => (
                   <span
                     key={index}
-                    className="type-body-12 bg-black text-white px-2 py-0.5"
+                    className="type-body-12 bg-black text-white px-2 py-0.5 rounded-md"
                   >
                     {tag}
                   </span>
@@ -364,11 +365,11 @@ export default function ProductCard({
                 <button
                   onClick={handleAddToCart}
                   disabled={!isAvailable}
-                  className="bg-black p-2 hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
+                  className="bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
                   aria-label={`Add ${product.title} to cart`}
                   title="Add to cart"
                 >
-                  <ShoppingCart size={16} className="text-white" />
+                  <HugeiconsIcon icon={ShoppingCart01Icon} size={16} className="text-white" />
                 </button>
               </div>
               <p className="type-body-12-400 text-gray-500">*Incl. of all taxes</p>
@@ -381,12 +382,12 @@ export default function ProductCard({
       <AlertDialog open={confirmDialogOpen} onOpenChange={(open) => {
         if (!open) cancelRemoveFromWishlist()
       }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove from wishlist?</AlertDialogTitle>
-            <AlertDialogDescription>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader className="items-start text-left">
+            <AlertDialogTitle className="text-left">Remove from wishlist?</AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
               Do you want to remove{' '}
-              <span className="font-semibold">
+              <span className="font-medium">
                 {product.title.length > 40
                   ? product.title.substring(0, 40) + '...'
                   : product.title}

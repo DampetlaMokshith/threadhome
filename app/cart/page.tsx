@@ -6,7 +6,18 @@ import { motion, AnimatePresence } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import Image from 'next/image'
-import { Minus, Plus, Trash2, ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  MinusSignIcon,
+  PlusSignIcon,
+  Delete02Icon,
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ShoppingBag01Icon,
+  ShoppingBasketSecure01Icon,
+} from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -227,17 +238,17 @@ export default function CartPage() {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <div className="pt-[140px] pb-12">
+        <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-8 bg-gray-200  w-1/4 mb-8"></div>
+              <div className="h-9 bg-neutral-100 rounded-xl w-48 mb-8"></div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2 space-y-4">
                   {[...Array(3)].map((_, i) => (
-                    <div key={i} className="h-32 bg-gray-200 "></div>
+                    <div key={i} className="h-36 bg-neutral-50 rounded-2xl border border-neutral-100"></div>
                   ))}
                 </div>
-                <div className="h-96 bg-gray-200 "></div>
+                <div className="h-96 bg-neutral-50 rounded-2xl border border-neutral-100"></div>
               </div>
             </div>
           </div>
@@ -253,66 +264,64 @@ export default function CartPage() {
         <CheckoutSuccessHandler setShowSuccessDialog={setShowSuccessDialog} />
       </Suspense>
       
-      <motion.main 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="pt-[140px] pb-12"
-      >
+      <main className="pt-8 sm:pt-10 pb-12 font-switzer">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
-            <div className="flex items-center justify-between mb-2">
-              <h1 className="text-4xl font-semibold tracking-tight text-black">Shopping Cart</h1>
-              <p className="text-gray-600">
+            <div className="flex items-center justify-between">
+              <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-neutral-900">
+                Shopping Cart
+              </h1>
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700 tabular-nums">
                 {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}
-              </p>
+              </span>
             </div>
           </div>
 
           {!isAuthenticated ? (
             /* Not Authenticated State */
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3 }}
-              className="text-center py-16"
+              transition={{ duration: 0.25 }}
+              className="rounded-2xl border border-neutral-200/80 bg-neutral-50/40 p-8 sm:p-12 text-center max-w-lg mx-auto my-12"
             >
-              <div className="mb-6">
-                <svg className="mx-auto h-24 w-24 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100">
+                <HugeiconsIcon icon={ShoppingBag01Icon} className="h-8 w-8 text-neutral-400" />
               </div>
-              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-900 mb-2">
                 Please sign in to view your cart
               </h2>
-              <p className="text-gray-600 mb-6">
-                Sign in to manage your shopping cart
+              <p className="text-sm text-neutral-500 mb-6 max-w-sm mx-auto">
+                Sign in to manage your shopping cart and complete your purchases.
               </p>
+              <Link href="/login">
+                <Button className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-6 py-2.5 font-medium active:scale-[0.99] transition-all">
+                  Sign In
+                </Button>
+              </Link>
             </motion.div>
           ) : cartItems.length === 0 ? (
             /* Empty Cart State */
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3 }}
-              className="text-center py-16"
+              transition={{ duration: 0.25 }}
+              className="rounded-2xl border border-neutral-200/80 bg-neutral-50/40 p-8 sm:p-12 text-center max-w-lg mx-auto my-12"
             >
-              <div className="mb-6">
-                <svg className="mx-auto h-24 w-24 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                </svg>
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100">
+                <HugeiconsIcon icon={ShoppingBag01Icon} className="h-8 w-8 text-neutral-400" />
               </div>
-              <h2 className="text-2xl font-semibold text-gray-800 mb-2">
+              <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-900 mb-2">
                 Your cart is empty
               </h2>
-              <p className="text-gray-600 mb-6">
-                Add products to your cart to see them here
+              <p className="text-sm text-neutral-500 mb-6 max-w-sm mx-auto">
+                Looks like you haven&apos;t added any products to your cart yet.
               </p>
               <Link href="/products">
-                <Button className="bg-black text-white hover:bg-gray-800">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Continue Shopping
+                <Button className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-6 py-2.5 font-medium active:scale-[0.99] transition-all">
+                  <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
+                  Explore Products
                 </Button>
               </Link>
             </motion.div>
@@ -325,86 +334,92 @@ export default function CartPage() {
                     {cartItems.map((item, index) => (
                       <motion.div
                         key={item._id}
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.3, delay: index * 0.05 }}
-                        className="bg-white border border-gray-200 p-4 flex gap-4"
+                        transition={{ duration: 0.25, delay: index * 0.04 }}
+                        className="rounded-2xl border border-neutral-200/80 bg-white p-4 sm:p-5 shadow-xs hover:border-neutral-300 transition-all duration-150 flex flex-col sm:flex-row gap-4 sm:gap-5"
                       >
                         {/* Product Image */}
-                        <div className="relative w-24 h-24 flex-shrink-0 bg-gray-100 ">
+                        <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 bg-neutral-50 rounded-xl overflow-hidden border border-neutral-100/80">
                           <Image
                             src={item.image || '/placeholder.png'}
                             alt={item.title}
                             fill
-                            className="object-cover "
+                            className="object-contain p-2"
                           />
                         </div>
 
-                        {/* Product Details */}
-                        <div className="flex-1 flex flex-col justify-between">
+                        {/* Product Details & Stepper */}
+                        <div className="flex-1 flex flex-col justify-between min-w-0">
                           <div>
-                            <h3 className="type-link text-foreground line-clamp-2 mb-1">
+                            <h3 className="text-base sm:text-lg font-medium text-neutral-900 line-clamp-2 leading-snug tracking-tight mb-1">
                               {item.title}
                             </h3>
                             {item.brand && (
-                              <p className="type-body-12 text-gray-500 uppercase tracking-wide">
+                              <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
                                 {item.brand}
                               </p>
                             )}
                           </div>
 
                           {/* Quantity Controls */}
-                          <div className="flex items-center gap-2 mt-2">
-                            <div className="flex items-center border border-gray-300 ">
+                          <div className="flex items-center gap-3 mt-3">
+                            <div className="inline-flex items-center rounded-lg border border-neutral-200 bg-neutral-50/70 overflow-hidden shadow-2xs">
                               <button
                                 onClick={() => updateQuantity(item._id, item.quantity - 1)}
-                                className="px-2 py-1 hover:bg-gray-100 transition-colors"
+                                className="h-8 w-8 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all"
                                 disabled={item.quantity <= 1}
+                                aria-label="Decrease quantity"
                               >
-                                <Minus className="h-3 w-3" />
+                                <HugeiconsIcon icon={MinusSignIcon} className="h-3.5 w-3.5" />
                               </button>
-                              <span className="px-3 py-1 text-sm font-medium min-w-[2rem] text-center border-l border-r border-gray-300">
+                              <span className="w-9 text-center text-sm font-medium tabular-nums text-neutral-900 border-x border-neutral-200 select-none py-1">
                                 {item.quantity}
                               </span>
                               <button
                                 onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                                className="px-2 py-1 hover:bg-gray-100 transition-colors "
+                                className="h-8 w-8 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 active:scale-95 transition-all"
+                                aria-label="Increase quantity"
                               >
-                                <Plus className="h-3 w-3" />
+                                <HugeiconsIcon icon={PlusSignIcon} className="h-3.5 w-3.5" />
                               </button>
                             </div>
                           </div>
                         </div>
 
                         {/* Price and Remove */}
-                        <div className="flex flex-col items-end justify-between">
-                          <div className="text-right">
-                            <p className="type-large-body text-foreground">
+                        <div className="flex sm:flex-col items-center sm:items-end justify-between pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
+                          <div className="text-left sm:text-right">
+                            <p className="text-lg sm:text-xl font-medium text-neutral-900 tracking-tight tabular-nums">
                               ₹{(item.price * item.quantity).toLocaleString('en-IN')}
                             </p>
                             {item.compareAtPrice && item.compareAtPrice > item.price && (
-                              <p className="type-small-body-14 text-gray-400 line-through">
+                              <p className="text-xs sm:text-sm text-neutral-400 line-through tabular-nums font-normal">
                                 ₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}
                               </p>
                             )}
-                            <p className="type-body-12-400 text-gray-500 mt-1">*Incl. of all taxes</p>
+                            <p className="text-[11px] text-neutral-500 font-normal mt-0.5">*Incl. of all taxes</p>
                           </div>
 
                           <button
                             onClick={() => removeItem(item._id)}
-                            className="text-red-600 hover:text-red-700 flex items-center gap-1 text-sm"
+                            className="text-neutral-400 hover:text-red-600 flex items-center gap-1.5 text-xs font-medium rounded-lg px-2 py-1.5 -mr-1 hover:bg-red-50/80 active:scale-95 transition-all duration-150"
+                            aria-label="Remove item"
                           >
-                            <Trash2 className="h-4 w-4" />
-                            Remove
+                            <HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />
+                            <span>Remove</span>
                           </button>
                         </div>
                       </motion.div>
                     ))}
 
                     {/* Continue Shopping Button */}
-                    <Link href="/products">
-                      <Button variant="outline" className="w-full mt-4">
-                        <ArrowLeft className="mr-2 h-4 w-4" />
+                    <Link href="/products" className="block pt-2">
+                      <Button 
+                        variant="outline" 
+                        className="w-full rounded-xl py-5 text-sm font-medium border-neutral-200 text-neutral-800 hover:bg-neutral-50 hover:text-neutral-900 active:scale-[0.99] transition-all"
+                      >
+                        <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
                         Continue Shopping
                       </Button>
                     </Link>
@@ -412,53 +427,74 @@ export default function CartPage() {
                 </ScrollArea>
               </div>
 
-              {/* Right Side - Order Summary (Desktop: Sticky, Mobile: Fixed Bottom) */}
+              {/* Right Side - Order Summary (Desktop) */}
               <div className="lg:col-span-1 hidden lg:block">
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3, delay: 0.2 }}
-                  className="bg-white border border-gray-200 p-6 sticky top-24"
+                  transition={{ duration: 0.3, delay: 0.15 }}
+                  className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sticky top-24"
                 >
-                  <h2 className="type-title text-foreground mb-6">Order Summary</h2>
+                  <h2 className="text-xl font-medium tracking-tight text-neutral-900 mb-5">
+                    Order Summary
+                  </h2>
 
                   {/* Product Overview */}
-                  <div className="mb-6">
-                    <h3 className="text-sm font-semibold text-gray-700 mb-3">Products</h3>
-                    <div className="space-y-2">
+                  <div className="mb-5">
+                    <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-3">
+                      Products
+                    </h3>
+                    <ScrollArea className="max-h-56 pr-2">
+                    <div className="space-y-3 divide-y divide-neutral-100">
                       {cartItems.map((item) => (
-                        <div key={item._id} className="flex justify-between text-sm">
-                          <span className="text-gray-600 flex-1 truncate pr-2">
-                            {item.title} × {item.quantity}
-                          </span>
-                          <span className="font-medium text-black">
-                            ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                          </span>
+                        <div key={item._id} className="pt-2.5 first:pt-0">
+                          <p className="text-sm text-neutral-800 leading-snug break-words">
+                            {item.title}
+                          </p>
+                          <div className="flex items-center justify-between mt-1.5 text-sm text-neutral-500">
+                            <span className="tabular-nums">
+                              × {item.quantity} 
+                            </span>
+                            <span className="text-sm font-medium text-neutral-900 tabular-nums">
+                              ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                            </span>
+                          </div>
                         </div>
                       ))}
                     </div>
+                    </ScrollArea>
                   </div>
 
-                  <Separator className="my-4" />
+                  <Separator className="my-4 bg-neutral-100" />
 
-                  <div className="space-y-4 mb-6">
-                    <div className="flex justify-between text-gray-600">
-                      <span>Subtotal ({cartItems.length} items)</span>
-                      <span className="font-semibold text-black">₹{subtotal.toLocaleString('en-IN')}</span>
+                  <div className="space-y-3.5 mb-6">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-neutral-600">
+                        Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})
+                      </span>
+                      <span className="text-base font-medium text-neutral-900 tabular-nums">
+                        ₹{subtotal.toLocaleString('en-IN')}
+                      </span>
                     </div>
 
-                    <div className="flex justify-between text-gray-600">
-                      <span>Shipping Estimate</span>
-                      <span className="font-semibold text-green-600">Free</span>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-neutral-600">Shipping Estimate</span>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">
+                        Free
+                      </span>
                     </div>
 
-                    <Separator />
+                    <Separator className="my-3 bg-neutral-100" />
 
-                    <div className="flex justify-between text-lg font-semibold text-black">
-                      <span>Total</span>
+                    <div className="flex items-baseline justify-between pt-1">
+                      <span className="text-base font-medium text-neutral-900">Total</span>
                       <div className="text-right">
-                        <div>₹{subtotal.toLocaleString('en-IN')}</div>
-                        <div className="text-xs font-normal text-gray-500">Including VAT</div>
+                        <div className="text-2xl font-medium tracking-tight text-neutral-900 tabular-nums">
+                          ₹{subtotal.toLocaleString('en-IN')}
+                        </div>
+                        <div className="text-xs font-normal text-neutral-500 mt-0.5">
+                          Including VAT
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -467,41 +503,42 @@ export default function CartPage() {
                   <Button 
                     onClick={handleCheckout}
                     disabled={isCheckingOut}
-                    className="w-full bg-black text-white hover:bg-gray-800 py-6 text-base font-semibold"
+                    className="w-full rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 py-6 text-sm font-medium tracking-wide uppercase shadow-sm hover:shadow active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                   >
-                    {isCheckingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}
-                    <svg className="ml-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
+                    <span>{isCheckingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}</span>
+                    <HugeiconsIcon icon={ArrowRight01Icon} className="h-4 w-4" />
                   </Button>
 
-                  <div className="mt-4 text-xs text-center text-gray-500 px-2">
-                    <p className="mb-2">You will be redirected to Shopify to complete your purchase securely.</p>
+                  <div className="mt-3 text-xs text-center text-neutral-500 px-2 leading-relaxed">
+                    You will be redirected to Shopify to complete your purchase securely.
                   </div>
 
-                  <div className="mt-3 flex items-center justify-center gap-2 text-sm text-gray-500">
-                    <svg className="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                    </svg>
-                    Secure Encrypted Checkout
+                  <div className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-neutral-50 py-2.5 px-3 border border-neutral-200/60 text-xs font-medium text-neutral-600">
+                    <HugeiconsIcon icon={ShoppingBasketSecure01Icon} className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <span>Secure Encrypted Checkout</span>
                   </div>
                 </motion.div>
               </div>
 
               {/* Mobile Fixed Bottom Order Summary */}
-              <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-gray-200 z-50 shadow-lg">
+              <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 z-50 rounded-t-2xl shadow-xl">
                 {/* Collapsed Header */}
                 <div 
                   className="p-4 cursor-pointer"
                   onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <h2 className="text-lg font-semibold text-black">Order Summary</h2>
-                    <button className="p-1">
+                    <div>
+                      <h2 className="text-base font-medium text-neutral-900">Order Summary</h2>
+                      <p className="text-xs text-neutral-500 tabular-nums">
+                        {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} • ₹{subtotal.toLocaleString('en-IN')}
+                      </p>
+                    </div>
+                    <button className="p-1 rounded-md hover:bg-neutral-100 text-neutral-700 transition-colors">
                       {isSummaryExpanded ? (
-                        <ChevronDown className="h-5 w-5 text-black" />
+                        <HugeiconsIcon icon={ChevronDownIcon} className="h-5 w-5" />
                       ) : (
-                        <ChevronUp className="h-5 w-5 text-black" />
+                        <HugeiconsIcon icon={ChevronUpIcon} className="h-5 w-5" />
                       )}
                     </button>
                   </div>
@@ -513,12 +550,10 @@ export default function CartPage() {
                       handleCheckout()
                     }}
                     disabled={isCheckingOut}
-                    className="w-full bg-black text-white hover:bg-gray-800 py-6 text-base font-semibold"
+                    className="w-full rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 py-6 text-sm font-medium tracking-wide uppercase shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                   >
-                    {isCheckingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}
-                    <svg className="ml-2 h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
+                    <span>{isCheckingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}</span>
+                    <HugeiconsIcon icon={ArrowRight01Icon} className="h-4 w-4" />
                   </Button>
                 </div>
 
@@ -529,62 +564,67 @@ export default function CartPage() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3 }}
+                      transition={{ duration: 0.25 }}
                       className="overflow-hidden"
                     >
-                      <div className="px-4 pb-4 max-h-[60vh] overflow-y-auto">
+                      <ScrollArea className="max-h-[60vh]">
+                        <div className="px-4 pb-4">
                         {/* Product Overview */}
                         <div className="mb-4">
-                          <h3 className="text-sm font-semibold text-gray-700 mb-3">Products</h3>
-                          <div className="space-y-2">
+                          <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2.5">Products</h3>
+                          <div className="space-y-3 divide-y divide-neutral-100">
                             {cartItems.map((item) => (
-                              <div key={item._id} className="flex justify-between text-sm">
-                                <span className="text-gray-600 flex-1 truncate pr-2">
-                                  {item.title} × {item.quantity}
-                                </span>
-                                <span className="font-medium text-black">
-                                  ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                                </span>
+                              <div key={item._id} className="pt-2.5 first:pt-0">
+                                <p className="text-sm text-neutral-800 leading-snug break-words">
+                                  {item.title}
+                                </p>
+                                <div className="flex items-center justify-between mt-1.5 text-xs text-neutral-500">
+                                  <span className="tabular-nums">
+                                    × {item.quantity} {item.quantity === 1 ? '(1 item)' : `(${item.quantity} items)`}
+                                  </span>
+                                  <span className="text-sm font-medium text-neutral-900 tabular-nums">
+                                    ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                                  </span>
+                                </div>
                               </div>
                             ))}
                           </div>
                         </div>
 
-                        <Separator className="my-4" />
+                        <Separator className="my-3 bg-neutral-100" />
 
-                        <div className="space-y-3">
-                          <div className="flex justify-between text-gray-600">
-                            <span>Subtotal ({cartItems.length} items)</span>
-                            <span className="font-semibold text-black">₹{subtotal.toLocaleString('en-IN')}</span>
+                        <div className="space-y-2.5">
+                          <div className="flex justify-between text-sm text-neutral-600">
+                            <span>Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>
+                            <span className="font-medium text-neutral-900 tabular-nums">₹{subtotal.toLocaleString('en-IN')}</span>
                           </div>
 
-                          <div className="flex justify-between text-gray-600">
+                          <div className="flex justify-between text-sm text-neutral-600">
                             <span>Shipping Estimate</span>
-                            <span className="font-semibold text-green-600">Free</span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">Free</span>
                           </div>
 
-                          <Separator />
+                          <Separator className="my-2 bg-neutral-100" />
 
-                          <div className="flex justify-between text-lg font-semibold text-black">
-                            <span>Total</span>
+                          <div className="flex justify-between items-baseline pt-1">
+                            <span className="text-base font-medium text-neutral-900">Total</span>
                             <div className="text-right">
-                              <div>₹{subtotal.toLocaleString('en-IN')}</div>
-                              <div className="text-xs font-normal text-gray-500">Including VAT</div>
+                              <div className="text-xl font-medium text-neutral-900 tabular-nums">₹{subtotal.toLocaleString('en-IN')}</div>
+                              <div className="text-xs font-normal text-neutral-500">Including VAT</div>
                             </div>
                           </div>
                         </div>
 
-                        <div className="mt-4 text-xs text-center text-gray-500 px-2">
-                          <p className="mb-2">You will be redirected to Shopify to complete your purchase securely.</p>
+                        <div className="mt-3 text-xs text-center text-neutral-500 px-2">
+                          You will be redirected to Shopify to complete your purchase securely.
                         </div>
 
-                        <div className="mt-3 flex items-center justify-center gap-2 text-sm text-gray-500">
-                          <svg className="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                          </svg>
-                          Secure Encrypted Checkout
+                        <div className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-neutral-50 py-2.5 px-3 border border-neutral-200/60 text-xs font-medium text-neutral-600">
+                          <HugeiconsIcon icon={ShoppingBasketSecure01Icon} className="h-4 w-4 text-emerald-600 shrink-0" />
+                          <span>Secure Encrypted Checkout</span>
                         </div>
                       </div>
+                      </ScrollArea>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -592,7 +632,7 @@ export default function CartPage() {
             </div>
           )}
         </div>
-      </motion.main>
+      </main>
 
       {/* Remove Confirmation Dialog */}
       <AlertDialog open={confirmDialogOpen} onOpenChange={(open) => {
@@ -601,12 +641,14 @@ export default function CartPage() {
           setItemToRemove(null)
         }
       }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove from cart?</AlertDialogTitle>
-            <AlertDialogDescription>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader className="items-start text-left">
+            <AlertDialogTitle className="text-left font-medium tracking-tight text-neutral-900">
+              Remove from cart?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-left text-sm text-neutral-500">
               Do you want to remove{' '}
-              <span className="font-semibold">
+              <span className="font-medium text-neutral-800">
                 {itemToRemove && (
                   itemToRemove.title.length > 40
                     ? itemToRemove.title.substring(0, 40) + '...'
@@ -617,15 +659,18 @@ export default function CartPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => {
-              setConfirmDialogOpen(false)
-              setItemToRemove(null)
-            }}>
+            <AlertDialogCancel 
+              onClick={() => {
+                setConfirmDialogOpen(false)
+                setItemToRemove(null)
+              }}
+              className="rounded-xl border-neutral-200 font-medium"
+            >
               Cancel
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmRemove}
-              className="bg-red-600 hover:bg-red-700"
+              className="rounded-xl bg-red-600 hover:bg-red-700 font-medium text-white active:scale-95 transition-all"
             >
               Remove
             </AlertDialogAction>

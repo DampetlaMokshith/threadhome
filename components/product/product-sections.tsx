@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import Image from 'next/image'
-import { Trash2, X } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Delete02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
 import { StickyTabs } from './sticky-tabs'
 import MediaBetweenText from '@/components/fancy/blocks/media-between-text'
@@ -284,7 +285,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         {/* Features Section */}
         {product.features && product.features.length > 0 && (
           <section id="features" className="scroll-mt-28 sm:scroll-mt-40">
-            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-semibold">Features</h2>
+            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Features</h2>
             <div className="space-y-8">
               {product.features.map((feature, index) => {
                 const imageUrl = feature.image?.asset ? 
@@ -293,7 +294,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                 return (
                 <div
                   key={index}
-                  className="relative w-full h-[400px] md:h-[500px] overflow-hidden"
+                  className="relative w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl"
                 >
                   {/* Feature Image */}
                   {imageUrl ? (
@@ -340,7 +341,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                 getSanityImageUrl(specWithImage.image, { width: 1200, height: 400, fit: 'max', quality: 85 }) : null;
               
               return specImageUrl ? (
-                <div className="relative w-full h-[300px] md:h-[400px] mb-8 overflow-hidden">
+                <div className="relative w-full h-[300px] md:h-[400px] mb-8 overflow-hidden rounded-2xl border border-gray-100">
                   <Image
                     src={specImageUrl}
                     alt="Specifications"
@@ -360,7 +361,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                       {specGroup.category}
                     </h3>
                   )}
-                  <div className="overflow-hidden border border-border">
+                  <div className="overflow-hidden border border-border rounded-xl">
                     <table className="w-full">
                       <tbody>
                         {specGroup.specs.map((spec, specIndex) => (
@@ -421,12 +422,12 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
               {/* Right Side - Reviews Content */}
               <div className="flex-1 space-y-6 sm:space-y-8">
               {/* Rating Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 p-4 sm:p-6 bg-gray-50">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 p-4 sm:p-6 bg-gray-50 rounded-2xl">
                 {/* Left: Overall Rating */}
-                <div className="bg-black text-white p-6 sm:p-8">
+                <div className="bg-black text-white p-6 sm:p-8 rounded-xl">
                   <p className="text-sm uppercase tracking-wider mb-3 sm:mb-4">REVIEWS</p>
                   <div className="flex items-baseline gap-2 mb-3 sm:mb-4">
-                    <span className="text-5xl sm:text-6xl font-semibold">
+                    <span className="text-5xl sm:text-6xl font-medium">
                       {product.averageRating.toFixed(1)}
                     </span>
                     <span className="text-2xl text-gray-300">/5</span>
@@ -450,7 +451,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                   </p>
                   <button 
                     onClick={handleWriteReview}
-                    className={`mt-6 w-full font-semibold py-3 transition-colors ${
+                    className={`mt-6 w-full font-medium py-3 rounded-md transition-colors ${
                       user && product.reviews && product.reviews.some(r => r.userEmail === user.email)
                         ? 'bg-gray-300 text-gray-700 cursor-not-allowed'
                         : 'bg-white text-black hover:bg-gray-100'
@@ -466,7 +467,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
                 {/* Right: Rating Breakdown */}
                 <div className="space-y-3">
-                  <p className="font-semibold mb-4">Rating Snapshot</p>
+                  <p className="font-medium mb-4">Rating Snapshot</p>
                   
                   {[5, 4, 3, 2, 1].map((star) => {
                     const count = product.reviews?.filter(r => r.rating === star).length || 0
@@ -477,11 +478,9 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                     return (
                       <div key={star} className="flex items-center gap-4">
                         <span className="text-sm font-medium w-12">{star} stars</span>
-                        <div className="flex-1 h-2 bg-gray-200 overflow-hidden">
+                        <div className="flex-1 h-2 bg-gray-200 overflow-hidden rounded-full">
                           <div
-                            className={`h-full ${
-                              star === 5 ? 'bg-black' : star === 1 ? 'bg-black' : 'bg-black'
-                            }`}
+                            className="h-full bg-black rounded-full"
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
@@ -491,7 +490,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                   })}
                   
                   <div className="pt-4 border-t mt-6">
-                    <p className="font-semibold mb-3">Overall Rating</p>
+                    <p className="font-medium mb-3">Overall Rating</p>
                     <div className="flex items-center gap-2">
                       <div className="flex">
                         {[...Array(5)].map((_, i) => (
@@ -507,7 +506,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                           </span>
                         ))}
                       </div>
-                      <span className="text-lg font-semibold">{product.averageRating.toFixed(1)}</span>
+                      <span className="text-lg font-medium">{product.averageRating.toFixed(1)}</span>
                       <span className="text-gray-600">{product.totalReviews} Reviews</span>
                     </div>
                   </div>
@@ -519,12 +518,12 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                 {product.reviews.map((review) => (
                   <div
                     key={review._id}
-                    className="border border-gray-200 p-4 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col min-h-[120px]"
+                    className="border border-gray-200 p-4 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col min-h-[120px] rounded-xl"
                   >
                     {/* Header: User Name and Date/Year */}
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1">
-                        <p className="font-semibold text-lg">{review.userName}</p>
+                        <p className="font-medium text-lg">{review.userName}</p>
                         <div className="flex mt-1">
                           {[...Array(5)].map((_, i) => (
                             <span
@@ -541,7 +540,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                         </div>
                       </div>
                       <div className="text-right ml-2">
-                        <div className="text-sm font-semibold text-gray-700">
+                        <div className="text-sm font-medium text-gray-700">
                           {new Date(review.reviewDate).getFullYear()}
                         </div>
                         <div className="text-xs text-gray-500">
@@ -556,14 +555,14 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                     {/* Verified Purchase Badge */}
                     {review.verifiedPurchase && (
                       <div className="mb-2">
-                        <span className="text-xs bg-green-100 text-green-800 px-2 py-0.5">
+                        <span className="text-xs bg-green-100 text-green-800 px-2.5 py-0.5 rounded-md font-medium">
                           ✓ Verified
                         </span>
                       </div>
                     )}
                     
                     {review.title && (
-                      <h4 className="font-semibold text-sm mb-1">{review.title}</h4>
+                      <h4 className="font-medium text-sm mb-1">{review.title}</h4>
                     )}
                     
                     <p className="text-xs text-gray-700 mb-2 line-clamp-3">{review.description}</p>
@@ -620,7 +619,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                           {deletingReviewId === review._id ? (
                             <span className="text-xs">...</span>
                           ) : (
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <HugeiconsIcon icon={Delete02Icon} className="w-3.5 h-3.5" />
                           )}
                         </Button>
                       </div>
@@ -632,13 +631,13 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
             </div>
           ) : (
             /* Empty State - No Reviews */
-            <div className="border border-gray-200  overflow-hidden">
+            <div className="border border-gray-200 overflow-hidden rounded-2xl">
               <div className="grid grid-cols-1 md:grid-cols-5 gap-0">
                 {/* Left Side - Black Background */}
                 <div className="md:col-span-2 bg-black text-white p-8 sm:p-12 flex flex-col justify-center">
                   <p className="text-sm uppercase tracking-wider mb-4">REVIEWS</p>
                   <div className="flex items-baseline gap-2 mb-4">
-                    <span className="text-5xl sm:text-6xl font-semibold">0.0</span>
+                    <span className="text-5xl sm:text-6xl font-medium">0.0</span>
                     <span className="text-xl sm:text-2xl text-gray-400">/5</span>
                   </div>
                   <div className="flex items-center gap-1 mb-4">
@@ -651,7 +650,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                   <p className="text-sm text-gray-400">0 verified ratings</p>
                   <button 
                     onClick={handleWriteReview}
-                    className="mt-8 w-full bg-white text-black font-semibold py-3 hover:bg-gray-100 transition-colors"
+                    className="mt-8 w-full bg-white text-black font-medium py-3 rounded-md hover:bg-gray-100 transition-colors"
                   >
                     WRITE A REVIEW
                   </button>
@@ -674,15 +673,15 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         {/* FAQs Section */}
         {product.faqs && product.faqs.length > 0 && (
           <section id="faqs" className="scroll-mt-28 sm:scroll-mt-40">
-            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-semibold">FAQs</h2>
+            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">FAQs</h2>
             <Accordion type="single" collapsible className="w-full space-y-4">
               {product.faqs.filter(faq => faq && faq.question && faq.answer).map((faq, index) => (
                 <AccordionItem
                   key={index}
                   value={`item-${index}`}
-                  className="border border-gray-200 px-6 bg-white"
+                  className="border border-gray-200 rounded-xl px-6 bg-white overflow-hidden shadow-2xs hover:border-gray-300 transition-colors"
                 >
-                  <AccordionTrigger className="text-left font-semibold hover:no-underline">
+                  <AccordionTrigger className="text-left font-medium hover:no-underline">
                     {faq.question}
                   </AccordionTrigger>
                   <AccordionContent className="text-gray-700 pt-2">
@@ -696,7 +695,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* Support Section */}
         <section id="support" className="scroll-mt-28 sm:scroll-mt-40">
-          <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-semibold">Support</h2>
+          <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Support</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 items-center">
             {/* Left Side - Connect Component */}
             <div className="flex items-center justify-center md:justify-start lg:pr-8">
@@ -732,7 +731,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-        <AlertDialogContent>
+        <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -759,7 +758,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
             onClick={() => setPreviewImage(null)}
             className="absolute top-2 right-2 z-50 bg-white/90 p-2 text-black hover:bg-white transition-colors shadow-lg"
           >
-            <X className="h-5 w-5" />
+            <HugeiconsIcon icon={Cancel01Icon} className="h-5 w-5" />
           </button>
           {previewImage && (
             <div className="relative w-full h-[85vh] flex items-center justify-center">

@@ -167,7 +167,7 @@ export const productContentType = defineType({
             {
               name: 'icon',
               type: 'string',
-              title: 'Icon Name (lucide-react)',
+              title: 'Icon Name (Hugeicons)',
               description: 'e.g., "Zap", "Shield", "Award"',
             },
             {

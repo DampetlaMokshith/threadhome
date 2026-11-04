@@ -32,7 +32,7 @@ export function Pattern() {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Don't allow</AlertDialogCancel>
+          <AlertDialogCancel>Don&apos;t allow</AlertDialogCancel>
           <AlertDialogAction onClick={() => setOpen(false)}>
             Allow
           </AlertDialogAction>

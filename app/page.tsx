@@ -9,10 +9,10 @@ import MarqueeReviews from '@/components/ui/marquee-reviews'
 export default function Home() {
   return (
     <>
-      {/* Hero Section - Full Screen */}
-      <HeroCarousel />
-      
       <Navbar />
+
+      {/* Hero Section */}
+      <HeroCarousel />
 
       <main className="min-h-screen bg-white">
         {/* Scratch Card Section */}
@@ -43,12 +43,12 @@ export default function Home() {
                         <div className="type-h1 text-white">03</div>
                         <div className="type-body-12 text-white/80 tracking-wider mt-1">HOURS</div>
                       </div>
-                      <div className="text-3xl text-white font-semibold">:</div>
+                      <div className="text-3xl text-white font-medium">:</div>
                       <div className="text-center">
                         <div className="type-h1 text-white">06</div>
                         <div className="type-body-12 text-white/80 tracking-wider mt-1">MINS</div>
                       </div>
-                      <div className="text-3xl text-white font-semibold">:</div>
+                      <div className="text-3xl text-white font-medium">:</div>
                       <div className="text-center">
                         <div className="type-h1 text-white">16</div>
                         <div className="type-body-12 text-white/80 tracking-wider mt-1">SECS</div>

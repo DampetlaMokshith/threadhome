@@ -6,7 +6,8 @@ import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
 import { Product } from '@/types/product'
-import { Heart } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { FavouriteIcon } from '@hugeicons/core-free-icons'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -164,7 +165,7 @@ export default function WishlistPage() {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <div className="pt-[140px] pb-12">
+        <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="animate-pulse">
               <div className="h-8 bg-gray-200 w-1/4 mb-8"></div>
@@ -188,7 +189,7 @@ export default function WishlistPage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="pt-[140px] pb-12"
+        className="pt-8 sm:pt-10 pb-12"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
@@ -201,7 +202,7 @@ export default function WishlistPage() {
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-3">
 
-                <h1 className="type-h1 text-foreground">My Wishlist</h1>
+                <h1 className="type-h2 text-foreground">My Wishlist</h1>
               </div>
               <p className="type-small-body-14 text-gray-600">
                 {wishlistItems.length} {wishlistItems.length === 1 ? 'item' : 'items'} saved
@@ -217,7 +218,7 @@ export default function WishlistPage() {
               transition={{ duration: 0.3, delay: 0.2 }}
               className="text-center py-22"
             >
-              <Heart className="h-24 w-24 mx-auto text-gray-300 mb-4" />
+              <HugeiconsIcon icon={FavouriteIcon} className="h-24 w-24 mx-auto text-gray-300 mb-4" />
               <h2 className="type-title text-foreground mb-2">
                 Please sign in to view your wishlist
               </h2>
@@ -232,7 +233,7 @@ export default function WishlistPage() {
               transition={{ duration: 0.3, delay: 0.2 }}
               className="text-center py-22"
             >
-              <Heart className="h-24 w-24 mx-auto text-gray-300 mb-4" />
+              <HugeiconsIcon icon={FavouriteIcon} className="h-24 w-24 mx-auto text-gray-300 mb-4" />
               <h2 className="type-title text-foreground mb-2">
                 Your wishlist is empty
               </h2>
@@ -240,7 +241,7 @@ export default function WishlistPage() {
                 href="/products"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="inline-block bg-black text-white px-8 py-3 font-semibold hover:bg-gray-800 transition-colors"
+                className="inline-block bg-black text-white px-8 py-3 font-medium hover:bg-gray-800 transition-colors"
               >
                 Browse Products
               </motion.a>
@@ -276,12 +277,12 @@ export default function WishlistPage() {
 
       {/* Remove Confirmation Dialog */}
       <AlertDialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove from wishlist?</AlertDialogTitle>
-            <AlertDialogDescription>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader className="items-start text-left">
+            <AlertDialogTitle className="text-left">Remove from wishlist?</AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
               Do you want to remove{' '}
-              <span className="font-semibold">
+              <span className="font-medium">
                 {productToRemove && (
                   productToRemove.title.length > 40
                     ? productToRemove.title.substring(0, 40) + '...'

@@ -9,7 +9,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Share2, Copy, Check } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Share01Icon, Copy01Icon, Tick01Icon } from '@hugeicons/core-free-icons'
 
 interface ShareProductDialogProps {
   productTitle: string
@@ -51,7 +52,7 @@ export function ShareProductDialog({ productTitle, productImage, productUrl }: S
         onClick={() => setOpen(true)}
         className="shrink-0"
       >
-        <Share2 className="h-5 w-5" />
+        <HugeiconsIcon icon={Share01Icon} className="h-5 w-5" />
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -75,7 +76,7 @@ export function ShareProductDialog({ productTitle, productImage, productUrl }: S
             <div className="space-y-6">
               <div>
                 
-                <h2 className="text-lg text-black font-semibold">{productTitle}</h2>
+                <h2 className="text-lg text-black font-medium">{productTitle}</h2>
               </div>
 
               {/* Product Link */}
@@ -96,9 +97,9 @@ export function ShareProductDialog({ productTitle, productImage, productUrl }: S
                     onClick={handleCopy}
                   >
                     {copied ? (
-                      <Check className="h-4 w-4 text-green-600 shadow-md" />
+                      <HugeiconsIcon icon={Tick01Icon} className="h-4 w-4 text-green-600 shadow-md" />
                     ) : (
-                      <Copy className="h-4 w-4" />
+                      <HugeiconsIcon icon={Copy01Icon} className="h-4 w-4" />
                     )}
                   </Button>
                 </div>

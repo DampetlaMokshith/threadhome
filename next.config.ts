@@ -63,7 +63,6 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '2mb',
     },
     optimizePackageImports: [
-      'lucide-react',
       'framer-motion',
       'motion',
       '@radix-ui/react-icons',

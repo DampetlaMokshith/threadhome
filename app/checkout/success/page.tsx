@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { CheckCircle, Package, ArrowRight } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  CheckmarkCircle01Icon,
+  PackageIcon,
+  ArrowRight01Icon,
+} from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
@@ -51,7 +56,7 @@ export default function CheckoutSuccessPage() {
               transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
               className="mb-6 inline-block"
             >
-              <CheckCircle className="h-24 w-24 text-green-600 mx-auto" />
+              <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-24 w-24 text-green-600 mx-auto" />
             </motion.div>
 
             {/* Heading */}
@@ -59,7 +64,7 @@ export default function CheckoutSuccessPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="text-4xl font-semibold text-black mb-4"
+              className="text-4xl font-medium text-black mb-4"
             >
               Order Placed Successfully!
             </motion.h1>
@@ -94,9 +99,9 @@ export default function CheckoutSuccessPage() {
             >
               <Link href="/orders">
                 <Button size="lg" className="bg-black text-white hover:bg-gray-800 group">
-                  <Package className="mr-2 h-5 w-5" />
+                  <HugeiconsIcon icon={PackageIcon} className="mr-2 h-5 w-5" />
                   View My Orders
-                  <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  <HugeiconsIcon icon={ArrowRight01Icon} className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Button>
               </Link>
 
@@ -114,18 +119,18 @@ export default function CheckoutSuccessPage() {
               transition={{ delay: 0.6 }}
               className="mt-12 p-6 bg-gray-50  border border-gray-200"
             >
-              <h3 className="font-semibold text-black mb-2">What&apos;s Next?</h3>
+              <h3 className="font-medium text-black mb-2">What&apos;s Next?</h3>
               <ul className="text-sm text-gray-600 space-y-2 text-left max-w-md mx-auto">
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                  <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
                   <span>You&apos;ll receive an order confirmation email</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                  <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
                   <span>Track your order status in &quot;My Orders&quot;</span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <CheckCircle className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
+                  <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
                   <span>We&apos;ll notify you when your order ships</span>
                 </li>
               </ul>

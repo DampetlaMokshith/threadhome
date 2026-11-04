@@ -4,10 +4,19 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
-import { Star, MapPin, Phone, Mail, ChevronDown, Loader2 } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  StarIcon,
+  Location01Icon,
+  Call02Icon,
+  Mail01Icon,
+  ChevronDownIcon,
+  Loading03Icon,
+} from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
 import { Separator } from '@/components/ui/separator'
+import { ScrollArea } from '@/components/ui/scroll-area'
 import { getTotalProductCountQuery } from '@/sanity/lib/queries'
 import { fetchSanity } from '@/sanity/lib/fetch'
 import { submitContactForm } from '@/lib/supabase/contact'
@@ -129,7 +138,7 @@ export default function AboutPage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="pt-18 pb-12"
+        className="pt-8 sm:pt-10 pb-12"
       >
         {/* About ThreadHome Section */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -144,7 +153,7 @@ export default function AboutPage() {
               <div className="flex items-start gap-4 mb-6">
             
                 <div>
-                  <h1 className="type-h1 text-foreground mb-4 sm:mb-6">
+                  <h1 className="type-h2 text-foreground mb-4 sm:mb-6">
                     ThreadHome
                   </h1>
                   <p className="type-large-body text-gray-700">
@@ -157,11 +166,11 @@ export default function AboutPage() {
 
               {/* Stats */}
               <div className="grid grid-cols-2 gap-4 sm:gap-6 mb-6">
-                <div className="bg-gray-50 p-4 sm:p-6 border border-gray-200">
+                <div className="bg-gray-50 p-4 sm:p-6 border border-gray-200 rounded-xl">
                   <div className="type-h2 text-foreground mb-2">{totalProducts}+</div>
                   <div className="text-sm sm:text-base text-gray-600">Products Available</div>
                 </div>
-                <div className="bg-gray-50 p-4 sm:p-6 border border-gray-200">
+                <div className="bg-gray-50 p-4 sm:p-6 border border-gray-200 rounded-xl">
                   <div className="type-h2 text-foreground mb-2">100%</div>
                   <div className="text-sm sm:text-base text-gray-600">Authentic Products</div>
                 </div>
@@ -176,9 +185,9 @@ export default function AboutPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-black text-black-400" />
+                      <HugeiconsIcon key={i} icon={StarIcon} className="h-4 w-4 fill-black text-black-400" />
                     ))}
-                    <span className="ml-2 text-sm font-semibold text-gray-700">4.8/5</span>
+                    <span className="ml-2 text-sm font-medium text-gray-700">4.8/5</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-0">
@@ -188,9 +197,9 @@ export default function AboutPage() {
                   </div>
                   <div className="flex items-center gap-1">
                     {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-black text-black-400" />
+                      <HugeiconsIcon key={i} icon={StarIcon} className="h-4 w-4 fill-black text-black-400" />
                     ))}
-                    <span className="ml-2 text-sm font-semibold text-gray-700">4.7/5</span>
+                    <span className="ml-2 text-sm font-medium text-gray-700">4.7/5</span>
                   </div>
                 </div>
               </div>
@@ -238,15 +247,15 @@ export default function AboutPage() {
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: 0.2 }}
-              className="lg:max-h-[800px] overflow-y-auto pr-4"
+              className="h-full"
             >
-              <div className="space-y-8">
+              <ScrollArea className="lg:h-[800px] pr-4">
                 <div className="space-y-8">
                   {/* Chat to us */}
                   <div>
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 bg-gray-100  flex items-center justify-center">
-                        <Mail className="h-5 w-5 text-black" />
+                      <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <HugeiconsIcon icon={Mail01Icon} className="h-5 w-5 text-black" />
                       </div>
                       <h3 className="type-large-body text-foreground">Chat to us</h3>
                     </div>
@@ -259,8 +268,8 @@ export default function AboutPage() {
               {/* Visit us */}
               <div>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-gray-100 flex items-center justify-center">
-                    <MapPin className="h-5 w-5 text-black" />
+                  <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                    <HugeiconsIcon icon={Location01Icon} className="h-5 w-5 text-black" />
                   </div>
                   <h3 className="type-large-body text-foreground">Visit us</h3>
                 </div>
@@ -274,8 +283,8 @@ export default function AboutPage() {
               {/* Call us */}
               <div>
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-gray-100  flex items-center justify-center">
-                    <Phone className="h-5 w-5 text-black" />
+                  <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                    <HugeiconsIcon icon={Call02Icon} className="h-5 w-5 text-black" />
                   </div>
                   <h3 className="type-large-body text-foreground">Call us</h3>
                 </div>
@@ -290,13 +299,13 @@ export default function AboutPage() {
                 <h3 className="type-title text-foreground mb-4">Frequently asked questions</h3>
                 <div className="space-y-3">
                   {faqs.map((faq, index) => (
-                    <div key={index} className="border border-gray-200">
+                    <div key={index} className="border border-gray-200 rounded-xl overflow-hidden bg-white shadow-2xs transition-all">
                       <button
                         onClick={() => setExpandedFaq(expandedFaq === index ? null : index)}
                         className="w-full flex items-center justify-between p-4 text-left hover:bg-gray-50 transition-colors"
                       >
                         <span className="font-medium text-black">{faq.question}</span>
-                        <ChevronDown
+                        <HugeiconsIcon icon={ChevronDownIcon}
                           className={`h-5 w-5 text-gray-400 transition-transform ${
                             expandedFaq === index ? 'rotate-180' : ''
                           }`}
@@ -312,7 +321,7 @@ export default function AboutPage() {
                 </div>
               </div>
                 </div>
-              </div>
+              </ScrollArea>
             </motion.div>
 
             {/* Right Side - Contact Form - Sticky */}
@@ -320,7 +329,7 @@ export default function AboutPage() {
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: 0.3 }}
-              className="bg-gray-50 p-8 border border-gray-200 lg:sticky lg:top-24 lg:self-start"
+              className="bg-gray-50 p-8 border border-gray-200 rounded-2xl lg:sticky lg:top-24 lg:self-start shadow-xs"
             >
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Name Fields */}
@@ -329,24 +338,32 @@ export default function AboutPage() {
                     <label className="block text-sm font-medium text-black mb-2">
                       First name
                     </label>
-                    <Input
+                    <SmoothInput
                       type="text"
                       placeholder="First name"
                       value={formData.firstName}
                       onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
                       required
+                      fontSize={14}
+                      caretClassName="bg-black"
+                      wrapperClassName="w-full h-10 bg-white border border-gray-300 focus-within:border-black rounded-lg px-3 flex items-center transition-colors shadow-2xs"
+                      className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
                     />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-black mb-2">
                       Last name
                     </label>
-                    <Input
+                    <SmoothInput
                       type="text"
                       placeholder="Last name"
                       value={formData.lastName}
                       onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
                       required
+                      fontSize={14}
+                      caretClassName="bg-black"
+                      wrapperClassName="w-full h-10 bg-white border border-gray-300 focus-within:border-black rounded-lg px-3 flex items-center transition-colors shadow-2xs"
+                      className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
                     />
                   </div>
                 </div>
@@ -356,14 +373,21 @@ export default function AboutPage() {
                   <label className="block text-sm font-medium text-black mb-2">
                     Email
                   </label>
-                  <Input
+                  <SmoothInput
                     type="email"
                     placeholder="you@company.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     disabled={!!userEmail}
-                    className={userEmail ? 'bg-gray-100 cursor-not-allowed' : ''}
                     required
+                    fontSize={14}
+                    caretClassName="bg-black"
+                    wrapperClassName={`w-full h-10 border rounded-lg px-3 flex items-center transition-colors shadow-2xs ${
+                      userEmail ? 'bg-gray-100 border-gray-200 cursor-not-allowed' : 'bg-white border-gray-300 focus-within:border-black'
+                    }`}
+                    className={`w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none ${
+                      userEmail ? 'cursor-not-allowed text-neutral-500' : ''
+                    }`}
                   />
                 </div>
 
@@ -378,7 +402,7 @@ export default function AboutPage() {
                         key={category}
                         type="button"
                         onClick={() => setFormData({ ...formData, helpCategory: category })}
-                        className={`px-4 py-2 border text-sm shadow-xs font-medium transition-colors ${
+                        className={`px-4 py-2.5 border rounded-lg text-sm shadow-xs font-medium transition-colors ${
                           formData.helpCategory === category
                             ? 'bg-black text-white border-black'
                             : 'bg-white text-gray-700 border-gray-300 hover:border-black'
@@ -400,7 +424,7 @@ export default function AboutPage() {
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     rows={5}
-                    className="w-full px-3 py-2 border border-gray-300 focus:outline-none focus:ring-1 focus:ring-black focus:border-transparent resize-none"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-black focus:border-transparent resize-none"
                     required
                   />
                 </div>
@@ -409,12 +433,12 @@ export default function AboutPage() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-black text-white hover:bg-gray-800"
+                  className="w-full bg-black text-white hover:bg-gray-800 rounded-lg"
                   size="lg"
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <HugeiconsIcon icon={Loading03Icon} className="mr-2 h-4 w-4 animate-spin" />
                       Sending...
                     </>
                   ) : (

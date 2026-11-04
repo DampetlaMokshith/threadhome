@@ -3,7 +3,13 @@
 import { useState, useEffect, useCallback, useRef, memo } from 'react'
 import Image from 'next/image'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import {
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  PauseIcon,
+  PlayIcon,
+} from '@hugeicons/core-free-icons'
 
 interface HeroSlide {
   id: number
@@ -173,7 +179,7 @@ export function HeroCarousel() {
   const currentSlideData = heroSlides[currentSlide]
 
   return (
-    <section className="relative w-full h-screen overflow-hidden bg-black">
+    <section className="relative w-full h-[calc(100vh-60px)] min-h-[500px] overflow-hidden bg-black">
       {/* Background Slides */}
       <AnimatePresence mode="wait">
         <motion.div
@@ -212,14 +218,14 @@ export function HeroCarousel() {
         className="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-300 group"
         aria-label="Previous slide"
       >
-        <ChevronLeft className="h-6 w-6 text-white group-hover:scale-110 transition-transform" />
+        <HugeiconsIcon icon={ChevronLeftIcon} className="h-6 w-6 text-white group-hover:scale-110 transition-transform" />
       </button>
       <button
         onClick={nextSlide}
         className="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 z-20 p-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-sm transition-all duration-300 group"
         aria-label="Next slide"
       >
-        <ChevronRight className="h-6 w-6 text-white group-hover:scale-110 transition-transform" />
+        <HugeiconsIcon icon={ChevronRightIcon} className="h-6 w-6 text-white group-hover:scale-110 transition-transform" />
       </button>
 
       {/* Pause/Play Button */}
@@ -229,9 +235,9 @@ export function HeroCarousel() {
         aria-label={isPaused ? 'Play slideshow' : 'Pause slideshow'}
       >
         {isPaused ? (
-          <Play className="h-5 w-5 text-white" />
+          <HugeiconsIcon icon={PlayIcon} className="h-5 w-5 text-white" />
         ) : (
-          <Pause className="h-5 w-5 text-white" />
+          <HugeiconsIcon icon={PauseIcon} className="h-5 w-5 text-white" />
         )}
       </button>
 
