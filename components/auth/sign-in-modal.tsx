@@ -111,7 +111,7 @@ export function SignInModal({ open, onOpenChange, onSwitchToSignUp }: SignInModa
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md p-0 overflow-hidden border-0 font-switzer">
         <div className="w-full bg-gradient-to-b from-sky-50/50 to-white shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] p-8 flex flex-col items-center border border-blue-100">
-          <div className="flex items-center justify-center w-14 h-14 bg-white mb-6 shadow-lg">
+          <div className="flex items-center justify-center w-14 h-14 bg-white mb-6 shadow-lg rounded-2xl border border-gray-100">
             <HugeiconsIcon icon={Login01Icon} className="w-7 h-7 text-black" />
           </div>
           

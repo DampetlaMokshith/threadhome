@@ -5,8 +5,9 @@ import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { Skiper30 } from '@/components/ui/skiper-ui/skiper30'
 import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
-import { Button } from '@/components/ui/button'
 import { CabinetIcon } from '@/components/icons/cabinet-icon'
+import { MailAtSignIcon } from '@/components/icons/mail-at-sign-icon'
+import { ButtonWithIconDemo } from '@/components/shadcn-space/button/button-01'
 import { fetchSanity } from '@/sanity/lib/fetch'
 import { toast } from 'sonner'
 
@@ -133,24 +134,30 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
             <span className="text-muted-foreground">Curated appliances crafted for modern living.</span>
           </h2>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-              <SmoothInput
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                fontSize={12}
-                caretClassName="bg-black"
-                wrapperClassName="w-full sm:w-64 h-10 bg-white border border-gray-300 focus-within:border-black rounded-lg px-3 flex items-center transition-colors shadow-2xs"
-                className="w-full bg-transparent text-xs font-normal text-black placeholder:text-neutral-400 outline-none"
-              />
-              <Button
-                type="submit"
-                className="h-10 px-4 rounded-lg bg-black text-white hover:bg-neutral-800 text-xs font-medium transition-colors shrink-0 cursor-pointer w-full sm:w-auto"
-              >
+            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+              {/* Mail Input Pill mirroring Navbar Search architecture */}
+              <div className="relative flex items-center gap-2.5 px-4 h-12 rounded-full bg-white border border-gray-300 focus-within:border-black focus-within:shadow-xs transition-all w-full sm:w-64 md:w-72">
+                <MailAtSignIcon
+                  size={22}
+                  className="shrink-0 translate-y-[-0.5px]"
+                />
+                <div className="flex-1 flex items-center min-w-0">
+                  <SmoothInput
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your email"
+                    fontSize={15}
+                    type="email"
+                    required
+                    className="w-full bg-transparent text-[15px] font-normal text-black placeholder:text-neutral-400 outline-none caret-transparent"
+                    wrapperClassName="w-full bg-transparent p-0 max-w-none border-0 has-[:focus-visible]:outline-none"
+                    caretClassName="bg-black w-[1.5px] h-[18px] rounded-none"
+                  />
+                </div>
+              </div>
+              <ButtonWithIconDemo type="submit" className="shrink-0">
                 Subscribe
-              </Button>
+              </ButtonWithIconDemo>
             </form>
           </div>
         </div>
@@ -165,57 +172,6 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
               <Link href="/" aria-label="ThreadHome home" className="inline-block hover:opacity-80 transition-opacity">
                 <CabinetIcon className="size-8 text-black" color="currentColor" doorColor="#939393" />
               </Link>
-            </div>
-
-            {/* Products column */}
-            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
-              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Product</p>
-              <ul className="space-y-2 sm:space-y-1.5">
-                {displayProducts.slice(0, 5).map((product, idx) => (
-                  <li key={idx}>
-                    <Link
-                      href={`/products/${getSlugString(product.slug)}`}
-                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block line-clamp-1 py-0.5"
-                    >
-                      {product.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Categories column */}
-            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
-              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Categories</p>
-              <ul className="space-y-2 sm:space-y-1.5">
-                {displayCategories.slice(0, 5).map((category, idx) => (
-                  <li key={idx}>
-                    <Link
-                      href={`/categories/${getSlugString(category.slug)}`}
-                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
-                    >
-                      {category.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Brands column */}
-            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
-              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Brands</p>
-              <ul className="space-y-2 sm:space-y-1.5">
-                {displayBrands.slice(0, 5).map((brand, idx) => (
-                  <li key={idx}>
-                    <Link
-                      href={`/brands/${getSlugString(brand.slug)}`}
-                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
-                    >
-                      {brand.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
             </div>
 
             {/* Company column */}
@@ -247,6 +203,58 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                     Wishlist
                   </Link>
                 </li>
+              </ul>
+            </div>
+
+            {/* Brand column */}
+            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
+              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Brand</p>
+              <ul className="space-y-2 sm:space-y-1.5">
+                {displayBrands.slice(0, 5).map((brand, idx) => (
+                  <li key={idx}>
+                    <Link
+                      href={`/brands/${getSlugString(brand.slug)}`}
+                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
+                    >
+                      {brand.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Category column */}
+            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
+              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Category</p>
+              <ul className="space-y-2 sm:space-y-1.5">
+                {displayCategories.slice(0, 5).map((category, idx) => (
+                  <li key={idx}>
+                    <Link
+                      href={`/categories/${getSlugString(category.slug)}`}
+                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
+                    >
+                      {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Product column */}
+            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
+              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Product</p>
+              <ul className="space-y-2 sm:space-y-1.5">
+                {displayProducts.slice(0, 5).map((product, idx) => (
+                  <li key={idx}>
+                    <Link
+                      href={`/products/${getSlugString(product.slug)}`}
+                      title={product.title}
+                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors line-clamp-2 py-0.5"
+                    >
+                      {product.title}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
@@ -310,11 +318,19 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
       </div>
 
       {/* Bottom Section - Large ThreadHome Text */}
-      <section className="relative w-full overflow-hidden text-center text-white flex items-center justify-center mx-auto pointer-events-none">
-        <div className="text-[4.5rem] tracking-tighter sm:text-[10rem] md:text-[12rem] lg:text-[15rem] leading-[1] font-medium duration-200 -mb-[2%] sm:-mb-[2%] ease-in-out drop-shadow-xl whitespace-nowrap">
+      <section className="relative w-full overflow-hidden text-center text-white flex items-center justify-center mx-auto pointer-events-none -mt-8 sm:-mt-12 md:-mt-16 lg:-mt-22 xl:-mt-26">
+        <div className="text-[4.5rem] tracking-tighter sm:text-[10rem] md:text-[12rem] lg:text-[15rem] leading-[1] font-medium duration-200 -mb-[3%] sm:-mb-[3%] ease-in-out drop-shadow-xl whitespace-nowrap">
           ThreadHome
         </div>
-        <div className="bg-gradient-to-b from-transparent via-white to-white h-[10%] w-full absolute bottom-0 left-0 z-20"></div>
+        {/* Progressive Blur Layer (Kobbe.io Replica inverted for footer baseline) */}
+        <div className="progressive-blur-bottom" aria-hidden="true">
+          <div></div>
+          <div></div>
+          <div></div>
+          <div></div>
+          <div></div>
+          <div></div>
+        </div>
       </section>
     </footer>
   )

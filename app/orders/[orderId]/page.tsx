@@ -218,7 +218,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                         {item.variant_title && (
                           <p className="type-body-12 text-muted-foreground mb-1">{item.variant_title}</p>
                         )}
-                        <span className="type-body-12-400 text-muted-foreground bg-neutral-100 px-2 py-0.5 rounded-md font-medium">
+                        <span className="type-body-12-400 text-muted-foreground bg-neutral-100 px-2 py-0.5 rounded-md font-medium tabular-nums">
                           Qty: {item.quantity}
                         </span>
                         {item.sku && (
@@ -231,7 +231,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                         <p className="type-small-body font-medium text-foreground tracking-tight tabular-nums">
                           {formatCurrency(item.total, order.currency)}
                         </p>
-                        <p className="type-body-12-400 text-muted-foreground">
+                        <p className="type-body-12-400 text-muted-foreground tabular-nums">
                           {formatCurrency(item.price, order.currency)} each
                         </p>
                       </div>

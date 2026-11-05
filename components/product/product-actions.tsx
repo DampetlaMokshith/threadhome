@@ -3,14 +3,12 @@
 import { useState, useEffect } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  MinusSignIcon,
-  PlusSignIcon,
   FavouriteIcon,
-  ShoppingCart01Icon,
-  Tick01Icon,
   StarIcon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { QuantityStepperButton } from '@/components/ui/quantity-stepper-button'
+import { SwipeButton } from '@/components/ui/swipe-button'
 import {
   Accordion,
   AccordionContent,
@@ -19,7 +17,7 @@ import {
 } from '@/components/ui/accordion'
 import { ShareProductDialog } from './share-product-dialog'
 // Hugeicons used
-import { addToCart } from '@/lib/supabase/cart'
+import { addToCart, getCartItems, updateCartItemQuantity } from '@/lib/supabase/cart'
 import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
@@ -61,20 +59,59 @@ export function ProductActions({
 }: ProductActionsProps) {
   const [quantity, setQuantity] = useState(1)
   const [isInCart, setIsInCart] = useState(false)
+  const [cartItemQuantity, setCartItemQuantity] = useState<number>(0)
   const [isInWishlist, setIsInWishlist] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
 
-  // Check wishlist status on mount
+  // Check wishlist and cart status on mount & updates
   useEffect(() => {
-    const checkWishlist = async () => {
+    const checkStatus = async () => {
       if (!productId) return
-      const inWishlist = await checkIsInWishlist(productId)
-      setIsInWishlist(inWishlist)
+      try {
+        const inWishlist = await checkIsInWishlist(productId)
+        setIsInWishlist(inWishlist)
+
+        const items = await getCartItems()
+        const found = items.find((i) => i.product_id === productId)
+        if (found) {
+          setIsInCart(true)
+          setCartItemQuantity(found.quantity)
+          setQuantity(found.quantity)
+        } else {
+          setIsInCart(false)
+          setCartItemQuantity(0)
+        }
+      } catch (err) {
+        if (process.env.NODE_ENV === 'development') console.error('Error checking cart/wishlist:', err)
+      }
     }
-    checkWishlist()
+
+    checkStatus()
+
+    const handleCartUpdate = () => {
+      checkStatus()
+    }
+    window.addEventListener('cartUpdated', handleCartUpdate)
+    return () => window.removeEventListener('cartUpdated', handleCartUpdate)
   }, [productId])
 
   const saveAmount = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0
+
+  const handleQuantityChange = async (newVal: number) => {
+    setQuantity(newVal)
+
+    // If product is already in the cart, instantly update Supabase & dispatch cart update
+    if (isInCart && productId) {
+      setCartItemQuantity(newVal)
+      try {
+        await updateCartItemQuantity(productId, newVal)
+        window.dispatchEvent(new Event('cartUpdated'))
+      } catch (error) {
+        if (process.env.NODE_ENV === 'development') console.error('Error updating cart quantity:', error)
+        toast.error('Failed to update cart quantity')
+      }
+    }
+  }
 
   const handleAddToCart = async () => {
     if (!productId || !variantId) {
@@ -90,7 +127,11 @@ export function ProductActions({
       
       if (!user) {
         toast.error('Please sign in', {
-          description: 'You need to be logged in to add items to cart'
+          description: 'You need to be logged in to add items to cart',
+          action: {
+            label: 'Sign In',
+            onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          },
         })
         setIsLoading(false)
         return
@@ -107,8 +148,11 @@ export function ProductActions({
         brand: brand?.name || ''
       })
       
-      window.dispatchEvent(new Event('cartUpdated'))
+      const newQty = (cartItemQuantity > 0 ? cartItemQuantity + quantity : quantity)
+      setCartItemQuantity(newQty)
+      setQuantity(newQty)
       setIsInCart(true)
+      window.dispatchEvent(new Event('cartUpdated'))
       toast.success('Added to cart')
     } catch (error) {
       console.error('Error adding to cart:', error)
@@ -134,7 +178,11 @@ export function ProductActions({
       
       if (!user) {
         toast.error('Please sign in', {
-          description: 'You need to be logged in to manage wishlist'
+          description: 'You need to be logged in to manage wishlist',
+          action: {
+            label: 'Sign In',
+            onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          },
         })
         setIsLoading(false)
         return
@@ -236,15 +284,15 @@ export function ProductActions({
       {/* Price and Share */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <span className="type-title text-foreground">
+          <span className="type-title text-foreground tabular-nums tracking-tight">
             ₹{price.toLocaleString('en-IN')}
           </span>
           {compareAtPrice && compareAtPrice > price && (
             <>
-              <span className="type-large-body text-gray-400 line-through">
+              <span className="type-large-body text-gray-400 line-through tabular-nums">
                 ₹{compareAtPrice.toLocaleString('en-IN')}
               </span>
-              <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-md">
+              <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-md tabular-nums">
                 Save ₹{saveAmount.toLocaleString('en-IN')}
               </span>
             </>
@@ -258,52 +306,34 @@ export function ProductActions({
         />
       </div>
 
-      {/* Quantity and Add to Cart */}
-      <div className="flex gap-3 sm:gap-4">
-        {/* Quantity Selector */}
-        <div className="flex items-center border border-gray-300 overflow-hidden rounded-md">
-          <button
-            onClick={() => setQuantity(Math.max(1, quantity - 1))}
-            className="px-3 sm:px-4 py-2 sm:py-3 hover:bg-gray-100 transition-colors"
-            disabled={quantity <= 1}
-          >
-            <HugeiconsIcon icon={MinusSignIcon} className="h-3 w-3 sm:h-4 sm:w-4" />
-          </button>
-          <div className="w-px h-6 bg-gray-300" />
-          <input
-            type="number"
-            inputMode="numeric"
-            value={quantity}
-            onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-            className="w-12 sm:w-16 text-center py-2 sm:py-3 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-            min="1"
-          />
-          <div className="w-px h-6 bg-gray-300" />
-          <button
-            onClick={() => setQuantity(quantity + 1)}
-            className="px-3 sm:px-4 py-2 sm:py-3 hover:bg-gray-100 transition-colors"
-          >
-            <HugeiconsIcon icon={PlusSignIcon} className="h-3 w-3 sm:h-4 sm:w-4" />
-          </button>
-        </div>
+      {/* Quantity, Swipe to Add to Cart & Wishlist */}
+      <div className="flex gap-2.5 sm:gap-3 items-center">
+        {/* Quantity Stepper */}
+        <QuantityStepperButton
+          value={quantity}
+          min={1}
+          max={99}
+          onChange={handleQuantityChange}
+          disabled={isLoading}
+        />
 
-        {/* Add to Cart / Go to Cart Button */}
+        {/* Swipe Button / Go to Cart Button */}
         {!isInCart ? (
-          <Button
-            onClick={handleAddToCart}
+          <SwipeButton
+            text="Swipe to Add to Cart"
+            onSwipeComplete={handleAddToCart}
             disabled={isLoading}
-            className="flex-1 bg-black hover:bg-gray-800 text-white py-4 sm:py-6 text-sm sm:text-base font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <HugeiconsIcon icon={ShoppingCart01Icon} className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
-            {isLoading ? 'ADDING...' : 'ADD TO CART'}
-          </Button>
+            className="flex-1 h-11"
+          />
         ) : (
           <Button
             onClick={handleGoToCart}
-            className="flex-1 bg-green-600 hover:bg-green-700 text-white py-4 sm:py-6 text-sm sm:text-base font-medium"
+            className="flex-1 h-11 rounded-xl bg-neutral-900 hover:bg-black text-white text-sm font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer shadow-xs"
           >
-            <HugeiconsIcon icon={Tick01Icon} className="mr-2 h-4 w-4 sm:h-5 sm:w-5" />
-            GO TO CART
+            <span>Go to cart</span>
+            <span className="size-5 rounded-full bg-white text-black text-xs font-medium flex items-center justify-center tabular-nums">
+              {cartItemQuantity || quantity}
+            </span>
           </Button>
         )}
 
@@ -313,11 +343,12 @@ export function ProductActions({
           size="icon"
           onClick={handleWishlist}
           disabled={isLoading}
-          className={`w-5 h-5 py-4 sm:py-6 px-5 sm:px-6 disabled:opacity-50 disabled:cursor-not-allowed ${
-            isInWishlist ? 'text-black-500 shadow-md' : ''
+          className={`size-11 shrink-0 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed ${
+            isInWishlist ? 'text-black shadow-xs' : 'text-neutral-700'
           }`}
+          aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
         >
-          <HugeiconsIcon icon={FavouriteIcon} className={`h-5 w-5 sm:h-6 sm:w-6 ${isInWishlist ? 'fill-current' : ''}`} />
+          <HugeiconsIcon icon={FavouriteIcon} className={`h-5 w-5 ${isInWishlist ? 'fill-current text-rose-500' : ''}`} />
         </Button>
       </div>
 

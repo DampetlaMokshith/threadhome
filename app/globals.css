@@ -294,12 +294,39 @@
     font-weight: 400;
     line-height: var(--leading-body);
   }
-  button, input, select, textarea, a {
+  button, input, select, textarea, a, kbd {
     font-family: var(--font-switzer);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Prevent macOS subpixel text bloom on dark backgrounds (Gustav Fior Craft) */
+  [class*="bg-black"],
+  [class*="bg-neutral-900"],
+  [class*="bg-neutral-950"],
+  [class*="bg-neutral-800"],
+  .dark {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   b, strong {
     font-weight: 500;
   }
+}
+
+/* Tabular Numbers Utility (Gustavo Fior Craft) — fixes advance widths on digits */
+.tabular-nums,
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+  -webkit-font-feature-settings: "tnum" 1;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Optical Alignment & Concentric Radius Helpers */
+.optical-nudge-x {
+  transform: translateX(0.5px);
+}
+.optical-nudge-y {
+  transform: translateY(-0.5px);
 }
 
 @keyframes shimmer {
@@ -502,5 +529,86 @@ html body[data-scroll-locked] {
   mask-image: linear-gradient(#000 0%, #0000 12%);
   -webkit-mask-image: linear-gradient(#000 0%, #0000 12%);
 }
+
+/* Progressive Blur for Footer (Kobbe.io Bottom Replica) */
+.progressive-blur-bottom {
+  pointer-events: none;
+  height: 50%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  z-index: 20;
+}
+
+.progressive-blur-bottom > div {
+  position: absolute;
+  inset: 0;
+}
+
+.progressive-blur-bottom > div:first-child {
+  backdrop-filter: blur(0.5px);
+  -webkit-backdrop-filter: blur(0.5px);
+  mask-image: linear-gradient(to top, #0000 40%, #000 60% 80%, #0000 100%);
+  -webkit-mask-image: linear-gradient(to top, #0000 40%, #000 60% 80%, #0000 100%);
+}
+
+.progressive-blur-bottom > div:nth-child(2) {
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to top, #0000 20%, #000 40% 60%, #0000 80%);
+  -webkit-mask-image: linear-gradient(to top, #0000 20%, #000 40% 60%, #0000 80%);
+}
+
+.progressive-blur-bottom > div:nth-child(3) {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to top, #0000 0%, #000 20% 40%, #0000 60%);
+  -webkit-mask-image: linear-gradient(to top, #0000 0%, #000 20% 40%, #0000 60%);
+}
+
+.progressive-blur-bottom > div:nth-child(4) {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to top, #000 0% 20%, #0000 40%);
+  -webkit-mask-image: linear-gradient(to top, #000 0% 20%, #0000 40%);
+}
+
+.progressive-blur-bottom > div:nth-child(5) {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 25%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 25%);
+}
+
+.progressive-blur-bottom > div:nth-child(6) {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 12%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 12%);
+}
+
+.progressive-blur-bottom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.5) 45%, transparent 100%);
+  pointer-events: none;
+}
+
+@keyframes swipe-button-text {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: var(--swipe-button-text-width, 130px) 0;
+  }
+}
+
+.animate-swipe-button-text {
+  animation: swipe-button-text 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
 
 

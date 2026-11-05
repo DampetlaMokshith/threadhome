@@ -36,7 +36,11 @@ export function StickyHeader({
       
       if (!user) {
         toast.error('Please sign in', {
-          description: 'You need to be logged in to add items to cart'
+          description: 'You need to be logged in to add items to cart',
+          action: {
+            label: 'Sign In',
+            onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          },
         })
         return
       }
@@ -79,17 +83,17 @@ export function StickyHeader({
             <div className="flex items-center gap-1 sm:gap-2">
               {/* Save badge — hidden on mobile to save space */}
               {saveAmount > 0 && (
-                <span className="type-small-body hidden sm:inline text-green-600">
+                <span className="type-small-body hidden sm:inline text-green-600 tabular-nums">
                   Save ₹{saveAmount.toLocaleString('en-IN')}
                 </span>
               )}
               {/* Strikethrough — hidden on mobile */}
               {compareAtPrice && compareAtPrice > price && (
-                <span className="type-small-body-14 hidden sm:inline text-gray-400 line-through">
+                <span className="type-small-body-14 hidden sm:inline text-gray-400 line-through tabular-nums">
                   ₹{compareAtPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="type-large-body text-foreground whitespace-nowrap">
+              <span className="type-large-body text-foreground whitespace-nowrap tabular-nums tracking-tight">
                 ₹{price.toLocaleString('en-IN')}
               </span>
             </div>

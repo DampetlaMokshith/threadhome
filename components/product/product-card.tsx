@@ -90,19 +90,15 @@ export default function ProductCard({
     
     // Check if user is logged in
     const supabase = createClient()
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
-    if (authError) {
-      if (process.env.NODE_ENV === 'development') console.error('❌ Auth error:', authError)
-      toast.error('Authentication error', {
-        description: authError.message
-      })
-      return
-    }
+    const { data: { user } } = await supabase.auth.getUser()
     
     if (!user) {
       toast.error('Please sign in', {
-        description: 'You need to be logged in to add items to wishlist'
+        description: 'You need to be logged in to manage your wishlist',
+        action: {
+          label: 'Sign In',
+          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+        },
       })
       return
     }
@@ -175,19 +171,15 @@ export default function ProductCard({
     
     // Check if user is logged in
     const supabase = createClient()
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
-    if (authError) {
-      if (process.env.NODE_ENV === 'development') console.error('❌ Auth error:', authError)
-      toast.error('Authentication error', {
-        description: authError.message
-      })
-      return
-    }
+    const { data: { user } } = await supabase.auth.getUser()
     
     if (!user) {
       toast.error('Please sign in', {
-        description: 'You need to be logged in to add items to cart'
+        description: 'You need to be logged in to add items to cart',
+        action: {
+          label: 'Sign In',
+          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+        },
       })
       return
     }
@@ -236,15 +228,15 @@ export default function ProductCard({
   return (
     <div className="group relative">
       <Link href={`/products/${product.slug.current}`} onClick={handleProductClick}>
-        <div className="relative bg-white rounded-xl overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-all duration-300">
+        <div className="relative bg-white rounded-[18px] overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-all duration-300">
           {/* Image Container */}
           <div className="relative aspect-square bg-gray-100 overflow-hidden">
             {/* Discount Badge */}
             {discountPercentage > 0 && (
               <div className="absolute top-3 left-3 z-10">
-                <Badge className="bg-black px-2.5 py-1 rounded-md">
+                <Badge className="bg-black px-2.5 py-1 rounded-[6px]">
                   {saveAmount > 0 && (
-                    <p className="type-body-12 text-white">
+                    <p className="type-body-12 text-white tabular-nums">
                       Save ₹{saveAmount.toLocaleString('en-IN')}
                     </p>
                   )}
@@ -255,7 +247,7 @@ export default function ProductCard({
             {/* Out of Stock Badge */}
             {!isAvailable && (
               <div className="absolute top-3 left-3 z-10">
-                <Badge variant="destructive" className="type-body-12 px-2.5 py-1 rounded-md">
+                <Badge variant="destructive" className="type-body-12 px-2.5 py-1 rounded-[6px]">
                   Out of Stock
                 </Badge>
               </div>
@@ -264,7 +256,7 @@ export default function ProductCard({
             {/* Wishlist Button */}
             <button
               onClick={handleWishlistClick}
-              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-md shadow-md hover:shadow-lg transition-all active:scale-95 ${
+              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md hover:shadow-lg transition-all active:scale-95 ${
                 isWishlisted ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
               }`}
               aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
@@ -328,7 +320,7 @@ export default function ProductCard({
                     />
                   ))}
                 </div>
-                <span className="type-body-12-400 text-gray-600">
+                <span className="type-body-12-400 text-gray-600 tabular-nums">
                   ({product.totalReviews || 0})
                 </span>
               </div>
@@ -352,11 +344,11 @@ export default function ProductCard({
             <div className="pt-0 space-y-1">
               <div className="flex items-center justify-between">
                 <div className="flex items-baseline gap-2">
-                  <span className="type-large-body text-foreground">
+                  <span className="type-large-body text-foreground tabular-nums tracking-tight">
                     ₹{price.toLocaleString('en-IN')}
                   </span>
                   {compareAtPrice && compareAtPrice > price && (
-                    <span className="type-small-body-14 text-gray-400 line-through">
+                    <span className="type-small-body-14 text-gray-400 line-through tabular-nums">
                       ₹{compareAtPrice.toLocaleString('en-IN')}
                     </span>
                   )}

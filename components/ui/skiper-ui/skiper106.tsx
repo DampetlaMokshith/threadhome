@@ -27,7 +27,7 @@ const inputWrapperClassName = cn(
 );
 
 const inputClassName =
-  "w-full bg-transparent outline-none placeholder:text-foreground/40";
+  "w-full bg-transparent outline-none placeholder:text-foreground/40 caret-transparent";
 
 type InputFieldProps = ComponentPropsWithoutRef<"input"> & {
   wrapperClassName?: string;
@@ -333,14 +333,15 @@ const SmoothInput = ({
         <input
           {...props}
           ref={inputRef}
-          type={activeType}
+          type={activeType === "email" ? "text" : activeType}
+          inputMode={activeType === "email" ? "email" : props.inputMode}
           placeholder={displayPlaceholder}
           className={cn(
             inputClassName,
             "col-start-1 col-end-2 row-start-1 row-end-2 text-inherit",
             className,
           )}
-          style={style}
+          style={{ ...style, caretColor: "transparent" }}
           value={inputValue}
           onChange={(e) => {
             if (!isControlled) setInternalValue(e.target.value);
@@ -375,7 +376,7 @@ const SmoothInput = ({
         />
         <motion.div
           className={cn(
-            "bg-black pointer-events-none col-start-1 col-end-2 row-start-1 row-end-2 h-[1em] w-[2px] rounded-full self-center",
+            "bg-black pointer-events-none col-start-1 col-end-2 row-start-1 row-end-2 h-[1.15em] w-[1.5px] rounded-none self-center",
             caretClassName,
           )}
           style={{ x: springCaretX, opacity: caretOpacity }}

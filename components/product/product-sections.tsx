@@ -422,12 +422,12 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
               {/* Right Side - Reviews Content */}
               <div className="flex-1 space-y-6 sm:space-y-8">
               {/* Rating Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 p-4 sm:p-6 bg-gray-50 rounded-2xl">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 p-4 sm:p-6 bg-gray-50 rounded-[28px]">
                 {/* Left: Overall Rating */}
                 <div className="bg-black text-white p-6 sm:p-8 rounded-xl">
                   <p className="text-sm uppercase tracking-wider mb-3 sm:mb-4">REVIEWS</p>
                   <div className="flex items-baseline gap-2 mb-3 sm:mb-4">
-                    <span className="text-5xl sm:text-6xl font-medium">
+                    <span className="text-5xl sm:text-6xl font-medium tabular-nums tracking-tight">
                       {product.averageRating.toFixed(1)}
                     </span>
                     <span className="text-2xl text-gray-300">/5</span>
@@ -446,12 +446,12 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                       </span>
                     ))}
                   </div>
-                  <p className="text-sm text-gray-300">
+                  <p className="text-sm text-gray-300 tabular-nums">
                     {product.totalReviews} verified ratings
                   </p>
                   <button 
                     onClick={handleWriteReview}
-                    className={`mt-6 w-full font-medium py-3 rounded-md transition-colors ${
+                    className={`mt-6 w-full font-medium py-3 rounded-lg transition-colors ${
                       user && product.reviews && product.reviews.some(r => r.userEmail === user.email)
                         ? 'bg-gray-300 text-gray-700 cursor-not-allowed'
                         : 'bg-white text-black hover:bg-gray-100'
@@ -477,14 +477,14 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                     
                     return (
                       <div key={star} className="flex items-center gap-4">
-                        <span className="text-sm font-medium w-12">{star} stars</span>
+                        <span className="text-sm font-medium w-12 tabular-nums">{star} stars</span>
                         <div className="flex-1 h-2 bg-gray-200 overflow-hidden rounded-full">
                           <div
                             className="h-full bg-black rounded-full"
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <span className="text-sm text-gray-600 w-8">{count}</span>
+                        <span className="text-sm text-gray-600 w-8 tabular-nums text-right">{count}</span>
                       </div>
                     )
                   })}
@@ -506,8 +506,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                           </span>
                         ))}
                       </div>
-                      <span className="text-lg font-medium">{product.averageRating.toFixed(1)}</span>
-                      <span className="text-gray-600">{product.totalReviews} Reviews</span>
+                      <span className="text-lg font-medium tabular-nums">{product.averageRating.toFixed(1)}</span>
+                      <span className="text-gray-600 tabular-nums">{product.totalReviews} Reviews</span>
                     </div>
                   </div>
                 </div>

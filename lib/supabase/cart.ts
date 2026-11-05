@@ -128,10 +128,9 @@ export async function updateCartItemQuantity(productId: string, quantity: number
     .eq('user_id', user.id)
     .eq('product_id', productId)
     .select()
-    .single()
 
   if (error) throw error
-  return data
+  return data?.[0]
 }
 
 /**

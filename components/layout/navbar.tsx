@@ -120,13 +120,16 @@ export default function Navbar() {
 
     const handleWishlistUpdate = () => loadCounts()
     const handleCartUpdate = () => loadCounts()
+    const handleOpenSignIn = () => setSignInOpen(true)
 
     window.addEventListener('wishlistUpdated', handleWishlistUpdate)
     window.addEventListener('cartUpdated', handleCartUpdate)
+    window.addEventListener('openSignIn', handleOpenSignIn)
 
     return () => {
       window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
       window.removeEventListener('cartUpdated', handleCartUpdate)
+      window.removeEventListener('openSignIn', handleOpenSignIn)
     }
   }, [user])
 
@@ -195,7 +198,7 @@ export default function Navbar() {
           }`}
           aria-label="Home"
         >
-          <CabinetIcon className="size-5 text-black shrink-0" color="currentColor" doorColor="#939393" />
+          <CabinetIcon size={26} className="size-[26px] text-black shrink-0 translate-y-[-0.5px]" color="currentColor" doorColor="#939393" />
           <div className="h-4 w-px bg-black/[0.08]" />
           <span className="text-sm font-medium tracking-tight">
             Home
@@ -223,11 +226,11 @@ export default function Navbar() {
             />
           </div>
 
-          {/* CueDesign Search Bar Pill with proper roundness (rounded-[10px]) */}
+          {/* CueDesign Search Bar Pill with curvy roundness (rounded-full) */}
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
-            className="h-10 w-[95px] xs:w-[130px] sm:w-[180px] md:w-[220px] lg:w-[260px] xl:w-[280px] px-2.5 sm:px-3.5 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-[10px] flex items-center gap-1.5 sm:gap-2 border border-black/[0.03] shadow-xs cursor-pointer group active:scale-[0.98]"
+            className="h-10 w-[95px] xs:w-[130px] sm:w-[180px] md:w-[220px] lg:w-[260px] xl:w-[280px] px-3.5 sm:px-4 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-full flex items-center gap-1.5 sm:gap-2 border border-black/[0.03] shadow-xs cursor-pointer group active:scale-[0.98]"
             aria-label="Search products"
           >
             <HugeiconsIcon
@@ -238,7 +241,7 @@ export default function Navbar() {
             <span className="flex-1 text-left text-sm font-normal text-neutral-400 group-hover:text-neutral-600 transition-colors truncate">
               Search...
             </span>
-            <kbd className="hidden sm:inline-flex text-[11px] font-medium text-neutral-500 bg-black/[0.05] px-2 py-0.5 rounded-md shrink-0">
+            <kbd className="hidden sm:inline-flex text-[11px] font-medium text-neutral-500 bg-black/[0.05] px-2 py-0.5 rounded-full shrink-0">
               Ctrl K
             </kbd>
           </button>
@@ -262,8 +265,12 @@ export default function Navbar() {
           </Link>
         </div>
 
-        {/* Right Side - Unified Navigation & Action Pill (Kobbe.io Replica) */}
-        <div className="bg-[#f5f3f0] flex items-center gap-1 rounded-[10px] p-1 h-10 shadow-xs border border-black/[0.03] z-20">
+        {/* Right Side - Unified Navigation & Action Pill (Adaptive roundness: 10px on left, curvy 20px semi-circle on right when logged in; uniform 10px when signed out) */}
+        <div
+          className={`bg-[#f5f3f0] flex items-center gap-1 p-1 h-10 shadow-xs border border-black/[0.03] z-20 transition-all rounded-[10px] ${
+            user ? 'rounded-r-[20px]' : ''
+          }`}
+        >
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-1">
             {navigationLinks.map((link) => {
@@ -272,7 +279,7 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`h-8 flex items-center px-3 text-sm font-medium transition-all rounded-md ${
+                  className={`h-8 flex items-center px-3 text-sm font-medium transition-all rounded-[6px] ${
                     isActive
                       ? 'bg-white text-black shadow-xs'
                       : 'text-neutral-600 hover:text-black hover:bg-white/50'
@@ -297,14 +304,14 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setSignInOpen(true)}
-                  className="h-8 px-3 flex items-center text-sm font-medium text-neutral-700 hover:text-black hover:bg-white/60 rounded-md transition-colors cursor-pointer"
+                  className="h-8 px-3 flex items-center text-sm font-medium text-neutral-700 text-black bg-white/60 rounded-[6px] transition-colors cursor-pointer"
                 >
                   Sign In
                 </button>
                 <button
                   type="button"
                   onClick={() => setSignUpOpen(true)}
-                  className="h-8 px-3.5 flex items-center text-sm font-medium text-white bg-black hover:bg-neutral-800 rounded-md shadow-xs transition-colors cursor-pointer"
+                  className="h-8 px-3.5 flex items-center text-sm font-medium text-white bg-black hover:bg-neutral-800 rounded-[6px] shadow-xs transition-colors cursor-pointer"
                 >
                   Sign Up
                 </button>
@@ -340,7 +347,7 @@ export default function Navbar() {
                       unoptimized
                     />
                   ) : (
-                    <div className="size-full rounded-full bg-black text-white flex items-center justify-center text-xs font-medium">
+                    <div className="size-full rounded-full bg-black text-white flex items-center justify-center text-sm font-medium">
                       {getUserInitial()}
                     </div>
                   )}

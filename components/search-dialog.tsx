@@ -358,7 +358,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                           className="flex flex-col text-left p-1.5 rounded-[14px] hover:bg-neutral-50 transition-colors group cursor-pointer"
                         >
                           {/* 16:10 Aspect Ratio Thumbnail */}
-                          <div className="w-full aspect-[16/10] rounded-[10px] overflow-hidden bg-neutral-100 relative mb-1.5 border border-black/[0.04]">
+                          <div className="w-full aspect-[16/10] rounded-[8px] overflow-hidden bg-neutral-100 relative mb-1.5 border border-black/[0.04]">
                             <Image
                               src={image}
                               alt={product.title}
@@ -377,7 +377,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                           </div>
                           {/* Price */}
                           {price && (
-                            <div className="text-[11.5px] font-medium text-neutral-700 mt-1">
+                            <div className="text-[11.5px] font-medium text-neutral-700 mt-1 tabular-nums">
                               {price}
                             </div>
                           )}
@@ -471,7 +471,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                         }`}
                       >
                         {/* Thumbnail */}
-                        <div className="size-11 sm:w-14 sm:h-9 rounded-[9px] overflow-hidden bg-neutral-100 relative shrink-0 border border-black/[0.04]">
+                        <div className="size-11 sm:w-14 sm:h-9 rounded-[6px] overflow-hidden bg-neutral-100 relative shrink-0 border border-black/[0.04]">
                           <Image
                             src={image}
                             alt={product.title}
@@ -500,12 +500,12 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                         {/* Price & Arrow */}
                         <div className="flex items-center gap-2 shrink-0">
                           {price && (
-                            <span className="text-xs font-medium text-neutral-800">{price}</span>
+                            <span className="text-xs font-medium text-neutral-800 tabular-nums">{price}</span>
                           )}
                           <HugeiconsIcon
                             icon={ArrowRight01Icon}
                             size={14}
-                            className="text-neutral-400"
+                            className="text-neutral-400 translate-x-[0.5px]"
                           />
                         </div>
                       </button>

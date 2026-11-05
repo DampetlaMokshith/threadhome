@@ -8,8 +8,6 @@ import Footer from '@/components/layout/footer'
 import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  MinusSignIcon,
-  PlusSignIcon,
   Delete02Icon,
   ArrowLeft01Icon,
   ArrowRight01Icon,
@@ -19,6 +17,7 @@ import {
   ShoppingBasketSecure01Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { QuantityStepperButton } from '@/components/ui/quantity-stepper-button'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
@@ -143,19 +142,22 @@ export default function CartPage() {
   const updateQuantity = async (productId: string, newQuantity: number) => {
     if (newQuantity < 1) return
 
+    // Optimistic UI update for instant feedback
+    const previousCart = cartItems
+    const updatedCart = cartItems.map(item =>
+      item._id === productId ? { ...item, quantity: newQuantity } : item
+    )
+    setCartItems(updatedCart)
+
     try {
       await updateCartItemQuantity(productId, newQuantity)
-      
-      const updatedCart = cartItems.map(item =>
-        item._id === productId ? { ...item, quantity: newQuantity } : item
-      )
-      setCartItems(updatedCart)
       
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('cartUpdated'))
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('Error updating quantity:', error)
       toast.error('Failed to update quantity')
+      setCartItems(previousCart)
     }
   }
 
@@ -337,24 +339,33 @@ export default function CartPage() {
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25, delay: index * 0.04 }}
-                        className="rounded-2xl border border-neutral-200/80 bg-white p-4 sm:p-5 shadow-xs hover:border-neutral-300 transition-all duration-150 flex flex-col sm:flex-row gap-4 sm:gap-5"
+                        className="rounded-[24px] border border-neutral-200/80 bg-white p-4 sm:p-5 shadow-xs hover:border-neutral-300 transition-all duration-150 flex flex-col sm:flex-row gap-4 sm:gap-5"
                       >
                         {/* Product Image */}
-                        <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 bg-neutral-50 rounded-xl overflow-hidden border border-neutral-100/80">
+                        <Link
+                          href={item.product_id ? `/products/${item.product_id}` : '#'}
+                          className="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 bg-neutral-100 rounded-[10px] overflow-hidden border border-neutral-200/60 block"
+                        >
                           <Image
                             src={item.image || '/placeholder.png'}
                             alt={item.title}
                             fill
-                            className="object-contain p-2"
+                            sizes="(max-width: 640px) 96px, 112px"
+                            className="object-cover"
                           />
-                        </div>
+                        </Link>
 
                         {/* Product Details & Stepper */}
                         <div className="flex-1 flex flex-col justify-between min-w-0">
                           <div>
-                            <h3 className="text-base sm:text-lg font-medium text-neutral-900 line-clamp-2 leading-snug tracking-tight mb-1">
-                              {item.title}
-                            </h3>
+                            <Link
+                              href={item.product_id ? `/products/${item.product_id}` : '#'}
+                              className="block"
+                            >
+                              <h3 className="text-base sm:text-lg font-medium text-neutral-900 line-clamp-2 leading-snug tracking-tight mb-1">
+                                {item.title}
+                              </h3>
+                            </Link>
                             {item.brand && (
                               <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
                                 {item.brand}
@@ -364,26 +375,13 @@ export default function CartPage() {
 
                           {/* Quantity Controls */}
                           <div className="flex items-center gap-3 mt-3">
-                            <div className="inline-flex items-center rounded-lg border border-neutral-200 bg-neutral-50/70 overflow-hidden shadow-2xs">
-                              <button
-                                onClick={() => updateQuantity(item._id, item.quantity - 1)}
-                                className="h-8 w-8 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-all"
-                                disabled={item.quantity <= 1}
-                                aria-label="Decrease quantity"
-                              >
-                                <HugeiconsIcon icon={MinusSignIcon} className="h-3.5 w-3.5" />
-                              </button>
-                              <span className="w-9 text-center text-sm font-medium tabular-nums text-neutral-900 border-x border-neutral-200 select-none py-1">
-                                {item.quantity}
-                              </span>
-                              <button
-                                onClick={() => updateQuantity(item._id, item.quantity + 1)}
-                                className="h-8 w-8 flex items-center justify-center text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/60 active:scale-95 transition-all"
-                                aria-label="Increase quantity"
-                              >
-                                <HugeiconsIcon icon={PlusSignIcon} className="h-3.5 w-3.5" />
-                              </button>
-                            </div>
+                            <QuantityStepperButton
+                              value={item.quantity}
+                              min={1}
+                              max={99}
+                              size="sm"
+                              onChange={(newQty) => updateQuantity(item._id, newQty)}
+                            />
                           </div>
                         </div>
 
@@ -433,7 +431,7 @@ export default function CartPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3, delay: 0.15 }}
-                  className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs sticky top-24"
+                  className="rounded-[24px] border border-neutral-200/80 bg-white p-6 shadow-xs sticky top-24"
                 >
                   <h2 className="text-xl font-medium tracking-tight text-neutral-900 mb-5">
                     Order Summary
@@ -447,17 +445,28 @@ export default function CartPage() {
                     <ScrollArea className="max-h-56 pr-2">
                     <div className="space-y-3 divide-y divide-neutral-100">
                       {cartItems.map((item) => (
-                        <div key={item._id} className="pt-2.5 first:pt-0">
-                          <p className="text-sm text-neutral-800 leading-snug break-words">
-                            {item.title}
-                          </p>
-                          <div className="flex items-center justify-between mt-1.5 text-sm text-neutral-500">
-                            <span className="tabular-nums">
-                              × {item.quantity} 
-                            </span>
-                            <span className="text-sm font-medium text-neutral-900 tabular-nums">
-                              ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                            </span>
+                        <div key={item._id} className="pt-2.5 first:pt-0 flex items-center gap-3">
+                          <div className="relative size-11 rounded-lg bg-neutral-100 overflow-hidden border border-neutral-200/60 shrink-0">
+                            <Image
+                              src={item.image || '/placeholder.png'}
+                              alt={item.title}
+                              fill
+                              sizes="44px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm text-neutral-800 leading-snug truncate">
+                              {item.title}
+                            </p>
+                            <div className="flex items-center justify-between mt-1 text-xs text-neutral-500">
+                              <span className="tabular-nums">
+                                × {item.quantity} 
+                              </span>
+                              <span className="text-sm font-medium text-neutral-900 tabular-nums">
+                                ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -506,7 +515,7 @@ export default function CartPage() {
                     className="w-full rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 py-6 text-sm font-medium tracking-wide uppercase shadow-sm hover:shadow active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                   >
                     <span>{isCheckingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}</span>
-                    <HugeiconsIcon icon={ArrowRight01Icon} className="h-4 w-4" />
+                    <HugeiconsIcon icon={ArrowRight01Icon} className="h-4 w-4 translate-x-[0.5px]" />
                   </Button>
 
                   <div className="mt-3 text-xs text-center text-neutral-500 px-2 leading-relaxed">
@@ -553,7 +562,7 @@ export default function CartPage() {
                     className="w-full rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 py-6 text-sm font-medium tracking-wide uppercase shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2"
                   >
                     <span>{isCheckingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}</span>
-                    <HugeiconsIcon icon={ArrowRight01Icon} className="h-4 w-4" />
+                    <HugeiconsIcon icon={ArrowRight01Icon} className="h-4 w-4 translate-x-[0.5px]" />
                   </Button>
                 </div>
 
@@ -574,17 +583,28 @@ export default function CartPage() {
                           <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2.5">Products</h3>
                           <div className="space-y-3 divide-y divide-neutral-100">
                             {cartItems.map((item) => (
-                              <div key={item._id} className="pt-2.5 first:pt-0">
-                                <p className="text-sm text-neutral-800 leading-snug break-words">
-                                  {item.title}
-                                </p>
-                                <div className="flex items-center justify-between mt-1.5 text-xs text-neutral-500">
-                                  <span className="tabular-nums">
-                                    × {item.quantity} {item.quantity === 1 ? '(1 item)' : `(${item.quantity} items)`}
-                                  </span>
-                                  <span className="text-sm font-medium text-neutral-900 tabular-nums">
-                                    ₹{(item.price * item.quantity).toLocaleString('en-IN')}
-                                  </span>
+                              <div key={item._id} className="pt-2.5 first:pt-0 flex items-center gap-3">
+                                <div className="relative size-11 rounded-lg bg-neutral-100 overflow-hidden border border-neutral-200/60 shrink-0">
+                                  <Image
+                                    src={item.image || '/placeholder.png'}
+                                    alt={item.title}
+                                    fill
+                                    sizes="44px"
+                                    className="object-cover"
+                                  />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm text-neutral-800 leading-snug truncate">
+                                    {item.title}
+                                  </p>
+                                  <div className="flex items-center justify-between mt-1 text-xs text-neutral-500">
+                                    <span className="tabular-nums">
+                                      × {item.quantity} {item.quantity === 1 ? '(1 item)' : `(${item.quantity} items)`}
+                                    </span>
+                                    <span className="text-sm font-medium text-neutral-900 tabular-nums">
+                                      ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                                    </span>
+                                  </div>
                                 </div>
                               </div>
                             ))}
