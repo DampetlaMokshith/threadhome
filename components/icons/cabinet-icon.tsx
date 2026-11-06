@@ -4,15 +4,18 @@ export interface CabinetIconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | string
   color?: string
   doorColor?: string
+  handleColor?: string
 }
 
 export function CabinetIcon({
   size = 24,
   color = '#000000',
   doorColor = '#939393',
+  handleColor,
   className,
   ...props
 }: CabinetIconProps) {
+  const actualHandleColor = handleColor ?? color
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -35,9 +38,9 @@ export function CabinetIcon({
         fill={doorColor}
       />
       {/* Left Handle */}
-      <rect x="8.3" y="7.1" width="1.4" height="2.5" rx="0.7" fill={color} />
+      <rect x="8.3" y="7.1" width="1.4" height="2.5" rx="0.7" fill={actualHandleColor} />
       {/* Right Handle */}
-      <rect x="14.3" y="7.1" width="1.4" height="2.5" rx="0.7" fill={color} />
+      <rect x="14.3" y="7.1" width="1.4" height="2.5" rx="0.7" fill={actualHandleColor} />
 
       {/* Bottom Frame / Cradle */}
       <path

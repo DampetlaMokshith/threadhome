@@ -21,6 +21,10 @@ import { addToCart, getCartItems, updateCartItemQuantity } from '@/lib/supabase/
 import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
+import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
+import { addGuestCartItem } from '@/lib/guest-cart'
+import { isGuestWishlisted, addGuestWishlistItem, removeGuestWishlistItem } from '@/lib/guest-wishlist'
+import { AppTooltip } from '@/components/ui/tooltip'
 
 interface ProductActionsProps {
   productId?: string
@@ -57,6 +61,7 @@ export function ProductActions({
   variantId,
   productHandle,
 }: ProductActionsProps) {
+  const { triggerFlight } = useWishlistFlight()
   const [quantity, setQuantity] = useState(1)
   const [isInCart, setIsInCart] = useState(false)
   const [cartItemQuantity, setCartItemQuantity] = useState<number>(0)
@@ -68,18 +73,36 @@ export function ProductActions({
     const checkStatus = async () => {
       if (!productId) return
       try {
-        const inWishlist = await checkIsInWishlist(productId)
-        setIsInWishlist(inWishlist)
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
 
-        const items = await getCartItems()
-        const found = items.find((i) => i.product_id === productId)
-        if (found) {
-          setIsInCart(true)
-          setCartItemQuantity(found.quantity)
-          setQuantity(found.quantity)
+        if (user) {
+          const inWishlist = await checkIsInWishlist(productId)
+          setIsInWishlist(inWishlist)
+
+          const items = await getCartItems()
+          const found = items.find((i) => i.product_id === productId)
+          if (found) {
+            setIsInCart(true)
+            setCartItemQuantity(found.quantity)
+            setQuantity(found.quantity)
+          } else {
+            setIsInCart(false)
+            setCartItemQuantity(0)
+          }
         } else {
-          setIsInCart(false)
-          setCartItemQuantity(0)
+          setIsInWishlist(isGuestWishlisted(productId))
+
+          const items = (await import('@/lib/guest-cart')).getGuestCart()
+          const found = items.find((i) => i.productId === productId)
+          if (found) {
+            setIsInCart(true)
+            setCartItemQuantity(found.quantity)
+            setQuantity(found.quantity)
+          } else {
+            setIsInCart(false)
+            setCartItemQuantity(0)
+          }
         }
       } catch (err) {
         if (process.env.NODE_ENV === 'development') console.error('Error checking cart/wishlist:', err)
@@ -88,11 +111,22 @@ export function ProductActions({
 
     checkStatus()
 
-    const handleCartUpdate = () => {
+    const handleUpdate = () => {
       checkStatus()
     }
-    window.addEventListener('cartUpdated', handleCartUpdate)
-    return () => window.removeEventListener('cartUpdated', handleCartUpdate)
+    window.addEventListener('cartUpdated', handleUpdate)
+    window.addEventListener('wishlistUpdated', handleUpdate)
+
+    const supabase = createClient()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      checkStatus()
+    })
+
+    return () => {
+      window.removeEventListener('cartUpdated', handleUpdate)
+      window.removeEventListener('wishlistUpdated', handleUpdate)
+      subscription.unsubscribe()
+    }
   }, [productId])
 
   const saveAmount = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0
@@ -118,6 +152,19 @@ export function ProductActions({
       toast.error('Product information missing')
       return
     }
+
+    // Trigger Motion arc flight animation from main product image to navbar CART button
+    const mainImgEl = document.querySelector('[data-product-main-image="true"]')
+    if (mainImgEl && productImage) {
+      const rect = mainImgEl.getBoundingClientRect()
+      triggerFlight({
+        sourceRect: rect,
+        imageUrl: productImage,
+        productId,
+        title: productTitle,
+        target: 'cart',
+      })
+    }
     
     setIsLoading(true)
     
@@ -125,28 +172,29 @@ export function ProductActions({
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       
-      if (!user) {
-        toast.error('Please sign in', {
-          description: 'You need to be logged in to add items to cart',
-          action: {
-            label: 'Sign In',
-            onClick: () => window.dispatchEvent(new Event('openSignIn')),
-          },
+      if (user) {
+        await addToCart({
+          product_id: productId,
+          variant_id: variantId,
+          title: productTitle,
+          price: price,
+          compare_at_price: compareAtPrice,
+          image: productImage,
+          quantity: quantity,
+          brand: brand?.name || ''
         })
-        setIsLoading(false)
-        return
+      } else {
+        addGuestCartItem({
+          productId,
+          variantId,
+          title: productTitle,
+          price,
+          compareAtPrice: compareAtPrice || null,
+          image: productImage,
+          quantity,
+          brand: brand?.name,
+        })
       }
-
-      await addToCart({
-        product_id: productId,
-        variant_id: variantId,
-        title: productTitle,
-        price: price,
-        compare_at_price: compareAtPrice,
-        image: productImage,
-        quantity: quantity,
-        brand: brand?.name || ''
-      })
       
       const newQty = (cartItemQuantity > 0 ? cartItemQuantity + quantity : quantity)
       setCartItemQuantity(newQty)
@@ -169,6 +217,20 @@ export function ProductActions({
 
   const handleWishlist = async () => {
     if (!productId || !productHandle) return
+
+    if (!isInWishlist) {
+      const mainImgEl = document.querySelector('[data-product-main-image="true"]')
+      if (mainImgEl && productImage) {
+        const rect = mainImgEl.getBoundingClientRect()
+        triggerFlight({
+          sourceRect: rect,
+          imageUrl: productImage,
+          productId,
+          title: productTitle,
+          target: 'wishlist',
+        })
+      }
+    }
     
     setIsLoading(true)
     
@@ -176,30 +238,32 @@ export function ProductActions({
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
       
-      if (!user) {
-        toast.error('Please sign in', {
-          description: 'You need to be logged in to manage wishlist',
-          action: {
-            label: 'Sign In',
-            onClick: () => window.dispatchEvent(new Event('openSignIn')),
-          },
-        })
-        setIsLoading(false)
-        return
-      }
-
       if (isInWishlist) {
-        await removeFromWishlist(productId)
+        if (user) {
+          await removeFromWishlist(productId)
+        } else {
+          removeGuestWishlistItem(productId)
+        }
         setIsInWishlist(false)
         toast.success('Removed from wishlist')
       } else {
-        await addToWishlist({
-          product_id: productId,
-          product_handle: productHandle,
-          title: productTitle,
-          price: price,
-          image: productImage
-        })
+        if (user) {
+          await addToWishlist({
+            product_id: productId,
+            product_handle: productHandle,
+            title: productTitle,
+            price: price,
+            image: productImage
+          })
+        } else {
+          addGuestWishlistItem({
+            productId,
+            productHandle,
+            title: productTitle,
+            price,
+            image: productImage,
+          })
+        }
         setIsInWishlist(true)
         toast.success('Added to wishlist')
       }
@@ -292,7 +356,7 @@ export function ProductActions({
               <span className="type-large-body text-gray-400 line-through tabular-nums">
                 ₹{compareAtPrice.toLocaleString('en-IN')}
               </span>
-              <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-md tabular-nums">
+              <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-[6px] tabular-nums">
                 Save ₹{saveAmount.toLocaleString('en-IN')}
               </span>
             </>
@@ -328,7 +392,7 @@ export function ProductActions({
         ) : (
           <Button
             onClick={handleGoToCart}
-            className="flex-1 h-11 rounded-xl bg-neutral-900 hover:bg-black text-white text-sm font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer shadow-xs"
+            className="flex-1 h-11 rounded-[10px] bg-neutral-900 hover:bg-black text-white text-sm font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer shadow-xs"
           >
             <span>Go to cart</span>
             <span className="size-5 rounded-full bg-white text-black text-xs font-medium flex items-center justify-center tabular-nums">
@@ -338,18 +402,23 @@ export function ProductActions({
         )}
 
         {/* Wishlist Button */}
-        <Button
-          variant="outline"
-          size="icon"
-          onClick={handleWishlist}
-          disabled={isLoading}
-          className={`size-11 shrink-0 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed ${
-            isInWishlist ? 'text-black shadow-xs' : 'text-neutral-700'
-          }`}
-          aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+        <AppTooltip
+          content={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+          side="top"
         >
-          <HugeiconsIcon icon={FavouriteIcon} className={`h-5 w-5 ${isInWishlist ? 'fill-current text-rose-500' : ''}`} />
-        </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={handleWishlist}
+            disabled={isLoading}
+            className={`size-11 shrink-0 rounded-[10px] border border-neutral-200 bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed ${
+              isInWishlist ? 'text-black shadow-xs' : 'text-neutral-700'
+            }`}
+            aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+          >
+            <HugeiconsIcon icon={FavouriteIcon} className={`h-5 w-5 ${isInWishlist ? 'fill-current text-rose-500' : ''}`} />
+          </Button>
+        </AppTooltip>
       </div>
 
       {/* Features Icons */}

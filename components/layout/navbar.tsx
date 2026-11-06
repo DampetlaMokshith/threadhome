@@ -6,9 +6,6 @@ import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  ShoppingCart01Icon,
-  UserAccountIcon,
-  Menu01Icon,
   Cancel01Icon,
   Search01Icon,
 } from '@hugeicons/core-free-icons'
@@ -26,12 +23,19 @@ import { SignInModal } from '@/components/auth/sign-in-modal'
 import { SignUpModal } from '@/components/auth/sign-up-modal'
 import { SignOutDialog } from '@/components/auth/sign-out-dialog'
 import { SearchDialog } from '@/components/search-dialog'
-import { CabinetIcon } from '@/components/icons/cabinet-icon'
+import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
+import { Menu09DuotoneIcon } from '@/components/icons/menu-09-icon'
+import { Trolley01DuotoneIcon } from '@/components/icons/trolley-01-icon'
+import { TextMorph } from '@/components/ui/text-morph'
 import PulseHeart from '@/components/PulseHeart'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { getWishlistCount } from '@/lib/supabase/wishlist'
 import { getCartCount } from '@/lib/supabase/cart'
+import { getGuestWishlistCount } from '@/lib/guest-wishlist'
+import { getGuestCartCount } from '@/lib/guest-cart'
+import { motion } from 'framer-motion'
+import { AppTooltip } from '@/components/ui/tooltip'
 
 // Navigation links matching user requirement (Home moved to left logo pill)
 const navigationLinks = [
@@ -54,6 +58,10 @@ export default function Navbar() {
   const [, setDropdownOpen] = useState(false)
   const [dynamicWishlistCount, setDynamicWishlistCount] = useState(0)
   const [dynamicCartCount, setDynamicCartCount] = useState(0)
+  const [wishlistImpact, setWishlistImpact] = useState(false)
+  const [impactKey, setImpactKey] = useState(0)
+  const [cartImpact, setCartImpact] = useState(false)
+  const [cartImpactKey, setCartImpactKey] = useState(0)
   const supabase = createClient()
 
   // Check for user session
@@ -99,8 +107,8 @@ export default function Navbar() {
   useEffect(() => {
     const loadCounts = async () => {
       if (!user) {
-        setDynamicWishlistCount(0)
-        setDynamicCartCount(0)
+        setDynamicWishlistCount(getGuestWishlistCount())
+        setDynamicCartCount(getGuestCartCount())
         return
       }
 
@@ -121,15 +129,31 @@ export default function Navbar() {
     const handleWishlistUpdate = () => loadCounts()
     const handleCartUpdate = () => loadCounts()
     const handleOpenSignIn = () => setSignInOpen(true)
+    const handleWishlistParticleLanded = () => {
+      setWishlistImpact(true)
+      setImpactKey((k) => k + 1)
+      loadCounts()
+      setTimeout(() => setWishlistImpact(false), 450)
+    }
+    const handleCartParticleLanded = () => {
+      setCartImpact(true)
+      setCartImpactKey((k) => k + 1)
+      loadCounts()
+      setTimeout(() => setCartImpact(false), 450)
+    }
 
     window.addEventListener('wishlistUpdated', handleWishlistUpdate)
     window.addEventListener('cartUpdated', handleCartUpdate)
     window.addEventListener('openSignIn', handleOpenSignIn)
+    window.addEventListener('wishlistParticleLanded', handleWishlistParticleLanded)
+    window.addEventListener('cartParticleLanded', handleCartParticleLanded)
 
     return () => {
       window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
       window.removeEventListener('cartUpdated', handleCartUpdate)
       window.removeEventListener('openSignIn', handleOpenSignIn)
+      window.removeEventListener('wishlistParticleLanded', handleWishlistParticleLanded)
+      window.removeEventListener('cartParticleLanded', handleCartParticleLanded)
     }
   }, [user])
 
@@ -189,86 +213,117 @@ export default function Navbar() {
         <div></div>
       </div>
 
-      <div className="w-full px-3 sm:px-6 lg:px-8 xl:px-10 relative flex items-center justify-between">
-        {/* Left Side - Home Pill with #f5f3f0 bg & divider */}
-        <Link
-          href="/"
-          className={`bg-[#f5f3f0] flex items-center gap-2 sm:gap-2.5 rounded-[10px] px-2.5 sm:px-3 h-10 text-sm shadow-xs border border-black/[0.03] hover:opacity-90 transition-opacity z-20 ${
-            pathname === '/' ? 'text-black' : 'text-neutral-700'
-          }`}
-          aria-label="Home"
-        >
-          <CabinetIcon size={26} className="size-[26px] text-black shrink-0 translate-y-[-0.5px]" color="currentColor" doorColor="#939393" />
-          <div className="h-4 w-px bg-black/[0.08]" />
-          <span className="text-sm font-medium tracking-tight">
-            Home
-          </span>
-        </Link>
+      <div className="w-full px-2 sm:px-4 md:px-6 lg:px-8 xl:px-10 relative flex items-center justify-between gap-1 sm:gap-2">
+        {/* Left Side - Home Brand Pill with Vibrant Design Logo Hover replica */}
+        <VibrantBrandLogo pathname={pathname} />
 
         {/* Center - Gooey-feel Utility Cluster (Wishlist + CueDesign Search + Cart) */}
-        <div className="absolute left-1/2 -translate-x-1/2 top-1/2 -translate-y-1/2 z-20 pointer-events-auto flex items-center gap-1 sm:gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 z-20 pointer-events-auto md:absolute md:left-1/2 md:-translate-x-1/2 md:top-1/2 md:-translate-y-1/2 shrink-0">
           {/* Wishlist Button with PulseHeart */}
-          <div className="h-10 px-2.5 sm:px-3 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-[10px] border border-black/[0.03] shadow-xs flex items-center justify-center cursor-pointer active:scale-95 group">
-            <PulseHeart
-              count={dynamicWishlistCount}
-              liked={dynamicWishlistCount > 0}
-              showCount={dynamicWishlistCount > 0}
-              readOnlyCount
-              size={20}
-              corner={8}
-              pillColor="transparent"
-              idleColor="#17181a"
-              likedColor="#e11d48"
-              textColor="#17181a"
-              onClick={() => router.push('/wishlist')}
-              label="Wishlist"
-              className="cursor-pointer"
-            />
-          </div>
+          <AppTooltip content="Wishlist" side="bottom">
+            <motion.div
+              id="navbar-wishlist-button"
+              data-navbar-wishlist-target="true"
+              animate={wishlistImpact ? { scale: [1, 1.22, 0.95, 1] } : { scale: 1 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="relative h-10 px-2 sm:px-2.5 md:px-3 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-full border border-black/[0.03] shadow-xs flex items-center justify-center cursor-pointer active:scale-95 group shrink-0"
+            >
+              {/* Organic pulse ring ripple upon particle impact */}
+              {wishlistImpact && (
+                <motion.span
+                  key={impactKey}
+                  className="absolute inset-0 rounded-full border-2 border-rose-500/50 pointer-events-none"
+                  initial={{ scale: 0.9, opacity: 0.8 }}
+                  animate={{ scale: 1.55, opacity: 0 }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                />
+              )}
+              <PulseHeart
+                count={dynamicWishlistCount}
+                liked={dynamicWishlistCount > 0}
+                showCount={dynamicWishlistCount > 0}
+                readOnlyCount
+                size={19}
+                corner={8}
+                pillColor="transparent"
+                idleColor="#17181a"
+                likedColor="#e11d48"
+                textColor="#17181a"
+                onClick={() => router.push('/wishlist')}
+                label="Wishlist"
+                className="cursor-pointer"
+              />
+            </motion.div>
+          </AppTooltip>
 
-          {/* CueDesign Search Bar Pill with curvy roundness (rounded-full) */}
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="h-10 w-[95px] xs:w-[130px] sm:w-[180px] md:w-[220px] lg:w-[260px] xl:w-[280px] px-3.5 sm:px-4 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-full flex items-center gap-1.5 sm:gap-2 border border-black/[0.03] shadow-xs cursor-pointer group active:scale-[0.98]"
-            aria-label="Search products"
-          >
-            <HugeiconsIcon
-              icon={Search01Icon}
-              size={16}
-              className="text-neutral-400 group-hover:text-black transition-colors shrink-0"
-            />
-            <span className="flex-1 text-left text-sm font-normal text-neutral-400 group-hover:text-neutral-600 transition-colors truncate">
-              Search...
-            </span>
-            <kbd className="hidden sm:inline-flex text-[11px] font-medium text-neutral-500 bg-black/[0.05] px-2 py-0.5 rounded-full shrink-0">
-              Ctrl K
-            </kbd>
-          </button>
+          {/* CueDesign Search Bar: Round full icon button on small screens (< md), expandable search pill on md+ */}
+          <AppTooltip content="Search products" shortcut="Ctrl K" side="bottom">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="h-10 w-10 md:w-[190px] lg:w-[240px] xl:w-[280px] md:px-3.5 bg-[#f5f3f0] hover:bg-[#edebe8] transition-all rounded-full flex items-center justify-center md:justify-start gap-2 border border-black/[0.03] shadow-xs cursor-pointer group active:scale-[0.98] shrink-0"
+              aria-label="Search products"
+            >
+              <HugeiconsIcon
+                icon={Search01Icon}
+                size={18}
+                className="text-neutral-500 group-hover:text-black transition-colors shrink-0"
+              />
+              <span className="hidden md:inline-block flex-1 text-left text-sm font-normal text-neutral-400 group-hover:text-neutral-600 transition-colors truncate">
+                Search...
+              </span>
+              <kbd className="hidden lg:inline-flex text-[11px] font-medium text-neutral-500 bg-black/[0.05] px-2 py-0.5 rounded-full shrink-0">
+                Ctrl K
+              </kbd>
+            </button>
+          </AppTooltip>
 
           {/* Cart Button */}
-          <Link
-            href="/cart"
-            aria-label="Shopping cart"
-            className="h-10 px-2.5 sm:px-3 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-[10px] border border-black/[0.03] shadow-xs flex items-center justify-center gap-1.5 active:scale-95 text-[#17181a] group cursor-pointer"
-          >
-            <HugeiconsIcon
-              icon={ShoppingCart01Icon}
-              size={20}
-              className="text-[#17181a] group-hover:scale-105 transition-transform shrink-0"
-            />
-            {dynamicCartCount > 0 && (
-              <span className="flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-black text-[9px] font-medium text-white leading-none tabular-nums">
-                {dynamicCartCount > 9 ? '9+' : dynamicCartCount}
-              </span>
-            )}
-          </Link>
+          <AppTooltip content="Shopping cart" side="bottom">
+            <motion.div
+              id="navbar-cart-button"
+              data-navbar-cart-target="true"
+              animate={cartImpact ? { scale: [1, 1.22, 0.95, 1] } : { scale: 1 }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+              className="relative h-10 px-2 sm:px-2.5 md:px-3 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-full border border-black/[0.03] shadow-xs flex items-center justify-center gap-1 active:scale-95 text-[#17181a] group cursor-pointer shrink-0"
+            >
+              {/* Organic pulse ring ripple upon cart particle impact */}
+              {cartImpact && (
+                <motion.span
+                  key={cartImpactKey}
+                  className="absolute inset-0 rounded-full border-2 border-black/35 pointer-events-none"
+                  initial={{ scale: 0.9, opacity: 0.8 }}
+                  animate={{ scale: 1.55, opacity: 0 }}
+                  transition={{ duration: 0.45, ease: 'easeOut' }}
+                />
+              )}
+              <Link
+                href="/cart"
+                aria-label="Shopping cart"
+                className="flex items-center justify-center gap-1 size-full"
+              >
+                <Trolley01DuotoneIcon
+                  size={20}
+                  strokeWidth={2}
+                  className="group-hover:scale-105 transition-transform shrink-0"
+                />
+                {dynamicCartCount > 0 && (
+                  <span
+                    aria-live="polite"
+                    className="flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-black text-[9px] font-medium text-white leading-none tabular-nums"
+                  >
+                    <TextMorph>{dynamicCartCount > 9 ? '9+' : dynamicCartCount}</TextMorph>
+                  </span>
+                )}
+              </Link>
+            </motion.div>
+          </AppTooltip>
         </div>
 
-        {/* Right Side - Unified Navigation & Action Pill (Adaptive roundness: 10px on left, curvy 20px semi-circle on right when logged in; uniform 10px when signed out) */}
+        {/* Right Side - Unified Navigation & Action Pill (Adaptive roundness: 10px on left, curvy 20px semi-circle on right when logged in on desktop; uniform 10px otherwise) */}
         <div
-          className={`bg-[#f5f3f0] flex items-center gap-1 p-1 h-10 shadow-xs border border-black/[0.03] z-20 transition-all rounded-[10px] ${
-            user ? 'rounded-r-[20px]' : ''
+          className={`bg-[#f5f3f0] flex items-center gap-1 p-1 h-10 shadow-xs border border-black/[0.03] z-20 transition-all rounded-[10px] shrink-0 ${
+            user ? 'lg:rounded-r-[20px]' : ''
           }`}
         >
           {/* Desktop Navigation Links */}
@@ -294,66 +349,75 @@ export default function Navbar() {
           {/* Desktop Divider between navigation links and actions */}
           <div className="hidden lg:block h-4 w-px bg-black/[0.08] mx-0.5" />
 
-          {/* Auth: Sign In & Sign Up buttons when signed out, Profile Dropdown when signed in */}
+          {/* Auth: Sign In & Sign Up buttons directly on the navbar when signed out, Profile Dropdown when signed in */}
           {loading ? (
             <div className="size-8 rounded-full bg-neutral-200 animate-pulse ml-0.5" />
           ) : !user ? (
-            <>
-              {/* Desktop Sign In and Sign Up buttons */}
-              <div className="hidden sm:flex items-center gap-1 pl-0.5">
-                <button
-                  type="button"
-                  onClick={() => setSignInOpen(true)}
-                  className="h-8 px-3 flex items-center text-sm font-medium text-neutral-700 text-black bg-white/60 rounded-[6px] transition-colors cursor-pointer"
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSignUpOpen(true)}
-                  className="h-8 px-3.5 flex items-center text-sm font-medium text-white bg-black hover:bg-neutral-800 rounded-[6px] shadow-xs transition-colors cursor-pointer"
-                >
-                  Sign Up
-                </button>
-              </div>
-
-              {/* Mobile icon fallback */}
-              <Button
+            <div className="flex items-center gap-1 pl-0.5">
+              <button
+                type="button"
                 onClick={() => setSignInOpen(true)}
+                className="h-8 px-2.5 sm:px-3.5 flex items-center text-xs sm:text-sm font-medium text-neutral-700 text-black bg-white/70  hover:bg-white/50 rounded-[6px] transition-colors cursor-pointer shrink-0"
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => setSignUpOpen(true)}
+                className="h-8 px-2.5 sm:px-3.5 flex items-center text-xs sm:text-sm font-medium text-white bg-black hover:bg-neutral-800 rounded-[6px] shadow-xs transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                Sign Up
+              </button>
+            </div>
+          ) : (
+            <>
+              {/* Mobile Menu Toggle button beside the profile circle on mobile (< lg) */}
+              <Button
                 variant="ghost"
                 size="icon"
-                className="sm:hidden size-8 rounded-full bg-black hover:bg-neutral-800 text-white shadow-xs p-0 overflow-hidden cursor-pointer transition-transform active:scale-95"
-                aria-label="Sign in"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden size-8 rounded-[8px] bg-white hover:bg-neutral-100 text-black shadow-xs p-0 transition-transform active:scale-95 cursor-pointer shrink-0"
+                aria-label="Toggle menu"
               >
-                <HugeiconsIcon icon={UserAccountIcon} size={16} />
+                {mobileMenuOpen ? (
+                  <HugeiconsIcon icon={Cancel01Icon} size={16} />
+                ) : (
+                  <Menu09DuotoneIcon size={16} strokeWidth={2} />
+                )}
               </Button>
-            </>
-          ) : (
-            <DropdownMenu onOpenChange={setDropdownOpen}>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="size-8 rounded-full bg-white shadow-xs p-0 overflow-hidden hover:opacity-90 cursor-pointer ml-0.5"
-                  aria-label="User account"
-                >
-                  {getUserAvatar() ? (
-                    <Image
-                      src={getUserAvatar()!}
-                      alt="Profile"
-                      width={32}
-                      height={32}
-                      className="size-full object-cover rounded-full"
-                      unoptimized
-                    />
-                  ) : (
-                    <div className="size-full rounded-full bg-black text-white flex items-center justify-center text-sm font-medium">
-                      {getUserInitial()}
+
+              <DropdownMenu modal={false} onOpenChange={setDropdownOpen}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="relative size-8 rounded-full cursor-pointer hover:opacity-90 transition-all active:scale-95 focus:outline-none flex items-center justify-center shrink-0 lg:ml-1.5"
+                    aria-label="User account and menu"
+                  >
+                    {/* Standalone circular profile avatar (no white background wrapper) */}
+                    <div className="size-8 rounded-full overflow-hidden shadow-xs border border-black/[0.06] bg-white flex items-center justify-center">
+                      {getUserAvatar() ? (
+                        <Image
+                          src={getUserAvatar()!}
+                          alt="Profile"
+                          width={32}
+                          height={32}
+                          className="size-full object-cover rounded-full"
+                          unoptimized
+                        />
+                      ) : (
+                        <div className="size-full rounded-full bg-black text-white flex items-center justify-center text-sm font-medium">
+                          {getUserInitial()}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 font-switzer rounded-[14px] p-1.5 shadow-xl border border-black/[0.06] bg-white">
+
+                    {/* Desktop Only: Menu09DuotoneIcon layered at bottom-left of circle */}
+                    <span className="hidden lg:block absolute -left-2 -bottom-1 z-10 pointer-events-none">
+                      <Menu09DuotoneIcon size={20} strokeWidth={2} />
+                    </span>
+                  </button>
+                </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 font-switzer rounded-[14px] p-1.5 shadow-xl border border-black/[0.06] bg-white z-[60]">
                 <div className="px-3 py-2 text-xs font-normal text-muted-foreground truncate border-b border-gray-100">
                   Signed in as<br />
                   <span className="text-sm font-medium text-foreground truncate block">{user.email}</span>
@@ -369,18 +433,25 @@ export default function Navbar() {
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
+            </>
           )}
 
-          {/* Mobile Menu Toggle (< lg) */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden size-8 rounded-md bg-white hover:bg-neutral-100 text-black shadow-xs p-0 transition-transform active:scale-95 cursor-pointer"
-            aria-label="Toggle menu"
-          >
-            <HugeiconsIcon icon={mobileMenuOpen ? Cancel01Icon : Menu01Icon} size={16} />
-          </Button>
+          {/* Mobile Menu Toggle (< lg) for signed-out users */}
+          {!user && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="lg:hidden size-8 rounded-md bg-white hover:bg-neutral-100 text-black shadow-xs p-0 transition-transform active:scale-95 cursor-pointer shrink-0"
+              aria-label="Toggle menu"
+            >
+              {mobileMenuOpen ? (
+                <HugeiconsIcon icon={Cancel01Icon} size={16} />
+              ) : (
+                <Menu09DuotoneIcon size={16} strokeWidth={2} />
+              )}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -405,31 +476,6 @@ export default function Navbar() {
                 </Link>
               )
             })}
-
-            {!user && (
-              <div className="pt-2 border-t border-black/[0.06] flex flex-col gap-1.5 mt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false)
-                    setSignInOpen(true)
-                  }}
-                  className="h-9 w-full bg-white text-black text-sm font-medium rounded-lg shadow-xs flex items-center justify-center cursor-pointer hover:bg-neutral-50 transition-colors"
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false)
-                    setSignUpOpen(true)
-                  }}
-                  className="h-9 w-full bg-black text-white text-sm font-medium rounded-lg shadow-xs flex items-center justify-center cursor-pointer hover:bg-neutral-800 transition-colors"
-                >
-                  Sign Up
-                </button>
-              </div>
-            )}
           </div>
         </div>
       )}

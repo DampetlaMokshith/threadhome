@@ -26,10 +26,14 @@ export default function CheckoutSuccessPage() {
 
         if (!response.ok) {
           console.error('Failed to clear cart')
+        } else {
+          // Immediately notify navbar & listeners that the cart has been cleared
+          window.dispatchEvent(new Event('cartUpdated'))
         }
       } catch (error) {
         console.error('Error clearing cart:', error)
       } finally {
+        window.dispatchEvent(new Event('cartUpdated'))
         setIsClearing(false)
       }
     }
@@ -117,7 +121,7 @@ export default function CheckoutSuccessPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="mt-12 p-6 bg-gray-50  border border-gray-200"
+              className="mt-12 p-6 bg-gray-50 border border-gray-200 rounded-[10px]"
             >
               <h3 className="font-medium text-black mb-2">What&apos;s Next?</h3>
               <ul className="text-sm text-gray-600 space-y-2 text-left max-w-md mx-auto">

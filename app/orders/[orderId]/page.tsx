@@ -63,13 +63,13 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
         <div className="pt-[140px] pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded-md w-1/3 mb-8"></div>
+              <div className="h-8 bg-gray-200 rounded-[10px] w-1/3 mb-8"></div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2 space-y-4">
-                  <div className="h-64 bg-gray-100 rounded-2xl"></div>
-                  <div className="h-48 bg-gray-100 rounded-2xl"></div>
+                  <div className="h-64 bg-gray-100 rounded-[10px]"></div>
+                  <div className="h-48 bg-gray-100 rounded-[10px]"></div>
                 </div>
-                <div className="h-96 bg-gray-100 rounded-2xl"></div>
+                <div className="h-96 bg-gray-100 rounded-[10px]"></div>
               </div>
             </div>
           </div>
@@ -93,7 +93,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 This order doesn&apos;t exist or you don&apos;t have permission to view it.
               </p>
               <Link href="/orders">
-                <Button variant="outline" className="rounded-md">
+                <Button variant="outline" className="rounded-[10px]">
                   <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
                   Back to Orders
                 </Button>

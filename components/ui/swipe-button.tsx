@@ -153,7 +153,7 @@ export function SwipeButton({
     <div
       ref={containerRef}
       className={cn(
-        "relative h-11 w-[250px] overflow-hidden rounded-xl",
+        "relative h-11 w-[250px] overflow-hidden rounded-[10px]",
         "border border-neutral-200 bg-white shadow-xs dark:border-neutral-800 dark:bg-neutral-900",
         "transition-colors duration-200 select-none",
         disabled && "opacity-50 pointer-events-none",
@@ -169,7 +169,7 @@ export function SwipeButton({
         type="button"
         ref={buttonRef}
         className={cn(
-          "absolute rounded-[9px]",
+          "absolute rounded-[7px]",
           "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900",
           "flex items-center justify-center",
           "cursor-grab active:cursor-grabbing",

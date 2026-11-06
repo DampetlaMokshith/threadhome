@@ -49,11 +49,11 @@ export default function BrandsPage() {
         <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-10 bg-gray-200 w-48 mb-4"></div>
-              <div className="h-6 bg-gray-200 w-96 mb-12"></div>
+              <div className="h-10 bg-gray-200 rounded-[10px] w-48 mb-4"></div>
+              <div className="h-6 bg-gray-200 rounded-[10px] w-96 mb-12"></div>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {[...Array(8)].map((_, i) => (
-                  <div key={i} className="h-48 bg-gray-200"></div>
+                  <div key={i} className="h-48 bg-gray-200 rounded-[10px]"></div>
                 ))}
               </div>
             </div>
@@ -95,7 +95,7 @@ export default function BrandsPage() {
               {brands.map((brand) => (
                 <div key={brand._id}>
                   <Link href={`/brands/${brand.slug.current}`}>
-                    <div className="group relative bg-white border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-300 h-full">
+                    <div className="group relative bg-white border border-gray-200 rounded-[10px] overflow-hidden hover:shadow-md transition-all duration-300 h-full">
                       {/* Brand Logo */}
                       <div className="aspect-square relative bg-gray-50 flex items-center justify-center p-8">
                         {brand.logo ? (

@@ -10,8 +10,7 @@ export default function ProductsLoading() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[140px] pb-12">
         {/* Page Header Skeleton */}
         <div className="mb-8 sm:mb-12 space-y-3">
-          <div className="h-10 w-64 bg-gray-200  animate-pulse" />
-          
+          <div className="h-10 w-64 bg-gray-200 rounded-[10px] animate-pulse" />
         </div>
 
         {/* Products Grid Skeleton */}

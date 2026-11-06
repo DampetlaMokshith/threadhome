@@ -18,6 +18,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { QuantityStepperButton } from '@/components/ui/quantity-stepper-button'
+import { TextMorph } from '@/components/ui/text-morph'
 import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
 import {
@@ -35,6 +36,7 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { getCartItems, updateCartItemQuantity, removeFromCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
+import { getGuestCart, removeGuestCartItem } from '@/lib/guest-cart'
 
 interface CartItem {
   _id: string
@@ -61,6 +63,13 @@ function CheckoutSuccessHandler({
   useEffect(() => {
     const fromCheckout = searchParams.get('from')
     if (fromCheckout === 'checkout') {
+      // Clear cart in backend & update navbar count
+      fetch('/api/cart/clear', { method: 'POST' })
+        .then(() => {
+          window.dispatchEvent(new Event('cartUpdated'))
+        })
+        .catch(() => {})
+
       const timeoutId = setTimeout(() => {
         setShowSuccessDialog(true)
         router.replace('/cart', { scroll: false })
@@ -84,7 +93,7 @@ export default function CartPage() {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false)
 
   useEffect(() => {
-    // Check authentication and load cart from Supabase
+    // Check authentication and load cart from Supabase or guest storage
     const loadCart = async () => {
       try {
         const supabase = createClient()
@@ -92,10 +101,25 @@ export default function CartPage() {
         
         if (!user) {
           setIsAuthenticated(false)
+          const guestItems = getGuestCart()
+          const transformedItems: CartItem[] = guestItems.map(item => ({
+            _id: item.productId,
+            id: item.productId,
+            product_id: item.productId,
+            variant_id: item.variantId,
+            title: item.title,
+            price: item.price,
+            compareAtPrice: item.compareAtPrice,
+            compare_at_price: item.compareAtPrice,
+            image: item.image,
+            quantity: item.quantity,
+            brand: item.brand
+          }))
+          setCartItems(transformedItems)
           setIsLoading(false)
           return
         }
-        
+
         setIsAuthenticated(true)
         
         // Get cart items from Supabase
@@ -133,9 +157,16 @@ export default function CartPage() {
     }
     
     window.addEventListener('cartUpdated', handleCartUpdate)
+
+    // Listen for auth state changes to reload cart seamlessly
+    const supabase = createClient()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      loadCart()
+    })
     
     return () => {
       window.removeEventListener('cartUpdated', handleCartUpdate)
+      subscription.unsubscribe()
     }
   }, [])
 
@@ -173,7 +204,11 @@ export default function CartPage() {
     if (!itemToRemove) return
 
     try {
-      await removeFromCart(itemToRemove._id)
+      if (isAuthenticated) {
+        await removeFromCart(itemToRemove._id)
+      } else {
+        removeGuestCartItem(itemToRemove._id)
+      }
       
       const updatedCart = cartItems.filter(item => item._id !== itemToRemove._id)
       setCartItems(updatedCart)
@@ -243,14 +278,14 @@ export default function CartPage() {
         <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-9 bg-neutral-100 rounded-xl w-48 mb-8"></div>
+              <div className="h-9 bg-neutral-100 rounded-[10px] w-48 mb-8"></div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 <div className="lg:col-span-2 space-y-4">
                   {[...Array(3)].map((_, i) => (
-                    <div key={i} className="h-36 bg-neutral-50 rounded-2xl border border-neutral-100"></div>
+                    <div key={i} className="h-36 bg-neutral-50 rounded-[10px] border border-neutral-100"></div>
                   ))}
                 </div>
-                <div className="h-96 bg-neutral-50 rounded-2xl border border-neutral-100"></div>
+                <div className="h-96 bg-neutral-50 rounded-[10px] border border-neutral-100"></div>
               </div>
             </div>
           </div>
@@ -275,12 +310,12 @@ export default function CartPage() {
                 Shopping Cart
               </h1>
               <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700 tabular-nums">
-                {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'}
+                <TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'}
               </span>
             </div>
           </div>
 
-          {!isAuthenticated ? (
+          {!isAuthenticated && cartItems.length === 0 ? (
             /* Not Authenticated State */
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
@@ -297,11 +332,12 @@ export default function CartPage() {
               <p className="text-sm text-neutral-500 mb-6 max-w-sm mx-auto">
                 Sign in to manage your shopping cart and complete your purchases.
               </p>
-              <Link href="/login">
-                <Button className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-6 py-2.5 font-medium active:scale-[0.99] transition-all">
-                  Sign In
-                </Button>
-              </Link>
+              <Button 
+                onClick={() => window.dispatchEvent(new Event('openSignIn'))}
+                className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-6 py-2.5 font-medium active:scale-[0.99] transition-all cursor-pointer"
+              >
+                Sign In
+              </Button>
             </motion.div>
           ) : cartItems.length === 0 ? (
             /* Empty Cart State */
@@ -389,11 +425,11 @@ export default function CartPage() {
                         <div className="flex sm:flex-col items-center sm:items-end justify-between pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
                           <div className="text-left sm:text-right">
                             <p className="text-lg sm:text-xl font-medium text-neutral-900 tracking-tight tabular-nums">
-                              ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                              <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
                             </p>
                             {item.compareAtPrice && item.compareAtPrice > item.price && (
                               <p className="text-xs sm:text-sm text-neutral-400 line-through tabular-nums font-normal">
-                                ₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}
+                                <TextMorph>₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}</TextMorph>
                               </p>
                             )}
                             <p className="text-[11px] text-neutral-500 font-normal mt-0.5">*Incl. of all taxes</p>
@@ -464,7 +500,7 @@ export default function CartPage() {
                                 × {item.quantity} 
                               </span>
                               <span className="text-sm font-medium text-neutral-900 tabular-nums">
-                                ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                                <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
                               </span>
                             </div>
                           </div>
@@ -479,10 +515,10 @@ export default function CartPage() {
                   <div className="space-y-3.5 mb-6">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-neutral-600">
-                        Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})
+                        Subtotal (<TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'})
                       </span>
                       <span className="text-base font-medium text-neutral-900 tabular-nums">
-                        ₹{subtotal.toLocaleString('en-IN')}
+                        <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
                       </span>
                     </div>
 
@@ -499,7 +535,7 @@ export default function CartPage() {
                       <span className="text-base font-medium text-neutral-900">Total</span>
                       <div className="text-right">
                         <div className="text-2xl font-medium tracking-tight text-neutral-900 tabular-nums">
-                          ₹{subtotal.toLocaleString('en-IN')}
+                          <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
                         </div>
                         <div className="text-xs font-normal text-neutral-500 mt-0.5">
                           Including VAT
@@ -540,7 +576,7 @@ export default function CartPage() {
                     <div>
                       <h2 className="text-base font-medium text-neutral-900">Order Summary</h2>
                       <p className="text-xs text-neutral-500 tabular-nums">
-                        {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} • ₹{subtotal.toLocaleString('en-IN')}
+                        <TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'} • <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
                       </p>
                     </div>
                     <button className="p-1 rounded-md hover:bg-neutral-100 text-neutral-700 transition-colors">
@@ -602,7 +638,7 @@ export default function CartPage() {
                                       × {item.quantity} {item.quantity === 1 ? '(1 item)' : `(${item.quantity} items)`}
                                     </span>
                                     <span className="text-sm font-medium text-neutral-900 tabular-nums">
-                                      ₹{(item.price * item.quantity).toLocaleString('en-IN')}
+                                      <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
                                     </span>
                                   </div>
                                 </div>
@@ -615,8 +651,8 @@ export default function CartPage() {
 
                         <div className="space-y-2.5">
                           <div className="flex justify-between text-sm text-neutral-600">
-                            <span>Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>
-                            <span className="font-medium text-neutral-900 tabular-nums">₹{subtotal.toLocaleString('en-IN')}</span>
+                            <span>Subtotal (<TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'})</span>
+                            <span className="font-medium text-neutral-900 tabular-nums"><TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph></span>
                           </div>
 
                           <div className="flex justify-between text-sm text-neutral-600">
@@ -629,7 +665,7 @@ export default function CartPage() {
                           <div className="flex justify-between items-baseline pt-1">
                             <span className="text-base font-medium text-neutral-900">Total</span>
                             <div className="text-right">
-                              <div className="text-xl font-medium text-neutral-900 tabular-nums">₹{subtotal.toLocaleString('en-IN')}</div>
+                              <div className="text-xl font-medium text-neutral-900 tabular-nums"><TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph></div>
                               <div className="text-xs font-normal text-neutral-500">Including VAT</div>
                             </div>
                           </div>

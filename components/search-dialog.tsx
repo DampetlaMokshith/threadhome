@@ -13,6 +13,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
 import { fetchSanity } from '@/sanity/lib/fetch'
+import { AppTooltip } from '@/components/ui/tooltip'
 
 interface SearchProduct {
   _id: string
@@ -312,28 +313,32 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 
               {/* Clear Button if input has text */}
               {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="size-5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
-                  aria-label="Clear search"
-                >
-                  <HugeiconsIcon icon={Cancel01Icon} size={12} />
-                </button>
+                <AppTooltip content="Clear search" side="bottom">
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery('')}
+                    className="size-5 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
+                    aria-label="Clear search"
+                  >
+                    <HugeiconsIcon icon={Cancel01Icon} size={12} />
+                  </button>
+                </AppTooltip>
               )}
 
               {/* Loading Spinner or Esc Badge */}
               {isSearching ? (
                 <div className="size-4 rounded-full border-2 border-neutral-300 border-t-black animate-spin shrink-0" />
               ) : (
-                <button
-                  type="button"
-                  onClick={() => onOpenChange(false)}
-                  className="text-[11px] font-medium text-neutral-500 bg-neutral-100 hover:bg-neutral-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer shrink-0"
-                  aria-label="Close search"
-                >
-                  Esc
-                </button>
+                <AppTooltip content="Close search" shortcut="Esc" side="bottom">
+                  <button
+                    type="button"
+                    onClick={() => onOpenChange(false)}
+                    className="text-[11px] font-medium text-neutral-500 bg-neutral-100 hover:bg-neutral-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer shrink-0"
+                    aria-label="Close search"
+                  >
+                    Esc
+                  </button>
+                </AppTooltip>
               )}
             </div>
 

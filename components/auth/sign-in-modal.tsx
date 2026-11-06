@@ -125,7 +125,7 @@ export function SignInModal({ open, onOpenChange, onSwitchToSignUp }: SignInModa
           </DialogHeader>
 
           <div className="w-full flex flex-col gap-3 mb-2">
-            <div className="relative flex items-center w-full h-10 border border-gray-200 focus-within:border-black rounded-lg px-3 bg-gray-50 transition-colors">
+            <div className="relative flex items-center w-full h-10 border border-gray-200 focus-within:border-black rounded-[10px] px-3 bg-gray-50 transition-colors">
               <HugeiconsIcon icon={Mail01Icon} className="w-4 h-4 text-gray-400 mr-2.5 shrink-0" />
               <SmoothInput
                 placeholder="Email"
@@ -139,7 +139,7 @@ export function SignInModal({ open, onOpenChange, onSwitchToSignUp }: SignInModa
                 className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
               />
             </div>
-            <div className="relative flex items-center w-full h-10 border border-gray-200 focus-within:border-black rounded-lg px-3 bg-gray-50 transition-colors">
+            <div className="relative flex items-center w-full h-10 border border-gray-200 focus-within:border-black rounded-[10px] px-3 bg-gray-50 transition-colors">
               <HugeiconsIcon icon={LockIcon} className="w-4 h-4 text-gray-400 mr-2.5 shrink-0" />
               <SmoothInput
                 placeholder="Password"
@@ -162,7 +162,7 @@ export function SignInModal({ open, onOpenChange, onSwitchToSignUp }: SignInModa
           <button
             onClick={handleEmailSignIn}
             disabled={loading}
-            className="w-full bg-gradient-to-b from-gray-700 to-gray-900 text-white font-medium py-2 rounded-md shadow hover:brightness-105 cursor-pointer transition mb-4 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full bg-gradient-to-b from-gray-700 to-gray-900 text-white font-medium py-2 rounded-[10px] shadow hover:brightness-105 cursor-pointer transition mb-4 mt-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? "Signing in..." : "Get Started"}
           </button>
@@ -176,7 +176,7 @@ export function SignInModal({ open, onOpenChange, onSwitchToSignUp }: SignInModa
           <button 
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="flex items-center justify-center gap-2 w-full py-2 px-4 border bg-white hover:bg-gray-100 transition rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center justify-center gap-2 w-full py-2 px-4 border bg-white hover:bg-gray-100 transition rounded-[10px] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Image
               src="https://www.svgrepo.com/show/475656/google-color.svg"

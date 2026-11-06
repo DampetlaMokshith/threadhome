@@ -4,8 +4,11 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
 import ProductCard from '@/components/product/product-card'
 import { Product } from '@/types/product'
+import { TextMorph } from '@/components/ui/text-morph'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FavouriteIcon } from '@hugeicons/core-free-icons'
 import {
@@ -22,6 +25,7 @@ import { toast } from 'sonner'
 import { getWishlistItems, removeFromWishlist } from '@/lib/supabase/wishlist'
 import { createClient } from '@/lib/supabase/client'
 import { fetchSanity } from '@/sanity/lib/fetch'
+import { getGuestWishlist, removeGuestWishlistItem } from '@/lib/guest-wishlist'
 
 export default function WishlistPage() {
   const [wishlistItems, setWishlistItems] = useState<Product[]>([])
@@ -37,20 +41,19 @@ export default function WishlistPage() {
         const supabase = createClient()
         const { data: { user } } = await supabase.auth.getUser()
         
+        let productIds: string[] = []
         if (!user) {
           setIsAuthenticated(false)
-          setIsLoading(false)
-          return
+          const guestItems = getGuestWishlist()
+          productIds = guestItems.map(item => item.productId)
+        } else {
+          setIsAuthenticated(true)
+          const items = await getWishlistItems()
+          productIds = items.map(item => item.product_id)
         }
         
-        setIsAuthenticated(true)
-        
-        // Get wishlist items from Supabase
-        const items = await getWishlistItems()
-        
         // Fetch full product data from Sanity for each wishlist item
-        if (items.length > 0) {
-          const productIds = items.map(item => item.product_id)
+        if (productIds.length > 0) {
           const query = `*[_type == "productContent" && _id in $productIds] {
             _id,
             "title": coalesce(customTitle, shopifyProduct->store.title),
@@ -95,7 +98,9 @@ export default function WishlistPage() {
           }`
           
           const products = await fetchSanity<Product[]>(query, { productIds })
-          setWishlistItems(products)
+          setWishlistItems(products || [])
+        } else {
+          setWishlistItems([])
         }
       } catch (error) {
         if (process.env.NODE_ENV === 'development') console.error('Error loading wishlist:', error)
@@ -113,9 +118,16 @@ export default function WishlistPage() {
     }
     
     window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    // Listen for auth state changes to reload wishlist seamlessly
+    const supabase = createClient()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      loadWishlist()
+    })
     
     return () => {
       window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+      subscription.unsubscribe()
     }
   }, [])
 
@@ -131,7 +143,11 @@ export default function WishlistPage() {
     if (!productToRemove) return
 
     try {
-      await removeFromWishlist(productToRemove._id)
+      if (isAuthenticated) {
+        await removeFromWishlist(productToRemove._id)
+      } else {
+        removeGuestWishlistItem(productToRemove._id)
+      }
       
       const updatedWishlist = wishlistItems.filter(item => item._id !== productToRemove._id)
       setWishlistItems(updatedWishlist)
@@ -168,10 +184,10 @@ export default function WishlistPage() {
         <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 w-1/4 mb-8"></div>
+              <div className="h-8 bg-gray-200 rounded-[10px] w-1/4 mb-8"></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-96 bg-gray-200"></div>
+                  <div key={i} className="h-96 bg-gray-200 rounded-[10px]"></div>
                 ))}
               </div>
             </div>
@@ -205,46 +221,52 @@ export default function WishlistPage() {
                 <h1 className="type-h2 text-foreground">My Wishlist</h1>
               </div>
               <p className="type-small-body-14 text-gray-600">
-                {wishlistItems.length} {wishlistItems.length === 1 ? 'item' : 'items'} saved
+                <TextMorph>{wishlistItems.length}</TextMorph> {wishlistItems.length === 1 ? 'item' : 'items'} saved
               </p>
             </div>
           </motion.div>
 
           {/* Wishlist Items */}
-          {!isAuthenticated ? (
+          {!isAuthenticated && wishlistItems.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3, delay: 0.2 }}
-              className="text-center py-22"
+              className="text-center py-20 bg-neutral-50/50 rounded-2xl border border-gray-100 max-w-lg mx-auto"
             >
-              <HugeiconsIcon icon={FavouriteIcon} className="h-24 w-24 mx-auto text-gray-300 mb-4" />
-              <h2 className="type-title text-foreground mb-2">
+              <HugeiconsIcon icon={FavouriteIcon} className="h-20 w-20 mx-auto text-gray-300 mb-4" />
+              <h2 className="type-title text-foreground font-medium mb-2">
                 Please sign in to view your wishlist
               </h2>
-              <p className="text-gray-600 mb-6">
-                Sign in to save your favorite products
+              <p className="text-gray-600 text-sm mb-6 max-w-sm mx-auto">
+                Sign in to save and sync your favorite products across all devices.
               </p>
+              <Button
+                onClick={() => window.dispatchEvent(new Event('openSignIn'))}
+                className="rounded-xl bg-black text-white hover:bg-neutral-800 px-6 py-2.5 font-medium cursor-pointer transition-all active:scale-[0.99]"
+              >
+                Sign In
+              </Button>
             </motion.div>
           ) : wishlistItems.length === 0 ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.3, delay: 0.2 }}
-              className="text-center py-22"
+              className="text-center py-20 bg-neutral-50/50 rounded-2xl border border-gray-100 max-w-lg mx-auto"
             >
-              <HugeiconsIcon icon={FavouriteIcon} className="h-24 w-24 mx-auto text-gray-300 mb-4" />
-              <h2 className="type-title text-foreground mb-2">
+              <HugeiconsIcon icon={FavouriteIcon} className="h-20 w-20 mx-auto text-gray-300 mb-4" />
+              <h2 className="type-title text-foreground font-medium mb-2">
                 Your wishlist is empty
               </h2>
-              <motion.a
-                href="/products"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="inline-block bg-black text-white px-8 py-3 font-medium hover:bg-gray-800 transition-colors"
-              >
-                Browse Products
-              </motion.a>
+              <p className="text-gray-600 text-sm mb-6 max-w-sm mx-auto">
+                Explore our catalog to find quality appliances and add them to your wishlist.
+              </p>
+              <Link href="/products">
+                <Button className="rounded-xl bg-black text-white hover:bg-neutral-800 px-6 py-2.5 font-medium cursor-pointer transition-all active:scale-[0.99]">
+                  Browse Products
+                </Button>
+              </Link>
             </motion.div>
           ) : (
             <motion.div 

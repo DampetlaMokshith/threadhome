@@ -10,6 +10,7 @@ import { MailAtSignIcon } from '@/components/icons/mail-at-sign-icon'
 import { ButtonWithIconDemo } from '@/components/shadcn-space/button/button-01'
 import { fetchSanity } from '@/sanity/lib/fetch'
 import { toast } from 'sonner'
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
 
 interface Brand {
   _id?: string
@@ -59,6 +60,7 @@ const DEFAULT_BRANDS = [
 
 export default function Footer({ showProductCatalog = false }: FooterProps) {
   const [email, setEmail] = useState('')
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [brands, setBrands] = useState<Brand[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
@@ -96,10 +98,19 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault()
-    if (email) {
-      toast.success('Thank you for subscribing to ThreadHome!')
-      setEmail('')
+    const trimmed = email.trim()
+    if (!trimmed) {
+      setEmailError('Please fill out this field.')
+      return
     }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(trimmed)) {
+      setEmailError('Please enter a valid email address.')
+      return
+    }
+    setEmailError(null)
+    toast.success('Thank you for subscribing to ThreadHome!')
+    setEmail('')
   }
 
   const getSlugString = (slug: string | { current: string }) => {
@@ -134,27 +145,50 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
             <span className="text-muted-foreground">Curated appliances crafted for modern living.</span>
           </h2>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
+            <form onSubmit={handleSubscribe} noValidate className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
               {/* Mail Input Pill mirroring Navbar Search architecture */}
-              <div className="relative flex items-center gap-2.5 px-4 h-12 rounded-full bg-white border border-gray-300 focus-within:border-black focus-within:shadow-xs transition-all w-full sm:w-64 md:w-72">
-                <MailAtSignIcon
-                  size={22}
-                  className="shrink-0 translate-y-[-0.5px]"
-                />
-                <div className="flex-1 flex items-center min-w-0">
-                  <SmoothInput
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Enter your email"
-                    fontSize={15}
-                    type="email"
-                    required
-                    className="w-full bg-transparent text-[15px] font-normal text-black placeholder:text-neutral-400 outline-none caret-transparent"
-                    wrapperClassName="w-full bg-transparent p-0 max-w-none border-0 has-[:focus-visible]:outline-none"
-                    caretClassName="bg-black w-[1.5px] h-[18px] rounded-none"
-                  />
-                </div>
-              </div>
+              <Tooltip open={!!emailError} onOpenChange={(open) => !open && setEmailError(null)}>
+                <TooltipTrigger asChild>
+                  <div
+                    className={`relative flex items-center gap-2.5 px-4 h-12 rounded-full bg-white border transition-all w-full sm:w-64 md:w-72 ${
+                      emailError
+                        ? 'border-red-500 ring-2 ring-red-500/15 shadow-xs'
+                        : 'border-gray-300 focus-within:border-black focus-within:shadow-xs'
+                    }`}
+                  >
+                    <MailAtSignIcon
+                      size={22}
+                      className={`shrink-0 translate-y-[-0.5px] transition-colors ${
+                        emailError ? 'text-red-500' : 'text-neutral-500'
+                      }`}
+                    />
+                    <div className="flex-1 flex items-center min-w-0">
+                      <SmoothInput
+                        value={email}
+                        onChange={(e) => {
+                          setEmail(e.target.value)
+                          if (emailError) setEmailError(null)
+                        }}
+                        placeholder="Enter your email"
+                        fontSize={15}
+                        type="email"
+                        className="w-full bg-transparent text-[15px] font-normal text-black placeholder:text-neutral-400 outline-none caret-transparent"
+                        wrapperClassName="w-full bg-transparent p-0 max-w-none border-0 has-[:focus-visible]:outline-none"
+                        caretClassName="bg-black w-[1.5px] h-[18px] rounded-none"
+                      />
+                    </div>
+                  </div>
+                </TooltipTrigger>
+                <TooltipContent
+                  side="bottom"
+                  align="start"
+                  sideOffset={8}
+                  className="flex items-center gap-2"
+                >
+                  <span className="flex items-center justify-center size-3.5 rounded-full bg-amber-500 text-black text-[10px] font-bold leading-none">!</span>
+                  <span>{emailError}</span>
+                </TooltipContent>
+              </Tooltip>
               <ButtonWithIconDemo type="submit" className="shrink-0">
                 Subscribe
               </ButtonWithIconDemo>
@@ -248,7 +282,6 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                   <li key={idx}>
                     <Link
                       href={`/products/${getSlugString(product.slug)}`}
-                      title={product.title}
                       className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors line-clamp-2 py-0.5"
                     >
                       {product.title}
@@ -308,20 +341,24 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
             className="footer-boat pointer-events-none absolute select-none"
             unoptimized
           />
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 absolute inset-x-0 bottom-2 sm:bottom-4 lg:bottom-6 pointer-events-auto">
-            <div className="text-foreground ml-auto flex w-fit flex-col sm:flex-row sm:flex-wrap items-end justify-end gap-x-4 gap-y-0.5 text-right text-[10px] sm:text-xs font-normal">
-              <span>© {new Date().getFullYear()} ThreadHome. All rights reserved.</span>
-              
-            </div>
-          </div>
         </div>
       </div>
 
       {/* Bottom Section - Large ThreadHome Text */}
       <section className="relative w-full overflow-hidden text-center text-white flex items-center justify-center mx-auto pointer-events-none -mt-8 sm:-mt-12 md:-mt-16 lg:-mt-22 xl:-mt-26">
-        <div className="text-[4.5rem] tracking-tighter sm:text-[10rem] md:text-[12rem] lg:text-[15rem] leading-[1] font-medium duration-200 -mb-[3%] sm:-mb-[3%] ease-in-out drop-shadow-xl whitespace-nowrap">
+        <div className="text-[4.5rem] tracking-tighter sm:text-[10rem] md:text-[12rem] lg:text-[15rem] leading-[1] font-medium duration-200 -mb-[3%] sm:-mb-[3%] ease-in-out drop-shadow-xl whitespace-nowrap text-white">
           ThreadHome
         </div>
+
+        {/* Bottom Copyright - Fluid & Screen Size Responsive */}
+        <div className="absolute inset-x-0 bottom-2 sm:bottom-3.5 z-30 pointer-events-auto">
+          <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 flex justify-center sm:justify-end">
+            <span className="text-muted-foreground text-[10px] xs:text-[11px] sm:text-xs font-normal tracking-tight whitespace-nowrap text-center sm:text-right select-none">
+              © {new Date().getFullYear()} ThreadHome. All rights reserved.
+            </span>
+          </div>
+        </div>
+
         {/* Progressive Blur Layer (Kobbe.io Replica inverted for footer baseline) */}
         <div className="progressive-blur-bottom" aria-hidden="true">
           <div></div>

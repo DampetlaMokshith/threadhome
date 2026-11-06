@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Share01Icon, Copy01Icon, Tick01Icon } from '@hugeicons/core-free-icons'
+import { AppTooltip } from '@/components/ui/tooltip'
 
 interface ShareProductDialogProps {
   productTitle: string
@@ -46,14 +47,17 @@ export function ShareProductDialog({ productTitle, productImage, productUrl }: S
 
   return (
     <>
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={() => setOpen(true)}
-        className="shrink-0"
-      >
-        <HugeiconsIcon icon={Share01Icon} className="h-5 w-5" />
-      </Button>
+      <AppTooltip content="Share product" side="top">
+        <Button
+          variant="outline"
+          size="icon"
+          onClick={() => setOpen(true)}
+          className="shrink-0 cursor-pointer"
+          aria-label="Share product"
+        >
+          <HugeiconsIcon icon={Share01Icon} className="h-5 w-5" />
+        </Button>
+      </AppTooltip>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-2xl">

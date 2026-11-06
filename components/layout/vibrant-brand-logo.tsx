@@ -1,0 +1,291 @@
+'use client'
+
+import React, { useState, useRef, useEffect } from 'react'
+import Link from 'next/link'
+import { motion, AnimatePresence } from 'framer-motion'
+import { CabinetIcon } from '@/components/icons/cabinet-icon'
+import { TextMorph } from '@/components/ui/text-morph'
+import { cn } from '@/lib/utils'
+
+interface ActiveLayer {
+  layer: 'logo' | 'text'
+  box: {
+    x: number
+    y: number
+    width: number
+    height: number
+  }
+}
+
+type Direction = 'left' | 'right' | 'top' | 'bottom'
+
+const cornerPositions = [
+  '-top-[3px] -left-[3px]',
+  '-top-[3px] -right-[3px]',
+  '-right-[3px] -bottom-[3px]',
+  '-bottom-[3px] -left-[3px]',
+]
+
+const clipPaths: Record<Direction, string> = {
+  left: 'inset(0% 100% 0% 0%)',
+  right: 'inset(0% 0% 0% 100%)',
+  top: 'inset(0% 0% 100% 0%)',
+  bottom: 'inset(100% 0% 0% 0%)',
+}
+
+const fillVariants = {
+  hidden: (dir: Direction) => ({
+    clipPath: clipPaths[dir] || 'inset(0% 100% 0% 0%)',
+  }),
+  shown: {
+    clipPath: 'inset(0% 0% 0% 0%)',
+  },
+}
+
+function getPointerDirection(e: React.PointerEvent<HTMLElement>): Direction {
+  const rect = e.currentTarget.getBoundingClientRect()
+  const x = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2 || 1)
+  const y = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2 || 1)
+  return Math.abs(x) > Math.abs(y)
+    ? x < 0
+      ? 'left'
+      : 'right'
+    : y < 0
+    ? 'top'
+    : 'bottom'
+}
+
+interface VibrantBrandLogoProps {
+  pathname?: string
+  className?: string
+}
+
+export function VibrantBrandLogo({ pathname = '/', className }: VibrantBrandLogoProps) {
+  const containerRef = useRef<HTMLAnchorElement>(null)
+  const elementsRef = useRef<Record<string, HTMLElement | null>>({})
+  const [activeLayer, setActiveLayer] = useState<ActiveLayer | null>(null)
+  const [direction, setDirection] = useState<{ enter: Direction; exit: Direction }>({
+    enter: 'left',
+    exit: 'right',
+  })
+  const [reducedMotion, setReducedMotion] = useState(false)
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReducedMotion(media.matches)
+    const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches)
+    media.addEventListener('change', listener)
+    return () => media.removeEventListener('change', listener)
+  }, [])
+
+  const updateActiveLayer = (layerName: 'logo' | 'text') => {
+    const container = containerRef.current
+    const target = elementsRef.current[layerName]
+    if (!container || !target) return
+
+    const cRect = container.getBoundingClientRect()
+    const tRect = target.getBoundingClientRect()
+
+    setActiveLayer({
+      layer: layerName,
+      box: {
+        x: tRect.left - cRect.left,
+        y: tRect.top - cRect.top,
+        width: tRect.width,
+        height: tRect.height,
+      },
+    })
+  }
+
+  const registerLayer = (layerName: 'logo' | 'text') => ({
+    ref: (el: HTMLElement | null) => {
+      elementsRef.current[layerName] = el
+    },
+    onPointerEnter: () => updateActiveLayer(layerName),
+  })
+
+  const p = activeLayer && {
+    left: activeLayer.box.x - 4,
+    top: activeLayer.box.y - 3,
+    width: activeLayer.box.width + 8,
+    height: activeLayer.box.height + 6,
+  }
+
+  const logoFillStyle = activeLayer?.layer === 'logo' ? p : null
+  const springConfig = reducedMotion
+    ? { duration: 0 }
+    : { type: 'spring' as const, bounce: 0.15, duration: 0.35 }
+
+  const isActiveRoute = pathname === '/'
+
+  return (
+    <Link
+      ref={containerRef}
+      href="/"
+      aria-label="Home"
+      onPointerLeave={() => setActiveLayer(null)}
+      onFocus={(e) => {
+        if (e.currentTarget.matches(':focus-visible')) updateActiveLayer('logo')
+      }}
+      onBlur={() => setActiveLayer(null)}
+      className={cn(
+        'relative bg-[#f5f3f0] flex items-center gap-1.5 sm:gap-2.5 rounded-[10px] px-2 sm:px-3 h-10 text-sm shadow-xs border border-black/[0.03] select-none transition-transform active:scale-[0.98] z-20 shrink-0',
+        isActiveRoute ? 'text-black' : 'text-neutral-700',
+        className
+      )}
+    >
+      {/* Layer 1: Cabinet Icon */}
+      <span
+        {...registerLayer('logo')}
+        onPointerEnter={(e) => {
+          const dir = getPointerDirection(e)
+          setDirection((prev) => ({ ...prev, enter: dir }))
+          updateActiveLayer('logo')
+        }}
+        onPointerLeave={(e) => {
+          const dir = getPointerDirection(e)
+          setDirection((prev) => ({ ...prev, exit: dir }))
+        }}
+        className="inline-flex items-center justify-center relative z-10 cursor-pointer"
+      >
+        <CabinetIcon
+          size={24}
+          className="size-6 sm:size-[26px] text-black shrink-0 translate-y-[-0.5px]"
+          color="currentColor"
+          doorColor="#939393"
+        />
+      </span>
+
+      {/* Pill Divider */}
+      <div className="h-4 w-px bg-black/[0.08] relative z-10" />
+
+      {/* Layer 2: Text Label */}
+      <span
+        {...registerLayer('text')}
+        onPointerEnter={() => updateActiveLayer('text')}
+        className="text-xs sm:text-sm font-medium tracking-tight relative z-10 cursor-pointer"
+      >
+        Home
+      </span>
+
+      {/* Directional Color Fill Overlay for Logo (Vibrant Design Replica - Black Theme) */}
+      <AnimatePresence custom={direction.exit}>
+        {logoFillStyle && (
+          <motion.span
+            key="logo-fill"
+            aria-hidden="true"
+            className="pointer-events-none absolute bg-black rounded-[6px] z-10 overflow-hidden"
+            style={logoFillStyle}
+            custom={direction.enter}
+            variants={fillVariants}
+            initial="hidden"
+            animate="shown"
+            exit="hidden"
+            transition={
+              reducedMotion ? { duration: 0 } : { duration: 0.25, ease: [0.22, 1, 0.36, 1] }
+            }
+          >
+            {/* White counterpart of Cabinet Icon perfectly registered at +4px, +3px */}
+            <span
+              className="absolute inline-flex items-center justify-center text-white"
+              style={{ left: 4, top: 3 }}
+            >
+              <CabinetIcon
+                size={24}
+                className="size-6 sm:size-[26px] shrink-0 translate-y-[-0.5px]"
+                color="#ffffff"
+                doorColor="#ffffff"
+                handleColor="#000000"
+              />
+            </span>
+          </motion.span>
+        )}
+      </AnimatePresence>
+
+      {/* Selection Bounding Box with Corner Resize Handles (Vibrant Design Replica - Black Theme) */}
+      <AnimatePresence>
+        {p && (
+          <motion.span
+            key="selection-box"
+            aria-hidden="true"
+            className="pointer-events-none absolute border border-black rounded-[2px] z-20"
+            initial={{ opacity: 0, scale: 0.92, ...p }}
+            animate={{ opacity: 1, scale: 1, ...p }}
+            exit={{ opacity: 0, scale: 0.92 }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : {
+                    ...springConfig,
+                    opacity: { duration: 0.15, ease: 'easeOut' },
+                    scale: { type: 'spring', bounce: 0.3, duration: 0.25 },
+                  }
+            }
+          >
+            {/* The 4 square resize handles on corners */}
+            {cornerPositions.map((posClass, idx) => (
+              <motion.span
+                key={posClass}
+                className={cn('absolute size-[5px] border border-black bg-white', posClass)}
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={
+                  reducedMotion
+                    ? { duration: 0 }
+                    : {
+                        type: 'spring',
+                        bounce: 0.4,
+                        duration: 0.25,
+                        delay: 0.06 + idx * 0.03,
+                      }
+                }
+              />
+            ))}
+          </motion.span>
+        )}
+      </AnimatePresence>
+
+      {/* Dimension Pill Badge (Vibrant Design Replica - Black Theme: e.g. "24 × 24", "40 × 16") */}
+      <AnimatePresence>
+        {activeLayer && p && (
+          <motion.span
+            key="dimension-badge"
+            aria-hidden="true"
+            className="pointer-events-none absolute -translate-x-1/2 rounded-[3px] bg-black px-1 py-px text-[9px] leading-3 font-medium tracking-normal whitespace-nowrap text-white tabular-nums z-30 shadow-xs"
+            initial={{
+              opacity: 0,
+              y: -4,
+              left: p.left + p.width / 2,
+              top: p.top + p.height + 5,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+              left: p.left + p.width / 2,
+              top: p.top + p.height + 5,
+            }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={
+              reducedMotion
+                ? { duration: 0 }
+                : {
+                    ...springConfig,
+                    opacity: { duration: 0.2, ease: 'easeOut', delay: 0.12 },
+                    y: { duration: 0.2, ease: 'easeOut', delay: 0.12 },
+                  }
+            }
+          >
+            <span className="inline-flex items-center gap-[0.25em]">
+              <TextMorph>{Math.round(activeLayer.box.width)}</TextMorph>
+              <span className="opacity-80">×</span>
+              <TextMorph>{Math.round(activeLayer.box.height)}</TextMorph>
+            </span>
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </Link>
+  )
+}
+
+export default VibrantBrandLogo
+

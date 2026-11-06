@@ -425,15 +425,9 @@ html {
 }
 
 /* Prevent Radix UI / react-remove-scroll from shifting body and showing a white vertical gap */
-html:has(body[data-scroll-locked]) {
-  overflow: hidden !important;
-  scrollbar-gutter: auto !important;
-}
-
 html body[data-scroll-locked] {
   margin-right: 0px !important;
   padding-right: 0px !important;
-  overflow: hidden !important;
 }
 
 /* Ensure modal overlays always stretch full 100vw to eliminate any white edge strip */

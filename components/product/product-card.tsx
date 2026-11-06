@@ -1,12 +1,13 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FavouriteIcon, ShoppingCart01Icon, StarIcon } from '@hugeicons/core-free-icons'
 import { Badge } from '@/components/ui/badge'
+import { TextMorph } from '@/components/ui/text-morph'
 import { Product } from '@/types/product'
 import {
   AlertDialog,
@@ -22,6 +23,10 @@ import { toast } from 'sonner'
 import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
 import { addToCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
+import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
+import { isGuestWishlisted, addGuestWishlistItem, removeGuestWishlistItem } from '@/lib/guest-wishlist'
+import { addGuestCartItem } from '@/lib/guest-cart'
+import { AppTooltip } from '@/components/ui/tooltip'
 
 interface ProductCardProps {
   product: Product
@@ -37,6 +42,8 @@ export default function ProductCard({
   isInWishlist = false 
 }: ProductCardProps) {
   const pathname = usePathname()
+  const { triggerFlight } = useWishlistFlight()
+  const imageContainerRef = useRef<HTMLDivElement>(null)
   const [isWishlisted, setIsWishlisted] = useState(isInWishlist)
   const [imageLoading, setImageLoading] = useState(true)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
@@ -46,15 +53,30 @@ export default function ProductCard({
     setIsWishlisted(isInWishlist)
   }, [isInWishlist])
 
-  // Load wishlist state from Supabase on mount
+  // Load wishlist state from Supabase or guest storage on mount and synchronize with global updates
   useEffect(() => {
     const checkWishlistStatus = async () => {
       if (!onToggleWishlist) {
-        const inWishlist = await checkIsInWishlist(product._id)
-        setIsWishlisted(inWishlist)
+        const supabase = createClient()
+        const { data: { user } } = await supabase.auth.getUser()
+        if (user) {
+          const inWishlist = await checkIsInWishlist(product._id)
+          setIsWishlisted(inWishlist)
+        } else {
+          setIsWishlisted(isGuestWishlisted(product._id))
+        }
       }
     }
     checkWishlistStatus()
+
+    const handleWishlistUpdate = () => {
+      checkWishlistStatus()
+    }
+    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
+
+    return () => {
+      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
+    }
   }, [onToggleWishlist, product._id, isInWishlist])
 
   // Safely handle missing data
@@ -87,60 +109,85 @@ export default function ProductCard({
 
   const handleWishlistClick = async (e: React.MouseEvent) => {
     e.preventDefault()
-    
-    // Check if user is logged in
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    
-    if (!user) {
-      toast.error('Please sign in', {
-        description: 'You need to be logged in to manage your wishlist',
-        action: {
-          label: 'Sign In',
-          onClick: () => window.dispatchEvent(new Event('openSignIn')),
-        },
-      })
-      return
-    }
+    e.stopPropagation()
     
     if (onToggleWishlist) {
       // If callback provided, use it (for wishlist page)
       onToggleWishlist(product._id)
-    } else {
-      // Otherwise, manage Supabase directly (for product listing)
-      if (isWishlisted) {
-        // Show confirmation dialog before removing
-        setConfirmDialogOpen(true)
-      } else {
-        // Add to wishlist directly
-        try {
-          await addToWishlist({
-            product_id: product._id,
-            product_handle: product.slug.current,
-            title: product.title,
-            price: firstVariant?.price || store.priceRange.minVariantPrice,
-            image: store.previewImageUrl
-          })
-          setIsWishlisted(true)
-          
-          // Dispatch event to update navbar badge
-          window.dispatchEvent(new Event('wishlistUpdated'))
-          
-          toast.success('Added to wishlist')
-        } catch (error) {
-          if (process.env.NODE_ENV === 'development') console.error('❌ Error updating wishlist:', error)
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-          toast.error('Failed to add to wishlist', {
-            description: errorMessage
-          })
-        }
+      return
+    }
+
+    if (isWishlisted) {
+      // Show confirmation dialog before removing
+      setConfirmDialogOpen(true)
+      return
+    }
+
+    // Trigger Motion arc flight animation immediately from card image to navbar wishlist
+    if (imageContainerRef.current) {
+      const rect = imageContainerRef.current.getBoundingClientRect()
+      triggerFlight({
+        sourceRect: rect,
+        imageUrl: store.previewImageUrl || '/placeholder.png',
+        productId: product._id,
+        title: product.title,
+      })
+    }
+
+    // Optimistically update card UI
+    setIsWishlisted(true)
+
+    // Check if user is logged in
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    
+    if (user) {
+      // Add to wishlist directly in Supabase
+      try {
+        await addToWishlist({
+          product_id: product._id,
+          product_handle: product.slug.current,
+          title: product.title,
+          price: firstVariant?.price || store.priceRange.minVariantPrice,
+          image: store.previewImageUrl || ''
+        })
+        
+        // Dispatch event to update navbar badge
+        window.dispatchEvent(new Event('wishlistUpdated'))
+        toast.success('Added to wishlist')
+      } catch (error) {
+        if (process.env.NODE_ENV === 'development') console.error('❌ Error updating wishlist:', error)
+        setIsWishlisted(false)
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        toast.error('Failed to add to wishlist', {
+          description: errorMessage
+        })
       }
+    } else {
+      // Guest fallback: persists locally and synchronizes navbar badge
+      addGuestWishlistItem({
+        productId: product._id,
+        productHandle: product.slug.current,
+        title: product.title,
+        price: firstVariant?.price || store.priceRange.minVariantPrice,
+        image: store.previewImageUrl || ''
+      })
+      window.dispatchEvent(new Event('wishlistUpdated'))
+      toast.success('Added to wishlist')
     }
   }
 
   const confirmRemoveFromWishlist = async () => {
     try {
-      await removeFromWishlist(product._id)
+      const supabase = createClient()
+      const { data: { user } } = await supabase.auth.getUser()
+
+      if (user) {
+        await removeFromWishlist(product._id)
+      } else {
+        removeGuestWishlistItem(product._id)
+      }
+
       setIsWishlisted(false)
       
       // Dispatch event to update navbar badge
@@ -168,53 +215,68 @@ export default function ProductCard({
 
   const handleAddToCart = async (e: React.MouseEvent) => {
     e.preventDefault()
-    
+    e.stopPropagation()
+
+    // Trigger Motion arc flight animation from card image to navbar CART button
+    if (imageContainerRef.current) {
+      const rect = imageContainerRef.current.getBoundingClientRect()
+      triggerFlight({
+        sourceRect: rect,
+        imageUrl: store.previewImageUrl || '/placeholder.png',
+        productId: product._id,
+        title: product.title,
+        target: 'cart',
+      })
+    }
+
+    const variantId = firstVariant?.gid || store.variants?.[0]?.store?.gid || ''
+
     // Check if user is logged in
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    
-    if (!user) {
-      toast.error('Please sign in', {
-        description: 'You need to be logged in to add items to cart',
-        action: {
-          label: 'Sign In',
-          onClick: () => window.dispatchEvent(new Event('openSignIn')),
-        },
-      })
-      return
-    }
-    
-    try {
-      const variantId = firstVariant?.gid || store.variants?.[0]?.store?.gid || ''
-      
-      if (!variantId) {
-        toast.error('Product variant not found')
-        return
+
+    if (user) {
+      try {
+        if (!variantId) {
+          toast.error('Product variant not found')
+          return
+        }
+
+        await addToCart({
+          product_id: product._id,
+          variant_id: variantId,
+          title: product.title,
+          price: firstVariant?.price || store.priceRange.minVariantPrice,
+          compare_at_price: firstVariant?.compareAtPrice || null,
+          image: store.previewImageUrl,
+          quantity: 1,
+          brand: product.brand?.name || store.vendor
+        })
+
+        // Dispatch event to update navbar badge
+        window.dispatchEvent(new Event('cartUpdated'))
+        toast.success('Added to cart')
+        onAddToCart?.(product._id)
+      } catch (error) {
+        if (process.env.NODE_ENV === 'development') console.error('❌ Error adding to cart:', error)
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+        toast.error('Failed to add to cart', { description: errorMessage })
       }
-      
-      await addToCart({
-        product_id: product._id,
-        variant_id: variantId,
+    } else {
+      // Guest fallback: persists locally and synchronizes navbar cart badge
+      addGuestCartItem({
+        productId: product._id,
+        variantId: variantId || 'default-variant',
         title: product.title,
         price: firstVariant?.price || store.priceRange.minVariantPrice,
-        compare_at_price: firstVariant?.compareAtPrice || null,
-        image: store.previewImageUrl,
+        compareAtPrice: firstVariant?.compareAtPrice || null,
+        image: store.previewImageUrl || '',
         quantity: 1,
-        brand: product.brand?.name || store.vendor
+        brand: product.brand?.name || store.vendor,
       })
-      
-      // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('cartUpdated'))
-      
       toast.success('Added to cart')
-      
       onAddToCart?.(product._id)
-    } catch (error) {
-      if (process.env.NODE_ENV === 'development') console.error('❌ Error adding to cart:', error)
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-      toast.error('Failed to add to cart', {
-        description: errorMessage
-      })
     }
   }
 
@@ -237,7 +299,7 @@ export default function ProductCard({
                 <Badge className="bg-black px-2.5 py-1 rounded-[6px]">
                   {saveAmount > 0 && (
                     <p className="type-body-12 text-white tabular-nums">
-                      Save ₹{saveAmount.toLocaleString('en-IN')}
+                      Save <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph>
                     </p>
                   )}
                 </Badge>
@@ -254,24 +316,28 @@ export default function ProductCard({
             )}
 
             {/* Wishlist Button */}
-            <button
-              onClick={handleWishlistClick}
-              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md hover:shadow-lg transition-all active:scale-95 ${
-                isWishlisted ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-              }`}
-              aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
-              title={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+            <AppTooltip
+              content={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+              side="left"
             >
-              <HugeiconsIcon icon={FavouriteIcon}
-                size={18}
-                className={`transition-colors ${
-                  isWishlisted ? 'fill-black text-black' : 'text-gray-600'
+              <button
+                onClick={handleWishlistClick}
+                className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md hover:shadow-lg transition-all active:scale-90 cursor-pointer ${
+                  isWishlisted ? 'opacity-100' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100'
                 }`}
-              />
-            </button>
+                aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+              >
+                <HugeiconsIcon icon={FavouriteIcon}
+                  size={18}
+                  className={`transition-all duration-200 ${
+                    isWishlisted ? 'fill-black text-black scale-105' : 'text-gray-600 hover:text-black'
+                  }`}
+                />
+              </button>
+            </AppTooltip>
 
             {/* Product Image */}
-            <div className="relative w-full h-full">
+            <div ref={imageContainerRef} className="relative w-full h-full">
               {imageLoading && (
                 <div className="absolute inset-0 bg-gray-200 animate-pulse" />
               )}
@@ -345,24 +411,28 @@ export default function ProductCard({
               <div className="flex items-center justify-between">
                 <div className="flex items-baseline gap-2">
                   <span className="type-large-body text-foreground tabular-nums tracking-tight">
-                    ₹{price.toLocaleString('en-IN')}
+                    <TextMorph>₹{price.toLocaleString('en-IN')}</TextMorph>
                   </span>
                   {compareAtPrice && compareAtPrice > price && (
                     <span className="type-small-body-14 text-gray-400 line-through tabular-nums">
-                      ₹{compareAtPrice.toLocaleString('en-IN')}
+                      <TextMorph>₹{compareAtPrice.toLocaleString('en-IN')}</TextMorph>
                     </span>
                   )}
                 </div>
                 {/* Add to Cart Icon Button */}
-                <button
-                  onClick={handleAddToCart}
-                  disabled={!isAvailable}
-                  className="bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-                  aria-label={`Add ${product.title} to cart`}
-                  title="Add to cart"
+                <AppTooltip
+                  content={isAvailable ? 'Add to cart' : 'Out of stock'}
+                  side="top"
                 >
-                  <HugeiconsIcon icon={ShoppingCart01Icon} size={16} className="text-white" />
-                </button>
+                  <button
+                    onClick={handleAddToCart}
+                    disabled={!isAvailable}
+                    className="bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer"
+                    aria-label={`Add ${product.title} to cart`}
+                  >
+                    <HugeiconsIcon icon={ShoppingCart01Icon} size={16} className="text-white" />
+                  </button>
+                </AppTooltip>
               </div>
               <p className="type-body-12-400 text-gray-500">*Incl. of all taxes</p>
             </div>

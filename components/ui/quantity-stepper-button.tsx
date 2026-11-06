@@ -4,6 +4,8 @@ import { forwardRef, useState, type ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@/components/ui/hugeicon";
 import { MinusSignIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
+import { AppTooltip } from "@/components/ui/tooltip";
+import { TextMorph } from "@/components/ui/text-morph";
 
 export type QuantityStepperButtonProps = Readonly<
   {
@@ -58,7 +60,7 @@ export const QuantityStepperButton = forwardRef<
       "hover:text-neutral-900",
       "active:bg-neutral-100 active:shadow-[0_1px_1px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(0,0,0,0.06),inset_0_2px_3px_rgba(0,0,0,0.03),inset_0_-2px_3px_rgba(0,0,0,0.05)]",
       "disabled:cursor-default disabled:bg-transparent disabled:text-neutral-300 disabled:shadow-none",
-      size === "sm" ? "w-7 rounded-[7px]" : size === "lg" ? "w-12 rounded-[10px]" : "w-10 rounded-lg",
+      size === "sm" ? "w-7 rounded-[7px]" : size === "lg" ? "w-12 rounded-[10px]" : "w-10 rounded-[8px]",
     );
 
     // Soft cast shadow under the glyph — 3D lift, no hard outline rim.
@@ -76,27 +78,29 @@ export const QuantityStepperButton = forwardRef<
         className={cn(
           "inline-flex items-stretch gap-1 bg-neutral-100 select-none",
           "shadow-[inset_0_1px_2px_rgba(0,0,0,0.08),inset_0_2px_4px_rgba(0,0,0,0.05),inset_0_-2px_3px_rgba(0,0,0,0.06),0_1px_0_rgba(255,255,255,0.9)]",
-          size === "sm" ? "h-8 rounded-[10px] p-[3px]" : size === "lg" ? "h-13 rounded-2xl p-1.5" : "h-11 rounded-xl p-1",
+          size === "sm" ? "h-8 rounded-[10px] p-[3px]" : size === "lg" ? "h-13 rounded-2xl p-1.5" : "h-11 rounded-[10px] p-1",
           disabled && "opacity-50 pointer-events-none",
           className,
         )}
         {...props}
       >
-        <button
-          type="button"
-          aria-label="Decrease quantity"
-          disabled={disabled || value <= min}
-          onClick={() => update(value - 1)}
-          className={keyClass}
-        >
-          <HugeiconsIcon
-            icon={MinusSignIcon}
-            size={iconSize}
-            strokeWidth={2.5}
-            aria-hidden
-            className={iconClass}
-          />
-        </button>
+        <AppTooltip content="Decrease quantity" side="top">
+          <button
+            type="button"
+            aria-label="Decrease quantity"
+            disabled={disabled || value <= min}
+            onClick={() => update(value - 1)}
+            className={keyClass}
+          >
+            <HugeiconsIcon
+              icon={MinusSignIcon}
+              size={iconSize}
+              strokeWidth={2.5}
+              aria-hidden
+              className={iconClass}
+            />
+          </button>
+        </AppTooltip>
 
         <span
           className={cn(
@@ -105,24 +109,26 @@ export const QuantityStepperButton = forwardRef<
           )}
           aria-live="polite"
         >
-          {value}
+          <TextMorph>{value}</TextMorph>
         </span>
 
-        <button
-          type="button"
-          aria-label="Increase quantity"
-          disabled={disabled || value >= max}
-          onClick={() => update(value + 1)}
-          className={keyClass}
-        >
-          <HugeiconsIcon
-            icon={PlusSignIcon}
-            size={iconSize}
-            strokeWidth={2.5}
-            aria-hidden
-            className={iconClass}
-          />
-        </button>
+        <AppTooltip content="Increase quantity" side="top">
+          <button
+            type="button"
+            aria-label="Increase quantity"
+            disabled={disabled || value >= max}
+            onClick={() => update(value + 1)}
+            className={keyClass}
+          >
+            <HugeiconsIcon
+              icon={PlusSignIcon}
+              size={iconSize}
+              strokeWidth={2.5}
+              aria-hidden
+              className={iconClass}
+            />
+          </button>
+        </AppTooltip>
       </div>
     );
   },

@@ -331,7 +331,7 @@ export default function AboutPage() {
               transition={{ duration: 0.3, delay: 0.3 }}
               className="bg-gray-50 p-8 border border-gray-200 rounded-2xl lg:sticky lg:top-24 lg:self-start shadow-xs"
             >
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
                 {/* Name Fields */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>

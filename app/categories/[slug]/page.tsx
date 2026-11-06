@@ -119,10 +119,10 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
         <div className="pt-[140px] pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-10 bg-gray-200 w-48 mb-8"></div>
+              <div className="h-10 bg-gray-200 rounded-[10px] w-48 mb-8"></div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {[...Array(8)].map((_, i) => (
-                  <div key={i} className="h-96 bg-gray-200"></div>
+                  <div key={i} className="h-96 bg-gray-200 rounded-[10px]"></div>
                 ))}
               </div>
             </div>
@@ -177,7 +177,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
             <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
               {/* Category Image */}
               {category.image && (
-                <div className="relative w-full md:w-48 h-32 md:h-32 bg-gray-50 border border-gray-200 overflow-hidden flex-shrink-0">
+                <div className="relative w-full md:w-48 h-32 md:h-32 bg-gray-50 border border-gray-200 rounded-[10px] overflow-hidden flex-shrink-0">
                   <Image
                     src={getSanityImageUrl(category.image, { width: 400, height: 300, fit: 'crop', quality: 85 })}
                     alt={category.name}

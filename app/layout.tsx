@@ -4,6 +4,8 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { PageTransition } from "@/components/page-transition"
+import { WishlistFlightProvider } from "@/components/wishlist/wishlist-flight-provider"
+import { TooltipProvider } from "@/components/ui/tooltip"
 
 
 const switzer = localFont({
@@ -51,22 +53,26 @@ export default function RootLayout({
             enableSystem={false}
             disableTransitionOnChange
           >
-            {/* Top flash sale banner temporarily removed per user request */}
-            <PageTransition>
-              {children}
-            </PageTransition>
-            <Toaster 
-              position="bottom-right"
-              toastOptions={{
-                style: {
-                  background: 'white',
-                  color: 'black',
-                  border: '1px solid #e5e7eb',
-                  fontFamily: 'var(--font-switzer)',
-                  borderRadius: '0px',
-                },
-              }}
-            />
+            <WishlistFlightProvider>
+              <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+                {/* Top flash sale banner temporarily removed per user request */}
+                <PageTransition>
+                  {children}
+                </PageTransition>
+                <Toaster 
+                  position="bottom-right"
+                  toastOptions={{
+                    style: {
+                      background: 'white',
+                      color: 'black',
+                      border: '1px solid #e5e7eb',
+                      fontFamily: 'var(--font-switzer)',
+                      borderRadius: '0px',
+                    },
+                  }}
+                />
+              </TooltipProvider>
+            </WishlistFlightProvider>
         </ThemeProvider>
       </body>
     </html>

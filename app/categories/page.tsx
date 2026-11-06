@@ -50,11 +50,11 @@ export default function CategoriesPage() {
         <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-10 bg-gray-200 w-48 mb-4"></div>
-              <div className="h-6 bg-gray-200 w-96 mb-12"></div>
+              <div className="h-10 bg-gray-200 rounded-[10px] w-48 mb-4"></div>
+              <div className="h-6 bg-gray-200 rounded-[10px] w-96 mb-12"></div>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {[...Array(8)].map((_, i) => (
-                  <div key={i} className="h-64 bg-gray-200"></div>
+                  <div key={i} className="h-64 bg-gray-200 rounded-[10px]"></div>
                 ))}
               </div>
             </div>
@@ -96,7 +96,7 @@ export default function CategoriesPage() {
               {categories.map((category) => (
                 <div key={category._id}>
                   <Link href={`/categories/${category.slug.current}`}>
-                    <div className="group relative bg-white border border-gray-200 overflow-hidden hover:shadow-md transition-all duration-300 h-full">
+                    <div className="group relative bg-white border border-gray-200 rounded-[10px] overflow-hidden hover:shadow-md transition-all duration-300 h-full">
                       {/* Category Image */}
                       <div className="aspect-[4/3] relative bg-gray-50 overflow-hidden">
                         {category.image ? (

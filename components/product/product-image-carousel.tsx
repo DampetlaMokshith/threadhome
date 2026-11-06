@@ -77,7 +77,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
     <div className="w-full">
       <div className="flex flex-col gap-1 sm:gap-3">
         {/* Main Carousel */}
-        <div className="relative overflow-hidden bg-gray-50 aspect-square sm:aspect-[4/3]" ref={containerRef}>
+        <div data-product-main-image="true" className="relative overflow-hidden bg-gray-50 aspect-square sm:aspect-[4/3]" ref={containerRef}>
           <Lens hovering={hovering} setHovering={setHovering} zoomFactor={1.5} lensSize={150}>
           <motion.div
             className="flex"

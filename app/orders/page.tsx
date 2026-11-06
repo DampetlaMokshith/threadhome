@@ -14,6 +14,7 @@ import {
   Grid02Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { TextMorph } from '@/components/ui/text-morph'
 import { createClient } from '@/lib/supabase/client'
 import { KanbanDialog } from '@/components/kanban-dialog'
 import { cn } from '@/lib/utils'
@@ -81,6 +82,16 @@ export default function OrdersPage() {
     }
 
     loadOrders()
+
+    // Listen for auth state changes to reload orders seamlessly
+    const supabase = createClient()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
+      loadOrders()
+    })
+
+    return () => {
+      subscription.unsubscribe()
+    }
   }, [])
 
   if (isLoading) {
@@ -90,10 +101,10 @@ export default function OrdersPage() {
         <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded-md w-1/4 mb-8"></div>
+              <div className="h-8 bg-gray-200 rounded-[10px] w-1/4 mb-8"></div>
               <div className="space-y-4">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="h-24 bg-gray-100 rounded-xl"></div>
+                  <div key={i} className="h-24 bg-gray-100 rounded-[10px]"></div>
                 ))}
               </div>
             </div>
@@ -175,9 +186,15 @@ export default function OrdersPage() {
               <h2 className="type-title font-medium text-foreground tracking-tight mb-2">
                 Please sign in to view your orders
               </h2>
-              <p className="type-body text-muted-foreground max-w-sm mx-auto">
+              <p className="type-body text-muted-foreground max-w-sm mx-auto mb-6">
                 Sign in to your account to review purchase history and track active orders.
               </p>
+              <Button
+                onClick={() => window.dispatchEvent(new Event('openSignIn'))}
+                className="rounded-xl bg-black text-white hover:bg-neutral-800 px-6 py-2.5 font-medium cursor-pointer transition-all active:scale-[0.99]"
+              >
+                Sign In
+              </Button>
             </motion.div>
           ) : orders.length === 0 ? (
             /* Empty Orders State */
@@ -340,7 +357,7 @@ export default function OrdersPage() {
                                         {order.order_number}
                                       </p>
                                       <span className="type-body-12-400 text-muted-foreground font-normal px-2 py-0.5 bg-neutral-100 rounded-md">
-                                        {itemCount} {itemCount !== 1 ? 'items' : 'item'}
+                                        <TextMorph>{itemCount}</TextMorph> {itemCount !== 1 ? 'items' : 'item'}
                                       </span>
                                     </div>
                                     <p className="type-small-body-14 text-muted-foreground truncate">
@@ -375,7 +392,7 @@ export default function OrdersPage() {
                               {/* Total (Col 2 - text-left) */}
                               <div className="col-span-2 text-left">
                                 <p className="type-small-body font-medium text-foreground tracking-tight tabular-nums">
-                                  {formatCurrency(order.total_amount, order.currency)}
+                                  <TextMorph>{formatCurrency(order.total_amount, order.currency)}</TextMorph>
                                 </p>
                               </div>
 
@@ -460,7 +477,7 @@ export default function OrdersPage() {
                                   {order.order_number}
                                 </p>
                                 <span className="type-body-12-400 text-muted-foreground font-normal px-2 py-0.5 bg-neutral-100 rounded-md">
-                                  {itemCount} {itemCount !== 1 ? 'items' : 'item'}
+                                  <TextMorph>{itemCount}</TextMorph> {itemCount !== 1 ? 'items' : 'item'}
                                 </span>
                               </div>
                               <p className="type-small-body-14 text-muted-foreground truncate mb-2">
@@ -488,7 +505,7 @@ export default function OrdersPage() {
                               {formatOrderDate(order.order_date)}
                             </p>
                             <p className="type-small-body font-medium text-foreground tracking-tight tabular-nums">
-                              {formatCurrency(order.total_amount, order.currency)}
+                              <TextMorph>{formatCurrency(order.total_amount, order.currency)}</TextMorph>
                             </p>
                           </div>
                         </div>

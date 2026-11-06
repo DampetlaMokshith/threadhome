@@ -219,7 +219,7 @@ export function SignUpModal({ open, onOpenChange, onSwitchToSignIn }: SignUpModa
                       placeholder="John"
                       fontSize={14}
                       caretClassName="bg-black"
-                      wrapperClassName={`w-full h-10 border rounded-lg px-3 flex items-center transition-colors shadow-2xs ${
+                      wrapperClassName={`w-full h-10 border rounded-[10px] px-3 flex items-center transition-colors shadow-2xs ${
                         firstNameError ? "border-red-500" : "border-gray-300 focus-within:border-black"
                       }`}
                       className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
@@ -246,7 +246,7 @@ export function SignUpModal({ open, onOpenChange, onSwitchToSignIn }: SignUpModa
                       placeholder="Doe"
                       fontSize={14}
                       caretClassName="bg-black"
-                      wrapperClassName={`w-full h-10 border rounded-lg px-3 flex items-center transition-colors shadow-2xs ${
+                      wrapperClassName={`w-full h-10 border rounded-[10px] px-3 flex items-center transition-colors shadow-2xs ${
                         lastNameError ? "border-red-500" : "border-gray-300 focus-within:border-black"
                       }`}
                       className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
@@ -274,7 +274,7 @@ export function SignUpModal({ open, onOpenChange, onSwitchToSignIn }: SignUpModa
                     placeholder="hi@threadhome.com"
                     fontSize={14}
                     caretClassName="bg-black"
-                    wrapperClassName={`w-full h-10 border rounded-lg px-3 flex items-center transition-colors shadow-2xs ${
+                    wrapperClassName={`w-full h-10 border rounded-[10px] px-3 flex items-center transition-colors shadow-2xs ${
                       emailError ? "border-red-500" : "border-gray-300 focus-within:border-black"
                     }`}
                     className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
@@ -301,7 +301,7 @@ export function SignUpModal({ open, onOpenChange, onSwitchToSignIn }: SignUpModa
                       id="password"
                       fontSize={14}
                       caretClassName="bg-black"
-                      wrapperClassName={`w-full h-10 border rounded-lg px-3 pr-10 flex items-center transition-colors shadow-2xs ${
+                      wrapperClassName={`w-full h-10 border rounded-[10px] px-3 pr-10 flex items-center transition-colors shadow-2xs ${
                         passwordError ? "border-red-500" : "border-gray-300 focus-within:border-black"
                       }`}
                       className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
@@ -330,7 +330,7 @@ export function SignUpModal({ open, onOpenChange, onSwitchToSignIn }: SignUpModa
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-2 px-4 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full bg-orange-500 hover:bg-orange-600 text-white font-medium py-2 px-4 rounded-[10px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {loading ? "Creating account..." : "Create a new account"}
                 </button>
@@ -348,7 +348,7 @@ export function SignUpModal({ open, onOpenChange, onSwitchToSignIn }: SignUpModa
                   type="button"
                   onClick={handleGoogleSignUp}
                   disabled={loading}
-                  className="w-full flex items-center justify-center gap-2 border border-gray-300 bg-white hover:bg-gray-50 text-black font-medium py-2 px-4 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full flex items-center justify-center gap-2 border border-gray-300 bg-white hover:bg-gray-50 text-black font-medium py-2 px-4 rounded-[10px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Image
                     src="https://www.svgrepo.com/show/475656/google-color.svg"

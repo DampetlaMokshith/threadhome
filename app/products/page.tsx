@@ -9,14 +9,24 @@ import ProductCard from '@/components/product/product-card'
 import ProductCardSkeleton from '@/components/product/product-card-skeleton'
 import { Product } from '@/types/product'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronDownIcon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { TextMorph } from '@/components/ui/text-morph'
 
 type SortOption = 'default' | 'newest' | 'price-low' | 'price-high' | 'rating'
+
+const sortOptions: { value: SortOption; label: string }[] = [
+  { value: 'default', label: 'Default Order' },
+  { value: 'newest', label: 'Newest First' },
+  { value: 'price-low', label: 'Price: Low to High' },
+  { value: 'price-high', label: 'Price: High to Low' },
+  { value: 'rating', label: 'Highest Rated' },
+]
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<Product[]>([])
@@ -127,27 +137,52 @@ export default function ProductsPage() {
       
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12">
         {/* Page Header with Sorting */}
-        <div className="mb-8 sm:mb-12">
-          <div className="flex items-center justify-between mb-2 sm:mb-3">
+        <div className="mb-6 sm:mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-2 sm:mb-3">
             <h1 className="type-h2 text-foreground">
               All Products
             </h1>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
               <p className="type-small-body text-gray-500 whitespace-nowrap">
-                {sortedProducts.length} {sortedProducts.length === 1 ? 'product' : 'products'}
+                <TextMorph>{sortedProducts.length}</TextMorph> {sortedProducts.length === 1 ? 'product' : 'products'}
               </p>
-              <Select value={sortBy} onValueChange={(value: SortOption) => setSortBy(value)}>
-                <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Default Order" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="default">Default Order</SelectItem>
-                  <SelectItem value="newest">Newest First</SelectItem>
-                  <SelectItem value="price-low">Price: Low to High</SelectItem>
-                  <SelectItem value="price-high">Price: High to Low</SelectItem>
-                  <SelectItem value="rating">Highest Rated</SelectItem>
-                </SelectContent>
-              </Select>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex h-9 w-[150px] sm:w-[180px] items-center justify-between gap-2 rounded-[10px] border border-input bg-background px-3 py-2 text-start text-xs sm:text-sm font-normal text-foreground shadow-xs hover:bg-neutral-50 focus:border-black focus:outline-none transition-all cursor-pointer select-none"
+                    aria-label="Sort products"
+                  >
+                    <span className="truncate">
+                      <TextMorph>{sortOptions.find((opt) => opt.value === sortBy)?.label || 'Default Order'}</TextMorph>
+                    </span>
+                    <HugeiconsIcon icon={ChevronDownIcon} size={15} className="text-muted-foreground shrink-0" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[150px] sm:w-[180px] font-switzer rounded-[10px] p-1.5 shadow-xl border border-black/[0.06] bg-white z-50">
+                  {sortOptions.map((option) => {
+                    const isSelected = sortBy === option.value
+                    return (
+                      <DropdownMenuItem
+                        key={option.value}
+                        onClick={() => setSortBy(option.value)}
+                        className={`flex items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-xs sm:text-sm font-normal cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'bg-neutral-100 font-medium text-black'
+                            : 'hover:bg-neutral-50 text-neutral-700'
+                        }`}
+                      >
+                        <span className="w-3.5 flex items-center justify-center shrink-0">
+                          {isSelected && (
+                            <HugeiconsIcon icon={Tick02Icon} size={13} className="text-black" />
+                          )}
+                        </span>
+                        <span className="truncate">{option.label}</span>
+                      </DropdownMenuItem>
+                    )
+                  })}
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
