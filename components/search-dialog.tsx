@@ -40,62 +40,6 @@ interface SearchDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-// Fallback newest products for instant, zero-latency opening
-const initialNewestProducts: SearchProduct[] = [
-  {
-    _id: 'sample-1',
-    title: '1.38 m (55) Neo QLED 4K Smart TV',
-    slug: { current: '1-38-m-55-neo-qled-qn70f-4k-smart-tv' },
-    brand: { name: 'Samsung' },
-    category: { name: 'Smart TVs' },
-    shopifyProduct: {
-      store: {
-        previewImageUrl: '/threadhomehome1.jpg',
-        priceRange: { minVariantPrice: 91150 },
-      },
-    },
-  },
-  {
-    _id: 'sample-2',
-    title: 'Front Load AI Ecobubble Washing Machine 8kg',
-    slug: { current: 'front-load-ai-ecobubble-washing-machine-8kg' },
-    brand: { name: 'Samsung' },
-    category: { name: 'Washing Machines' },
-    shopifyProduct: {
-      store: {
-        previewImageUrl: '/threadhomehome2.jpg',
-        priceRange: { minVariantPrice: 38990 },
-      },
-    },
-  },
-  {
-    _id: 'sample-3',
-    title: 'French Door Convertible Refrigerator 580L',
-    slug: { current: 'french-door-convertible-refrigerator-580l' },
-    brand: { name: 'LG' },
-    category: { name: 'Refrigerators' },
-    shopifyProduct: {
-      store: {
-        previewImageUrl: '/threadhomehome3.webp',
-        priceRange: { minVariantPrice: 74990 },
-      },
-    },
-  },
-  {
-    _id: 'sample-4',
-    title: 'Dual Inverter Split Air Conditioner 1.5 Ton',
-    slug: { current: 'dual-inverter-split-air-conditioner-1-5-ton' },
-    brand: { name: 'LG' },
-    category: { name: 'Air Conditioners' },
-    shopifyProduct: {
-      store: {
-        previewImageUrl: '/threadhomehome4.webp',
-        priceRange: { minVariantPrice: 42490 },
-      },
-    },
-  },
-]
-
 // Browse categories matching user specification
 const browseCategories = [
   { name: 'TVs & Audio', slug: 'televisions', query: 'tv' },
@@ -110,7 +54,8 @@ const browseCategories = [
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<SearchProduct[]>([])
-  const [newestProducts, setNewestProducts] = useState<SearchProduct[]>(initialNewestProducts)
+  const [newestProducts, setNewestProducts] = useState<SearchProduct[]>([])
+  const [isLoadingNewest, setIsLoadingNewest] = useState(true)
   const [isSearching, setIsSearching] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const router = useRouter()
@@ -119,13 +64,15 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   // Fetch newest live products from Sanity on first mount or open
   useEffect(() => {
     if (!open) return
+    if (newestProducts.length > 0) return
 
     const loadNewest = async () => {
+      setIsLoadingNewest(true)
       try {
         const query = `
           *[_type == "productContent" && isActive == true] | order(publishedAt desc, _createdAt desc)[0...4] {
             _id,
-            "title": coalesce(customTitle, shopifyProduct->store.title, shopifyProduct->title),
+            "title": coalesce(customTitle, shopifyProduct->store.title, shopifyProduct->title, title),
             slug,
             shortDescription,
             brand->{ name },
@@ -143,13 +90,15 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         if (liveProducts && liveProducts.length > 0) {
           setNewestProducts(liveProducts)
         }
-      } catch {
-        // Fall back gracefully to initialNewestProducts
+      } catch (err) {
+        if (process.env.NODE_ENV === 'development') console.error('Failed to load newest products:', err)
+      } finally {
+        setIsLoadingNewest(false)
       }
     }
 
     loadNewest()
-  }, [open])
+  }, [open, newestProducts.length])
 
   // Live search query
   const performSearch = useCallback(async (query: string) => {
@@ -372,43 +321,63 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                     Newest
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-1">
-                    {newestProducts.map((product) => {
-                      const image = getProductImage(product)
-                      const price = getProductPrice(product)
-                      return (
-                        <button
-                          key={product._id}
-                          type="button"
-                          onClick={() => handleProductClick(product.slug)}
-                          className="flex flex-col text-left p-1.5 rounded-[14px] hover:bg-neutral-50 transition-colors group cursor-pointer"
+                    {isLoadingNewest ? (
+                      Array.from({ length: 4 }).map((_, idx) => (
+                        <div
+                          key={`newest-skeleton-${idx}`}
+                          className="flex flex-col text-left p-1.5 rounded-[14px]"
                         >
-                          {/* 16:10 Aspect Ratio Thumbnail */}
+                          {/* 16:10 Aspect Ratio Thumbnail Skeleton */}
                           <div className="w-full aspect-[16/10] rounded-[8px] overflow-hidden bg-neutral-100 relative mb-1.5 border border-black/[0.04]">
-                            <Image
-                              src={image}
-                              alt={product.title}
-                              fill
-                              sizes="(max-width: 640px) 50vw, 25vw"
-                              className="object-cover group-hover:scale-105 transition-transform duration-200"
-                            />
+                            <div className="absolute inset-0 bg-gradient-to-r from-neutral-100 via-neutral-200/60 to-neutral-100 bg-[length:200%_100%] animate-shimmer" />
                           </div>
-                          {/* Title */}
-                          <div className="text-[12.5px] font-medium text-neutral-900 truncate leading-snug">
-                            {product.title}
-                          </div>
-                          {/* Category / Brand */}
-                          <div className="text-[11px] font-normal text-neutral-400 truncate mt-0.5">
-                            {product.brand?.name || product.category?.name || 'Home Appliance'}
-                          </div>
-                          {/* Price */}
-                          {price && (
-                            <div className="text-[11.5px] font-medium text-neutral-700 mt-1 tabular-nums">
-                              {price}
+                          {/* Title Skeleton */}
+                          <div className="h-[14px] w-4/5 bg-neutral-200/80 rounded-[4px] animate-pulse" />
+                          {/* Category / Brand Skeleton */}
+                          <div className="h-[11px] w-1/2 bg-neutral-200/50 rounded-[3px] animate-pulse mt-1" />
+                          {/* Price Skeleton */}
+                          <div className="h-[13px] w-1/3 bg-neutral-200/70 rounded-[4px] animate-pulse mt-1.5" />
+                        </div>
+                      ))
+                    ) : newestProducts.length > 0 ? (
+                      newestProducts.map((product) => {
+                        const image = getProductImage(product)
+                        const price = getProductPrice(product)
+                        return (
+                          <button
+                            key={product._id}
+                            type="button"
+                            onClick={() => handleProductClick(product.slug)}
+                            className="flex flex-col text-left p-1.5 rounded-[14px] hover:bg-neutral-50 transition-colors group cursor-pointer"
+                          >
+                            {/* 16:10 Aspect Ratio Thumbnail */}
+                            <div className="w-full aspect-[16/10] rounded-[8px] overflow-hidden bg-neutral-100 relative mb-1.5 border border-black/[0.04]">
+                              <Image
+                                src={image}
+                                alt={product.title}
+                                fill
+                                sizes="(max-width: 640px) 50vw, 25vw"
+                                className="object-cover group-hover:scale-105 transition-transform duration-200"
+                              />
                             </div>
-                          )}
-                        </button>
-                      )
-                    })}
+                            {/* Title */}
+                            <div className="text-[12.5px] font-medium text-neutral-900 truncate leading-snug">
+                              {product.title}
+                            </div>
+                            {/* Category / Brand */}
+                            <div className="text-[11px] font-normal text-neutral-400 truncate mt-0.5">
+                              {product.brand?.name || product.category?.name || 'Home Appliance'}
+                            </div>
+                            {/* Price */}
+                            {price && (
+                              <div className="text-[11.5px] font-medium text-neutral-700 mt-1 tabular-nums">
+                                {price}
+                              </div>
+                            )}
+                          </button>
+                        )
+                      })
+                    ) : null}
                   </div>
 
                   {/* Browse Categories Section with progressive edge fade */}

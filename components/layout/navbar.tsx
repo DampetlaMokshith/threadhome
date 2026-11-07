@@ -23,7 +23,6 @@ import { SignUpModal } from '@/components/auth/sign-up-modal'
 import { SignOutDialog } from '@/components/auth/sign-out-dialog'
 import { SearchDialog } from '@/components/search-dialog'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
-import { TopStickyBar } from '@/components/layout/top-sticky-bar'
 import { Menu09DuotoneIcon } from '@/components/icons/menu-09-icon'
 import { Trolley01DuotoneIcon } from '@/components/icons/trolley-01-icon'
 import { TextMorph } from '@/components/ui/text-morph'
@@ -60,16 +59,15 @@ export default function Navbar() {
   const [impactKey, setImpactKey] = useState(0)
   const [cartImpact, setCartImpact] = useState(false)
   const [cartImpactKey, setCartImpactKey] = useState(0)
-  const [bannerVisible, setBannerVisible] = useState(true)
   const supabase = createClient()
 
-  // Sync banner dismissal across pages in this session
+  // Ensure document-level sticky coordinates stay clean and synced
   useEffect(() => {
-    try {
-      if (sessionStorage.getItem('threadhome_banner_dismissed') === 'true') {
-        setBannerVisible(false)
-      }
-    } catch {}
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.removeProperty('--banner-height')
+      document.documentElement.style.removeProperty('--banner-h')
+      document.documentElement.style.setProperty('--nav-total-height', '56px')
+    }
   }, [])
 
   // Check for user session
@@ -210,16 +208,9 @@ export default function Navbar() {
   }
 
   return (
-    <div className="sticky top-0 z-50 w-full select-none font-switzer">
-      {/* Top Sticky Fixed Bar above Nav Bar (useplanes.com Replica) */}
-      <TopStickyBar
-        isOpen={bannerVisible}
-        onDismiss={() => setBannerVisible(false)}
-      />
-
-      <header className="relative py-2.5">
-        {/* Progressive Blur Layer covering the gap and navbar (Kobbe.io Replica) */}
-        <div className="progressive-blur-top" aria-hidden="true">
+    <header className="sticky top-0 z-50 py-2.5 font-switzer select-none">
+      {/* Progressive Blur Layer (Kobbe.io Replica) */}
+      <div className="progressive-blur-top" aria-hidden="true">
         <div></div>
         <div></div>
         <div></div>
@@ -557,7 +548,6 @@ export default function Navbar() {
       
       {/* Search Dialog */}
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
-      </header>
-    </div>
+    </header>
   )
 }

@@ -5,8 +5,8 @@ export default function ProductPageLoading() {
     <div className="min-h-screen bg-white">
       <Navbar />
       
-      {/* Main content with proper padding to account for fixed headers */}
-      <main className="pt-[140px] pb-12">
+      {/* Main content */}
+      <main className="pt-6 sm:pt-8 pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 mb-12">
             {/* Left Side - Image Carousel Skeleton */}

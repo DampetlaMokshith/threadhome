@@ -43,9 +43,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={switzer.variable}>
+    <html lang="en" suppressHydrationWarning className={`${switzer.variable} selection:bg-black selection:text-white`}>
       <body
-        className="font-switzer font-sans antialiased bg-white text-foreground"
+        className="font-switzer font-sans antialiased bg-white text-foreground selection:bg-black selection:text-white"
       >
         <ThemeProvider
             attribute="class"

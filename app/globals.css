@@ -245,6 +245,39 @@
   * {
     @apply border-border outline-ring/50;
   }
+
+  /* Global Text Selection — Clean black highlight across entire website (replacing browser default blue) */
+  ::selection {
+    background-color: #000000;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+  }
+  ::-moz-selection {
+    background-color: #000000;
+    color: #ffffff;
+  }
+  *::selection {
+    background-color: #000000;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+  }
+  *::-moz-selection {
+    background-color: #000000;
+    color: #ffffff;
+  }
+
+  .dark ::selection,
+  .dark *::selection {
+    background-color: #ffffff;
+    color: #000000;
+    -webkit-text-fill-color: #000000;
+  }
+  .dark ::-moz-selection,
+  .dark *::-moz-selection {
+    background-color: #ffffff;
+    color: #000000;
+  }
+
   html {
     font-family: var(--font-switzer);
     -webkit-font-smoothing: antialiased;
@@ -494,12 +527,12 @@ body[data-scroll-locked] {
   }
 }
 
-/* Progressive Blur for Navbar (Kobbe.io Replica - Covers Gap & Navbar) */
+/* Progressive Blur for Navbar (Kobbe.io Replica) */
 .progressive-blur-top {
   pointer-events: none;
-  height: 160%;
+  height: 150%;
   position: absolute;
-  top: -8px;
+  top: 0;
   left: 0;
   right: 0;
   overflow: hidden;
@@ -542,39 +575,15 @@ body[data-scroll-locked] {
 .progressive-blur-top > div:nth-child(5) {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(#000 0% 15%, #0000 35%);
-  -webkit-mask-image: linear-gradient(#000 0% 15%, #0000 35%);
+  mask-image: linear-gradient(#000 0%, #0000 25%);
+  -webkit-mask-image: linear-gradient(#000 0%, #0000 25%);
 }
 
 .progressive-blur-top > div:nth-child(6) {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  mask-image: linear-gradient(#000 0% 10%, #0000 25%);
-  -webkit-mask-image: linear-gradient(#000 0% 10%, #0000 25%);
-}
-
-.progressive-blur-top::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.95) 0%,
-    rgba(255, 255, 255, 0.75) 25%,
-    rgba(255, 255, 255, 0.35) 60%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
-.dark .progressive-blur-top::after {
-  background: linear-gradient(
-    to bottom,
-    rgba(10, 10, 10, 0.95) 0%,
-    rgba(10, 10, 10, 0.75) 25%,
-    rgba(10, 10, 10, 0.35) 60%,
-    transparent 100%
-  );
+  mask-image: linear-gradient(#000 0%, #0000 12%);
+  -webkit-mask-image: linear-gradient(#000 0%, #0000 12%);
 }
 
 /* Progressive Blur for Footer (Kobbe.io Bottom Replica) */
@@ -657,24 +666,11 @@ body[data-scroll-locked] {
   animation: swipe-button-text 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* Planes Top Sticky Bar Scallop (useplanes.com Replica) */
+/* Sticky Stack Heights (Systematic Layout) */
 :root {
-  --banner-h: 2.25rem;
-}
-
-.planes-banner-scallop {
-  --wave-w: 44px;
-  --wave-h: 8px;
-  --scallop-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H40 V5 Q35 10 30 5 T20 5 T10 5 T0 5 Z' fill='%23000'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
-  --scallop-size: var(--wave-w) var(--wave-h), 100% calc(100% - var(--wave-h));
-  -webkit-mask-image: var(--scallop-mask);
-  mask-image: var(--scallop-mask);
-  -webkit-mask-size: var(--scallop-size);
-  mask-size: var(--scallop-size);
-  -webkit-mask-position: 0 100%, 0 0;
-  mask-position: 0 100%, 0 0;
-  -webkit-mask-repeat: repeat-x, no-repeat;
-  mask-repeat: repeat-x, no-repeat;
+  --navbar-height: 56px;
+  --nav-total-height: 56px;
+  --sticky-header-height: 56px;
 }
 
 

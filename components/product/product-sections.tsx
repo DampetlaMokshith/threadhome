@@ -251,7 +251,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         }
       },
       {
-        rootMargin: '-160px 0px -60% 0px',
+        rootMargin: '-160px 0px -50% 0px',
         threshold: [0.1, 0.25, 0.5],
       }
     )
@@ -265,8 +265,13 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
     setActiveTabIfChanged(tabId)
     const element = document.getElementById(tabId)
     if (element) {
-      // On mobile the combined sticky layers are shorter — use a smaller offset
-      const offset = typeof window !== 'undefined' && window.innerWidth < 640 ? 115 : 160
+      let offset = 160
+      if (typeof window !== 'undefined') {
+        const navTotal = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-total-height')) || 56
+        const stickyHeaderH = 56
+        const tabsH = 48
+        offset = navTotal + stickyHeaderH + tabsH + 8
+      }
       const elementPosition = element.getBoundingClientRect().top + window.scrollY
       window.scrollTo({
         top: elementPosition - offset,
@@ -284,7 +289,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
       <div className="space-y-10 sm:space-y-16 mt-6 sm:mt-8">
         {/* Features Section */}
         {product.features && product.features.length > 0 && (
-          <section id="features" className="scroll-mt-28 sm:scroll-mt-40">
+          <section id="features" className="scroll-mt-[160px]">
             <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Features</h2>
             <div className="space-y-8">
               {product.features.map((feature, index) => {
@@ -331,7 +336,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* Specifications Section */}
         {product.specifications && product.specifications.length > 0 && (
-          <section id="specs" className="scroll-mt-28 sm:scroll-mt-40">
+          <section id="specs" className="scroll-mt-[160px]">
             <h2 className="type-title mb-6 sm:mb-8">Specifications</h2>
             
             {/* Specification Image - from first specification with image */}
@@ -389,7 +394,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         )}
 
         {/* Reviews Section */}
-        <section id="reviews" className="scroll-mt-28 sm:scroll-mt-40">
+        <section id="reviews" className="scroll-mt-[160px]">
           <h2 className="type-title mb-6 sm:mb-8">Reviews</h2>
           
           {product.reviews && product.reviews.length > 0 ? (
@@ -672,7 +677,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* FAQs Section */}
         {product.faqs && product.faqs.length > 0 && (
-          <section id="faqs" className="scroll-mt-28 sm:scroll-mt-40">
+          <section id="faqs" className="scroll-mt-[160px]">
             <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">FAQs</h2>
             <Accordion type="single" collapsible className="w-full space-y-4">
               {product.faqs.filter(faq => faq && faq.question && faq.answer).map((faq, index) => (
@@ -694,7 +699,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         )}
 
         {/* Support Section */}
-        <section id="support" className="scroll-mt-28 sm:scroll-mt-40">
+        <section id="support" className="scroll-mt-[160px]">
           <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Support</h2>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 items-center">
             {/* Left Side - Connect Component */}

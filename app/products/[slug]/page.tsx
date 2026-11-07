@@ -119,7 +119,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const productUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/products/${slug}`
 
   return (
-    <div className="min-h-screen pt-[102px] bg-white">
+    <div className="min-h-screen bg-white">
       <Navbar />
       
       {/* Sticky Header */}
@@ -133,7 +133,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         variantId={variantId}
       />
 
-      <main className="pt-14 pb-16 sm:pb-12">
+      <main className="pt-4 sm:pt-6 pb-16 sm:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
           <ProductBreadcrumb

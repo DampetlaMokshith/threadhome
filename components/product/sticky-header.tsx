@@ -72,18 +72,21 @@ export function StickyHeader({
   }
 
   return (
-    <div className="sticky top-26 z-40 bg-white">
+    <div 
+      className="-mt-1 sticky z-40 bg-white backdrop-blur-md"
+      style={{ top: 'var(--nav-total-height, 56px)' }}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between min-h-[56px] sm:h-16 gap-2 sm:gap-4 py-2 sm:py-0">
+        <div className="flex items-center justify-between h-14 gap-2 sm:gap-4">
           {/* Title — truncated on mobile */}
-          <h1 className="type-link text-foreground line-clamp-1 flex-1 min-w-0">{title}</h1>
+          <h1 className="type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</h1>
 
           {/* Price and Buy Button */}
           <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
             <div className="flex items-center gap-1 sm:gap-2">
               {/* Save badge — hidden on mobile to save space */}
               {saveAmount > 0 && (
-                <span className="type-small-body hidden sm:inline text-green-600 tabular-nums">
+                <span className="type-small-body hidden sm:inline text-green-600 tabular-nums font-medium">
                   Save ₹{saveAmount.toLocaleString('en-IN')}
                 </span>
               )}
@@ -93,13 +96,13 @@ export function StickyHeader({
                   ₹{compareAtPrice.toLocaleString('en-IN')}
                 </span>
               )}
-              <span className="type-large-body text-foreground whitespace-nowrap tabular-nums tracking-tight">
+              <span className="type-large-body text-foreground font-medium whitespace-nowrap tabular-nums tracking-tight">
                 ₹{price.toLocaleString('en-IN')}
               </span>
             </div>
             <Button 
               onClick={handleBuyNow}
-              className="type-small-body bg-red-600 hover:bg-red-700 text-white px-3 sm:px-6"
+              className="type-small-body bg-red-600 hover:bg-red-700 text-white px-4 sm:px-6 h-9 rounded-full cursor-pointer shadow-sm active:scale-95 transition-all"
             >
               Buy Now
             </Button>
