@@ -108,6 +108,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
   const [reviewToDelete, setReviewToDelete] = useState<string | null>(null)
   const [previewImage, setPreviewImage] = useState<string | null>(null)
   const activeTabRef = useRef(activeTab)
+  const isClickScrollingRef = useRef(false)
+  const clickScrollTimeoutRef = useRef<NodeJS.Timeout | null>(null)
   const supabase = createClient()
 
   const setActiveTabIfChanged = useCallback((tabId: string) => {
@@ -228,44 +230,65 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
     return tabsList
   }, [product.features, product.specifications])
 
-  // Track active section based on visibility instead of scroll events
+  // Precision scroll spy: tracks the section currently crossing the viewing line below sticky headers
   useEffect(() => {
     if (tabs.length === 0) return
 
-    const sections = tabs
-      .map((tab) => document.getElementById(tab.id))
-      .filter((el): el is HTMLElement => Boolean(el))
+    let rafId: number | null = null
 
-    if (sections.length === 0) return
+    const handleScroll = () => {
+      if (isClickScrollingRef.current) return
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleEntries = entries.filter((entry) => entry.isIntersecting)
-        if (visibleEntries.length === 0) return
+      if (rafId !== null) return
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null
 
-        visibleEntries.sort((a, b) => b.intersectionRatio - a.intersectionRatio)
-        const nextTabId = visibleEntries[0]?.target?.id
-
-        if (nextTabId) {
-          setActiveTabIfChanged(nextTabId)
+        // If scrolled close to the bottom of the page, activate the last tab
+        const isBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80
+        if (isBottom) {
+          setActiveTabIfChanged(tabs[tabs.length - 1].id)
+          return
         }
-      },
-      {
-        rootMargin: '-160px 0px -50% 0px',
-        threshold: [0.1, 0.25, 0.5],
-      }
-    )
 
-    sections.forEach((section) => observer.observe(section))
+        // Reading line: just below the stacked sticky headers (navTotal 56 + stickyHeader 56 + tabs 48 = 160px)
+        const triggerLine = 190
 
-    return () => observer.disconnect()
+        let currentTabId = tabs[0].id
+        for (const tab of tabs) {
+          const el = document.getElementById(tab.id)
+          if (!el) continue
+          const rect = el.getBoundingClientRect()
+          // As user scrolls, whichever section has crossed the trigger line becomes active
+          if (rect.top <= triggerLine) {
+            currentTabId = tab.id
+          }
+        }
+
+        setActiveTabIfChanged(currentTabId)
+      })
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    handleScroll()
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      if (rafId !== null) window.cancelAnimationFrame(rafId)
+      if (clickScrollTimeoutRef.current) clearTimeout(clickScrollTimeoutRef.current)
+    }
   }, [tabs, setActiveTabIfChanged])
 
   const handleTabChange = (tabId: string) => {
     setActiveTabIfChanged(tabId)
+    isClickScrollingRef.current = true
+    if (clickScrollTimeoutRef.current) clearTimeout(clickScrollTimeoutRef.current)
+    clickScrollTimeoutRef.current = setTimeout(() => {
+      isClickScrollingRef.current = false
+    }, 800)
+
     const element = document.getElementById(tabId)
     if (element) {
-      let offset = 160
+      let offset = 165
       if (typeof window !== 'undefined') {
         const navTotal = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-total-height')) || 56
         const stickyHeaderH = 56
@@ -286,7 +309,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         <StickyTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />
       )}
       
-      <div className="space-y-10 sm:space-y-16 mt-6 sm:mt-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="space-y-10 sm:space-y-16 mt-6 sm:mt-8">
         {/* Features Section */}
         {product.features && product.features.length > 0 && (
           <section id="features" className="scroll-mt-[160px]">
@@ -721,6 +745,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
           </div>
         </section>
       </div>
+    </div>
 
       {/* Write Review Dialog */}
       {user && (

@@ -133,7 +133,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         variantId={variantId}
       />
 
-      <main className="pt-4 sm:pt-6 pb-16 sm:pb-12">
+      <main className="pt-1.5 sm:pt-2 pb-16 sm:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
           <ProductBreadcrumb
@@ -171,13 +171,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
               />
             </div>
           </div>
-
-          {/* Sticky Tabs and Content Sections */}
-          <ProductSections 
-            product={productWithReviews}
-            productImage={images[0]?.url || ''}
-          />
         </div>
+
+        {/* Sticky Tabs and Content Sections */}
+        <ProductSections 
+          product={productWithReviews}
+          productImage={images[0]?.url || ''}
+        />
       </main>
       <Footer />
     </div>

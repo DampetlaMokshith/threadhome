@@ -33,7 +33,7 @@ export function StickyHeader({
       // Check if user is logged in
       const supabase = createClient()
       const { data: { user } } = await supabase.auth.getUser()
-      
+
       if (!user) {
         toast.error('Please sign in', {
           description: 'You need to be logged in to add items to cart',
@@ -44,12 +44,12 @@ export function StickyHeader({
         })
         return
       }
-      
+
       if (!variantId) {
         toast.error('Product variant not found')
         return
       }
-      
+
       await addToCart({
         product_id: productId,
         variant_id: variantId,
@@ -60,9 +60,9 @@ export function StickyHeader({
         quantity: 1,
         brand
       })
-      
+
       window.dispatchEvent(new Event('cartUpdated'))
-      
+
       toast.success('Added to cart')
       router.push('/cart')
     } catch (error) {
@@ -72,7 +72,7 @@ export function StickyHeader({
   }
 
   return (
-    <div 
+    <div
       className="-mt-1 sticky z-40 bg-white backdrop-blur-md"
       style={{ top: 'var(--nav-total-height, 56px)' }}
     >
@@ -100,7 +100,7 @@ export function StickyHeader({
                 ₹{price.toLocaleString('en-IN')}
               </span>
             </div>
-            <Button 
+            <Button
               onClick={handleBuyNow}
               className="type-small-body bg-red-600 hover:bg-red-700 text-white px-4 sm:px-6 h-9 rounded-full cursor-pointer shadow-sm active:scale-95 transition-all"
             >
