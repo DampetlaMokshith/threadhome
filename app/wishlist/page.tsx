@@ -25,7 +25,6 @@ import { toast } from 'sonner'
 import { getWishlistItems, removeFromWishlist } from '@/lib/supabase/wishlist'
 import { createClient } from '@/lib/supabase/client'
 import { fetchSanity } from '@/sanity/lib/fetch'
-import { getGuestWishlist, removeGuestWishlistItem } from '@/lib/guest-wishlist'
 
 export default function WishlistPage() {
   const [wishlistItems, setWishlistItems] = useState<Product[]>([])
@@ -41,16 +40,16 @@ export default function WishlistPage() {
         const supabase = createClient()
         const { data: { user } } = await supabase.auth.getUser()
         
-        let productIds: string[] = []
         if (!user) {
           setIsAuthenticated(false)
-          const guestItems = getGuestWishlist()
-          productIds = guestItems.map(item => item.productId)
-        } else {
-          setIsAuthenticated(true)
-          const items = await getWishlistItems()
-          productIds = items.map(item => item.product_id)
+          setWishlistItems([])
+          setIsLoading(false)
+          return
         }
+
+        setIsAuthenticated(true)
+        const items = await getWishlistItems()
+        const productIds = items.map(item => item.product_id)
         
         // Fetch full product data from Sanity for each wishlist item
         if (productIds.length > 0) {
@@ -145,8 +144,6 @@ export default function WishlistPage() {
     try {
       if (isAuthenticated) {
         await removeFromWishlist(productToRemove._id)
-      } else {
-        removeGuestWishlistItem(productToRemove._id)
       }
       
       const updatedWishlist = wishlistItems.filter(item => item._id !== productToRemove._id)

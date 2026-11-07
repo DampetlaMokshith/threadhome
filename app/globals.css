@@ -378,7 +378,7 @@
 
 /* Page Scrollbar (Kobbe.io Exact Replica) */
 html {
-  scrollbar-gutter: stable;
+  scrollbar-gutter: auto;
 }
 
 * {
@@ -390,44 +390,69 @@ html {
   scrollbar-color: rgba(255, 255, 255, 0.4) transparent;
 }
 
-/* Fallback for legacy WebKit browsers without standard scrollbar-color support */
-@supports not (scrollbar-color: gray transparent) {
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-    background: transparent !important;
-  }
+/* WebKit / Chromium Scrollbar (ensures track background is 100% transparent across all browsers) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background-color: transparent !important;
+  background: transparent !important;
+}
 
-  ::-webkit-scrollbar-track {
-    background: transparent !important;
-  }
+::-webkit-scrollbar-track {
+  background-color: transparent !important;
+  background: transparent !important;
+}
 
-  ::-webkit-scrollbar-thumb {
-    background-color: gray;
-    border-radius: 9999px;
-  }
+::-webkit-scrollbar-track-piece {
+  background-color: transparent !important;
+  background: transparent !important;
+}
 
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: #555555;
-  }
+::-webkit-scrollbar-thumb {
+  background-color: gray;
+  border-radius: 9999px;
+}
 
-  ::-webkit-scrollbar-corner {
-    background: transparent !important;
-  }
+::-webkit-scrollbar-thumb:hover {
+  background-color: #555555;
+}
 
-  .dark ::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.4);
-  }
+::-webkit-scrollbar-corner {
+  background-color: transparent !important;
+  background: transparent !important;
+}
 
-  .dark ::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(255, 255, 255, 0.6);
-  }
+::-webkit-scrollbar-button {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background-color: transparent !important;
+  background: transparent !important;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.6);
 }
 
 /* Prevent Radix UI / react-remove-scroll from shifting body and showing a white vertical gap */
-html body[data-scroll-locked] {
+html:has(body[data-scroll-locked]),
+html:has([data-slot="dialog-overlay"]),
+html:has([data-slot="alert-dialog-overlay"]),
+html:has([data-radix-portal]),
+html[data-scroll-locked] {
+  scrollbar-gutter: auto !important;
   margin-right: 0px !important;
   padding-right: 0px !important;
+}
+
+body[data-scroll-locked] {
+  margin-right: 0px !important;
+  padding-right: 0px !important;
+  overflow: hidden !important;
 }
 
 /* Ensure modal overlays always stretch full 100vw to eliminate any white edge strip */
@@ -435,6 +460,10 @@ html body[data-scroll-locked] {
 [data-slot="alert-dialog-overlay"] {
   position: fixed !important;
   inset: 0 !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
   margin: 0 !important;
@@ -465,12 +494,12 @@ html body[data-scroll-locked] {
   }
 }
 
-/* Progressive Blur for Navbar (Kobbe.io Replica) */
+/* Progressive Blur for Navbar (Kobbe.io Replica - Covers Gap & Navbar) */
 .progressive-blur-top {
   pointer-events: none;
-  height: 150%;
+  height: 160%;
   position: absolute;
-  top: 0;
+  top: -8px;
   left: 0;
   right: 0;
   overflow: hidden;
@@ -513,15 +542,39 @@ html body[data-scroll-locked] {
 .progressive-blur-top > div:nth-child(5) {
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(#000 0%, #0000 25%);
-  -webkit-mask-image: linear-gradient(#000 0%, #0000 25%);
+  mask-image: linear-gradient(#000 0% 15%, #0000 35%);
+  -webkit-mask-image: linear-gradient(#000 0% 15%, #0000 35%);
 }
 
 .progressive-blur-top > div:nth-child(6) {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  mask-image: linear-gradient(#000 0%, #0000 12%);
-  -webkit-mask-image: linear-gradient(#000 0%, #0000 12%);
+  mask-image: linear-gradient(#000 0% 10%, #0000 25%);
+  -webkit-mask-image: linear-gradient(#000 0% 10%, #0000 25%);
+}
+
+.progressive-blur-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(255, 255, 255, 0.75) 25%,
+    rgba(255, 255, 255, 0.35) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.dark .progressive-blur-top::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 10, 0.95) 0%,
+    rgba(10, 10, 10, 0.75) 25%,
+    rgba(10, 10, 10, 0.35) 60%,
+    transparent 100%
+  );
 }
 
 /* Progressive Blur for Footer (Kobbe.io Bottom Replica) */
@@ -602,6 +655,26 @@ html body[data-scroll-locked] {
 
 .animate-swipe-button-text {
   animation: swipe-button-text 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Planes Top Sticky Bar Scallop (useplanes.com Replica) */
+:root {
+  --banner-h: 2.25rem;
+}
+
+.planes-banner-scallop {
+  --wave-w: 44px;
+  --wave-h: 8px;
+  --scallop-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0 H40 V5 Q35 10 30 5 T20 5 T10 5 T0 5 Z' fill='%23000'/%3E%3C/svg%3E"), linear-gradient(#000, #000);
+  --scallop-size: var(--wave-w) var(--wave-h), 100% calc(100% - var(--wave-h));
+  -webkit-mask-image: var(--scallop-mask);
+  mask-image: var(--scallop-mask);
+  -webkit-mask-size: var(--scallop-size);
+  mask-size: var(--scallop-size);
+  -webkit-mask-position: 0 100%, 0 0;
+  mask-position: 0 100%, 0 0;
+  -webkit-mask-repeat: repeat-x, no-repeat;
+  mask-repeat: repeat-x, no-repeat;
 }
 
 

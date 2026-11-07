@@ -11,41 +11,37 @@ export interface GuestWishlistItem {
   addedAt: number
 }
 
+// Purge any stale guest items so unauthenticated users always have 0 wishlist items
 export function getGuestWishlist(): GuestWishlistItem[] {
-  if (typeof window === 'undefined') return []
-  try {
-    const raw = localStorage.getItem(GUEST_WISHLIST_KEY)
-    return raw ? JSON.parse(raw) : []
-  } catch {
-    return []
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(GUEST_WISHLIST_KEY)
+    } catch {}
+  }
+  return []
+}
+
+export function isGuestWishlisted(_productId: string): boolean {
+  return false
+}
+
+export function addGuestWishlistItem(_item: Omit<GuestWishlistItem, 'addedAt'>) {
+  // Guest wishlisting disabled - user must sign in
+}
+
+export function removeGuestWishlistItem(_productId: string) {
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(GUEST_WISHLIST_KEY)
+    } catch {}
   }
 }
 
-export function isGuestWishlisted(productId: string): boolean {
-  const items = getGuestWishlist()
-  return items.some((item) => item.productId === productId)
-}
-
-export function addGuestWishlistItem(item: Omit<GuestWishlistItem, 'addedAt'>) {
-  if (typeof window === 'undefined') return
-  try {
-    const items = getGuestWishlist()
-    if (!items.some((i) => i.productId === item.productId)) {
-      items.push({ ...item, addedAt: Date.now() })
-      localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(items))
-    }
-  } catch {}
-}
-
-export function removeGuestWishlistItem(productId: string) {
-  if (typeof window === 'undefined') return
-  try {
-    const items = getGuestWishlist().filter((i) => i.productId !== productId)
-    localStorage.setItem(GUEST_WISHLIST_KEY, JSON.stringify(items))
-  } catch {}
-}
-
 export function getGuestWishlistCount(): number {
-  return getGuestWishlist().length
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(GUEST_WISHLIST_KEY)
+    } catch {}
+  }
+  return 0
 }
-

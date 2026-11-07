@@ -24,8 +24,6 @@ import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } 
 import { addToCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
-import { isGuestWishlisted, addGuestWishlistItem, removeGuestWishlistItem } from '@/lib/guest-wishlist'
-import { addGuestCartItem } from '@/lib/guest-cart'
 import { AppTooltip } from '@/components/ui/tooltip'
 
 interface ProductCardProps {
@@ -53,7 +51,7 @@ export default function ProductCard({
     setIsWishlisted(isInWishlist)
   }, [isInWishlist])
 
-  // Load wishlist state from Supabase or guest storage on mount and synchronize with global updates
+  // Load wishlist state from Supabase on mount and synchronize with global updates
   useEffect(() => {
     const checkWishlistStatus = async () => {
       if (!onToggleWishlist) {
@@ -63,7 +61,7 @@ export default function ProductCard({
           const inWishlist = await checkIsInWishlist(product._id)
           setIsWishlisted(inWishlist)
         } else {
-          setIsWishlisted(isGuestWishlisted(product._id))
+          setIsWishlisted(false)
         }
       }
     }
@@ -117,6 +115,21 @@ export default function ProductCard({
       return
     }
 
+    // Check if user is logged in
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      toast.error('Please sign in', {
+        description: 'You need to be logged in to add items to your wishlist',
+        action: {
+          label: 'Sign In',
+          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+        },
+      })
+      return
+    }
+
     if (isWishlisted) {
       // Show confirmation dialog before removing
       setConfirmDialogOpen(true)
@@ -137,43 +150,26 @@ export default function ProductCard({
     // Optimistically update card UI
     setIsWishlisted(true)
 
-    // Check if user is logged in
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    
-    if (user) {
-      // Add to wishlist directly in Supabase
-      try {
-        await addToWishlist({
-          product_id: product._id,
-          product_handle: product.slug.current,
-          title: product.title,
-          price: firstVariant?.price || store.priceRange.minVariantPrice,
-          image: store.previewImageUrl || ''
-        })
-        
-        // Dispatch event to update navbar badge
-        window.dispatchEvent(new Event('wishlistUpdated'))
-        toast.success('Added to wishlist')
-      } catch (error) {
-        if (process.env.NODE_ENV === 'development') console.error('❌ Error updating wishlist:', error)
-        setIsWishlisted(false)
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        toast.error('Failed to add to wishlist', {
-          description: errorMessage
-        })
-      }
-    } else {
-      // Guest fallback: persists locally and synchronizes navbar badge
-      addGuestWishlistItem({
-        productId: product._id,
-        productHandle: product.slug.current,
+    // Add to wishlist directly in Supabase
+    try {
+      await addToWishlist({
+        product_id: product._id,
+        product_handle: product.slug.current,
         title: product.title,
         price: firstVariant?.price || store.priceRange.minVariantPrice,
         image: store.previewImageUrl || ''
       })
+      
+      // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('wishlistUpdated'))
       toast.success('Added to wishlist')
+    } catch (error) {
+      if (process.env.NODE_ENV === 'development') console.error('❌ Error updating wishlist:', error)
+      setIsWishlisted(false)
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+      toast.error('Failed to add to wishlist', {
+        description: errorMessage
+      })
     }
   }
 
@@ -184,8 +180,6 @@ export default function ProductCard({
 
       if (user) {
         await removeFromWishlist(product._id)
-      } else {
-        removeGuestWishlistItem(product._id)
       }
 
       setIsWishlisted(false)
@@ -217,6 +211,28 @@ export default function ProductCard({
     e.preventDefault()
     e.stopPropagation()
 
+    // Check if user is logged in
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      toast.error('Please sign in', {
+        description: 'You need to be logged in to add items to cart',
+        action: {
+          label: 'Sign In',
+          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+        },
+      })
+      return
+    }
+
+    const variantId = firstVariant?.gid || store.variants?.[0]?.store?.gid || ''
+
+    if (!variantId) {
+      toast.error('Product variant not found')
+      return
+    }
+
     // Trigger Motion arc flight animation from card image to navbar CART button
     if (imageContainerRef.current) {
       const rect = imageContainerRef.current.getBoundingClientRect()
@@ -229,54 +245,26 @@ export default function ProductCard({
       })
     }
 
-    const variantId = firstVariant?.gid || store.variants?.[0]?.store?.gid || ''
-
-    // Check if user is logged in
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-
-    if (user) {
-      try {
-        if (!variantId) {
-          toast.error('Product variant not found')
-          return
-        }
-
-        await addToCart({
-          product_id: product._id,
-          variant_id: variantId,
-          title: product.title,
-          price: firstVariant?.price || store.priceRange.minVariantPrice,
-          compare_at_price: firstVariant?.compareAtPrice || null,
-          image: store.previewImageUrl,
-          quantity: 1,
-          brand: product.brand?.name || store.vendor
-        })
-
-        // Dispatch event to update navbar badge
-        window.dispatchEvent(new Event('cartUpdated'))
-        toast.success('Added to cart')
-        onAddToCart?.(product._id)
-      } catch (error) {
-        if (process.env.NODE_ENV === 'development') console.error('❌ Error adding to cart:', error)
-        const errorMessage = error instanceof Error ? error.message : 'Unknown error'
-        toast.error('Failed to add to cart', { description: errorMessage })
-      }
-    } else {
-      // Guest fallback: persists locally and synchronizes navbar cart badge
-      addGuestCartItem({
-        productId: product._id,
-        variantId: variantId || 'default-variant',
+    try {
+      await addToCart({
+        product_id: product._id,
+        variant_id: variantId,
         title: product.title,
         price: firstVariant?.price || store.priceRange.minVariantPrice,
-        compareAtPrice: firstVariant?.compareAtPrice || null,
-        image: store.previewImageUrl || '',
+        compare_at_price: firstVariant?.compareAtPrice || null,
+        image: store.previewImageUrl,
         quantity: 1,
-        brand: product.brand?.name || store.vendor,
+        brand: product.brand?.name || store.vendor
       })
+
+      // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('cartUpdated'))
       toast.success('Added to cart')
       onAddToCart?.(product._id)
+    } catch (error) {
+      if (process.env.NODE_ENV === 'development') console.error('❌ Error adding to cart:', error)
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error'
+      toast.error('Failed to add to cart', { description: errorMessage })
     }
   }
 

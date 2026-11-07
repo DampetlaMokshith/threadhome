@@ -5,7 +5,7 @@ import Image from 'next/image'
 import { useState, useEffect } from 'react'
 import { Skiper30 } from '@/components/ui/skiper-ui/skiper30'
 import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
-import { CabinetIcon } from '@/components/icons/cabinet-icon'
+import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
 import { MailAtSignIcon } from '@/components/icons/mail-at-sign-icon'
 import { ButtonWithIconDemo } from '@/components/shadcn-space/button/button-01'
 import { fetchSanity } from '@/sanity/lib/fetch'
@@ -201,11 +201,9 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
       <div className="text-foreground mt-6 sm:mt-8 lg:mt-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 relative z-10 pt-8 sm:pt-10 lg:pt-14">
           <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12">
-            {/* Logo column */}
+            {/* Logo column with Vibrant Brand Logo hover effect replica */}
             <div className="col-span-2 sm:col-span-3 lg:col-span-2 mb-2 lg:mb-0">
-              <Link href="/" aria-label="ThreadHome home" className="inline-block hover:opacity-80 transition-opacity">
-                <CabinetIcon className="size-8 text-black" color="currentColor" doorColor="#939393" />
-              </Link>
+              <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
             </div>
 
             {/* Company column */}

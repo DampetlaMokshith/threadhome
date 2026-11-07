@@ -22,8 +22,6 @@ import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } 
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
-import { addGuestCartItem } from '@/lib/guest-cart'
-import { isGuestWishlisted, addGuestWishlistItem, removeGuestWishlistItem } from '@/lib/guest-wishlist'
 import { AppTooltip } from '@/components/ui/tooltip'
 
 interface ProductActionsProps {
@@ -91,18 +89,9 @@ export function ProductActions({
             setCartItemQuantity(0)
           }
         } else {
-          setIsInWishlist(isGuestWishlisted(productId))
-
-          const items = (await import('@/lib/guest-cart')).getGuestCart()
-          const found = items.find((i) => i.productId === productId)
-          if (found) {
-            setIsInCart(true)
-            setCartItemQuantity(found.quantity)
-            setQuantity(found.quantity)
-          } else {
-            setIsInCart(false)
-            setCartItemQuantity(0)
-          }
+          setIsInWishlist(false)
+          setIsInCart(false)
+          setCartItemQuantity(0)
         }
       } catch (err) {
         if (process.env.NODE_ENV === 'development') console.error('Error checking cart/wishlist:', err)
@@ -153,6 +142,20 @@ export function ProductActions({
       return
     }
 
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      toast.error('Please sign in', {
+        description: 'You need to be logged in to add items to cart',
+        action: {
+          label: 'Sign In',
+          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+        },
+      })
+      return
+    }
+
     // Trigger Motion arc flight animation from main product image to navbar CART button
     const mainImgEl = document.querySelector('[data-product-main-image="true"]')
     if (mainImgEl && productImage) {
@@ -169,32 +172,16 @@ export function ProductActions({
     setIsLoading(true)
     
     try {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      
-      if (user) {
-        await addToCart({
-          product_id: productId,
-          variant_id: variantId,
-          title: productTitle,
-          price: price,
-          compare_at_price: compareAtPrice,
-          image: productImage,
-          quantity: quantity,
-          brand: brand?.name || ''
-        })
-      } else {
-        addGuestCartItem({
-          productId,
-          variantId,
-          title: productTitle,
-          price,
-          compareAtPrice: compareAtPrice || null,
-          image: productImage,
-          quantity,
-          brand: brand?.name,
-        })
-      }
+      await addToCart({
+        product_id: productId,
+        variant_id: variantId,
+        title: productTitle,
+        price: price,
+        compare_at_price: compareAtPrice,
+        image: productImage,
+        quantity: quantity,
+        brand: brand?.name || ''
+      })
       
       const newQty = (cartItemQuantity > 0 ? cartItemQuantity + quantity : quantity)
       setCartItemQuantity(newQty)
@@ -218,6 +205,20 @@ export function ProductActions({
   const handleWishlist = async () => {
     if (!productId || !productHandle) return
 
+    const supabase = createClient()
+    const { data: { user } } = await supabase.auth.getUser()
+
+    if (!user) {
+      toast.error('Please sign in', {
+        description: 'You need to be logged in to add items to your wishlist',
+        action: {
+          label: 'Sign In',
+          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+        },
+      })
+      return
+    }
+
     if (!isInWishlist) {
       const mainImgEl = document.querySelector('[data-product-main-image="true"]')
       if (mainImgEl && productImage) {
@@ -235,35 +236,18 @@ export function ProductActions({
     setIsLoading(true)
     
     try {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
-      
       if (isInWishlist) {
-        if (user) {
-          await removeFromWishlist(productId)
-        } else {
-          removeGuestWishlistItem(productId)
-        }
+        await removeFromWishlist(productId)
         setIsInWishlist(false)
         toast.success('Removed from wishlist')
       } else {
-        if (user) {
-          await addToWishlist({
-            product_id: productId,
-            product_handle: productHandle,
-            title: productTitle,
-            price: price,
-            image: productImage
-          })
-        } else {
-          addGuestWishlistItem({
-            productId,
-            productHandle,
-            title: productTitle,
-            price,
-            image: productImage,
-          })
-        }
+        await addToWishlist({
+          product_id: productId,
+          product_handle: productHandle,
+          title: productTitle,
+          price: price,
+          image: productImage
+        })
         setIsInWishlist(true)
         toast.success('Added to wishlist')
       }

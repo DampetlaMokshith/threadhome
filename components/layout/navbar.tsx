@@ -13,17 +13,17 @@ import type { User as SupabaseUser } from '@supabase/supabase-js'
 
 import { Button } from '@/components/ui/button'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  VibrantDropdown,
+  VibrantDropdownHeader,
+  VibrantDropdownItem,
+  VibrantDropdownSeparator,
+} from '@/components/ui/vibrant-dropdown'
 import { SignInModal } from '@/components/auth/sign-in-modal'
 import { SignUpModal } from '@/components/auth/sign-up-modal'
 import { SignOutDialog } from '@/components/auth/sign-out-dialog'
 import { SearchDialog } from '@/components/search-dialog'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
+import { TopStickyBar } from '@/components/layout/top-sticky-bar'
 import { Menu09DuotoneIcon } from '@/components/icons/menu-09-icon'
 import { Trolley01DuotoneIcon } from '@/components/icons/trolley-01-icon'
 import { TextMorph } from '@/components/ui/text-morph'
@@ -32,8 +32,6 @@ import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { getWishlistCount } from '@/lib/supabase/wishlist'
 import { getCartCount } from '@/lib/supabase/cart'
-import { getGuestWishlistCount } from '@/lib/guest-wishlist'
-import { getGuestCartCount } from '@/lib/guest-cart'
 import { motion } from 'framer-motion'
 import { AppTooltip } from '@/components/ui/tooltip'
 
@@ -55,14 +53,24 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [user, setUser] = useState<SupabaseUser | null>(null)
   const [loading, setLoading] = useState(true)
-  const [, setDropdownOpen] = useState(false)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
   const [dynamicWishlistCount, setDynamicWishlistCount] = useState(0)
   const [dynamicCartCount, setDynamicCartCount] = useState(0)
   const [wishlistImpact, setWishlistImpact] = useState(false)
   const [impactKey, setImpactKey] = useState(0)
   const [cartImpact, setCartImpact] = useState(false)
   const [cartImpactKey, setCartImpactKey] = useState(0)
+  const [bannerVisible, setBannerVisible] = useState(true)
   const supabase = createClient()
+
+  // Sync banner dismissal across pages in this session
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem('threadhome_banner_dismissed') === 'true') {
+        setBannerVisible(false)
+      }
+    } catch {}
+  }, [])
 
   // Check for user session
   useEffect(() => {
@@ -107,8 +115,8 @@ export default function Navbar() {
   useEffect(() => {
     const loadCounts = async () => {
       if (!user) {
-        setDynamicWishlistCount(getGuestWishlistCount())
-        setDynamicCartCount(getGuestCartCount())
+        setDynamicWishlistCount(0)
+        setDynamicCartCount(0)
         return
       }
 
@@ -202,9 +210,16 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 py-2.5 font-switzer select-none">
-      {/* Progressive Blur Layer (Kobbe.io Replica) */}
-      <div className="progressive-blur-top" aria-hidden="true">
+    <div className="sticky top-0 z-50 w-full select-none font-switzer">
+      {/* Top Sticky Fixed Bar above Nav Bar (useplanes.com Replica) */}
+      <TopStickyBar
+        isOpen={bannerVisible}
+        onDismiss={() => setBannerVisible(false)}
+      />
+
+      <header className="relative py-2.5">
+        {/* Progressive Blur Layer covering the gap and navbar (Kobbe.io Replica) */}
+        <div className="progressive-blur-top" aria-hidden="true">
         <div></div>
         <div></div>
         <div></div>
@@ -249,7 +264,19 @@ export default function Navbar() {
                 idleColor="#17181a"
                 likedColor="#e11d48"
                 textColor="#17181a"
-                onClick={() => router.push('/wishlist')}
+                onClick={() => {
+                  if (!user) {
+                    toast.error('Please sign in', {
+                      description: 'You need to be logged in to view your wishlist',
+                      action: {
+                        label: 'Sign In',
+                        onClick: () => window.dispatchEvent(new Event('openSignIn')),
+                      },
+                    })
+                  } else {
+                    router.push('/wishlist')
+                  }
+                }}
                 label="Wishlist"
                 className="cursor-pointer"
               />
@@ -300,6 +327,18 @@ export default function Navbar() {
               <Link
                 href="/cart"
                 aria-label="Shopping cart"
+                onClick={(e) => {
+                  if (!user) {
+                    e.preventDefault()
+                    toast.error('Please sign in', {
+                      description: 'You need to be logged in to view your cart',
+                      action: {
+                        label: 'Sign In',
+                        onClick: () => window.dispatchEvent(new Event('openSignIn')),
+                      },
+                    })
+                  }
+                }}
                 className="flex items-center justify-center gap-1 size-full"
               >
                 <Trolley01DuotoneIcon
@@ -386,11 +425,21 @@ export default function Navbar() {
                 )}
               </Button>
 
-              <DropdownMenu modal={false} onOpenChange={setDropdownOpen}>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="relative size-8 rounded-full cursor-pointer hover:opacity-90 transition-all active:scale-95 focus:outline-none flex items-center justify-center shrink-0 lg:ml-1.5"
+              <VibrantDropdown
+                isOpen={dropdownOpen}
+                onOpenChange={setDropdownOpen}
+                width={224}
+                align="end"
+                buttonWidth={32}
+                buttonHeight={32}
+                buttonRadius={16}
+                panelRadius={14}
+                gap={8}
+                layerZIndex={60}
+                className="lg:ml-1.5"
+                trigger={
+                  <div
+                    className="relative size-8 rounded-full cursor-pointer hover:opacity-90 transition-all active:scale-95 flex items-center justify-center shrink-0"
                     aria-label="User account and menu"
                   >
                     {/* Standalone circular profile avatar (no white background wrapper) */}
@@ -406,7 +455,7 @@ export default function Navbar() {
                         />
                       ) : (
                         <div className="size-full rounded-full bg-black text-white flex items-center justify-center text-sm font-medium">
-                          {getUserInitial()}
+                          <TextMorph>{getUserInitial()}</TextMorph>
                         </div>
                       )}
                     </div>
@@ -415,24 +464,31 @@ export default function Navbar() {
                     <span className="hidden lg:block absolute -left-2 -bottom-1 z-10 pointer-events-none">
                       <Menu09DuotoneIcon size={20} strokeWidth={2} />
                     </span>
-                  </button>
-                </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 font-switzer rounded-[14px] p-1.5 shadow-xl border border-black/[0.06] bg-white z-[60]">
-                <div className="px-3 py-2 text-xs font-normal text-muted-foreground truncate border-b border-gray-100">
-                  Signed in as<br />
-                  <span className="text-sm font-medium text-foreground truncate block">{user.email}</span>
-                </div>
-                <DropdownMenuItem asChild className="rounded-[8px] cursor-pointer text-xs font-normal py-2 px-3 mt-1 hover:bg-neutral-100">
-                  <Link href="/orders" className="cursor-pointer">
-                    My Orders
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator className="my-1" />
-                <DropdownMenuItem onClick={() => setSignOutOpen(true)} className="rounded-[8px] cursor-pointer text-red-600 text-xs font-normal py-2 px-3 hover:bg-red-50">
+                  </div>
+                }
+              >
+                <VibrantDropdownHeader
+                  label="Signed in as"
+                  value={<TextMorph>{user.email}</TextMorph>}
+                />
+                <VibrantDropdownItem
+                  href="/orders"
+                  active={pathname === '/orders'}
+                  onClick={() => setDropdownOpen(false)}
+                >
+                  My Orders
+                </VibrantDropdownItem>
+                <VibrantDropdownSeparator />
+                <VibrantDropdownItem
+                  variant="destructive"
+                  onClick={() => {
+                    setDropdownOpen(false)
+                    setSignOutOpen(true)
+                  }}
+                >
                   Sign Out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </VibrantDropdownItem>
+              </VibrantDropdown>
             </>
           )}
 
@@ -501,6 +557,7 @@ export default function Navbar() {
       
       {/* Search Dialog */}
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
-    </header>
+      </header>
+    </div>
   )
 }

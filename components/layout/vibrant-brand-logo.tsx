@@ -55,12 +55,23 @@ function getPointerDirection(e: React.PointerEvent<HTMLElement>): Direction {
     : 'bottom'
 }
 
-interface VibrantBrandLogoProps {
+export interface VibrantBrandLogoProps {
   pathname?: string
   className?: string
+  variant?: 'pill' | 'standalone'
+  iconSize?: number
+  showLabel?: boolean
 }
 
-export function VibrantBrandLogo({ pathname = '/', className }: VibrantBrandLogoProps) {
+export function VibrantBrandLogo({
+  pathname = '/',
+  className,
+  variant = 'pill',
+  iconSize,
+  showLabel = variant !== 'standalone',
+}: VibrantBrandLogoProps) {
+  const isStandalone = variant === 'standalone'
+  const iconDimension = iconSize || (isStandalone ? 32 : 24)
   const containerRef = useRef<HTMLAnchorElement>(null)
   const elementsRef = useRef<Record<string, HTMLElement | null>>({})
   const [activeLayer, setActiveLayer] = useState<ActiveLayer | null>(null)
@@ -129,8 +140,10 @@ export function VibrantBrandLogo({ pathname = '/', className }: VibrantBrandLogo
       }}
       onBlur={() => setActiveLayer(null)}
       className={cn(
-        'relative bg-[#f5f3f0] flex items-center gap-1.5 sm:gap-2.5 rounded-[10px] px-2 sm:px-3 h-10 text-sm shadow-xs border border-black/[0.03] select-none transition-transform active:scale-[0.98] z-20 shrink-0',
-        isActiveRoute ? 'text-black' : 'text-neutral-700',
+        isStandalone
+          ? 'relative inline-flex items-center justify-center rounded-[8px] p-1 select-none transition-transform active:scale-[0.98] z-20 shrink-0 text-black'
+          : 'relative bg-[#f5f3f0] flex items-center gap-1.5 sm:gap-2.5 rounded-[10px] px-2 sm:px-3 h-10 text-sm shadow-xs border border-black/[0.03] select-none transition-transform active:scale-[0.98] z-20 shrink-0',
+        !isStandalone && (isActiveRoute ? 'text-black' : 'text-neutral-700'),
         className
       )}
     >
@@ -149,24 +162,30 @@ export function VibrantBrandLogo({ pathname = '/', className }: VibrantBrandLogo
         className="inline-flex items-center justify-center relative z-10 cursor-pointer"
       >
         <CabinetIcon
-          size={24}
-          className="size-6 sm:size-[26px] text-black shrink-0 translate-y-[-0.5px]"
+          size={iconDimension}
+          className={
+            isStandalone
+              ? 'size-8 text-black shrink-0'
+              : 'size-6 sm:size-[26px] text-black shrink-0 translate-y-[-0.5px]'
+          }
           color="currentColor"
           doorColor="#939393"
         />
       </span>
 
-      {/* Pill Divider */}
-      <div className="h-4 w-px bg-black/[0.08] relative z-10" />
-
-      {/* Layer 2: Text Label */}
-      <span
-        {...registerLayer('text')}
-        onPointerEnter={() => updateActiveLayer('text')}
-        className="text-xs sm:text-sm font-medium tracking-tight relative z-10 cursor-pointer"
-      >
-        Home
-      </span>
+      {/* Pill Divider & Layer 2: Text Label (Only when showLabel is true) */}
+      {showLabel && (
+        <>
+          <div className="h-4 w-px bg-black/[0.08] relative z-10" />
+          <span
+            {...registerLayer('text')}
+            onPointerEnter={() => updateActiveLayer('text')}
+            className="text-xs sm:text-sm font-medium tracking-tight relative z-10 cursor-pointer"
+          >
+            Home
+          </span>
+        </>
+      )}
 
       {/* Directional Color Fill Overlay for Logo (Vibrant Design Replica - Black Theme) */}
       <AnimatePresence custom={direction.exit}>
@@ -191,8 +210,12 @@ export function VibrantBrandLogo({ pathname = '/', className }: VibrantBrandLogo
               style={{ left: 4, top: 3 }}
             >
               <CabinetIcon
-                size={24}
-                className="size-6 sm:size-[26px] shrink-0 translate-y-[-0.5px]"
+                size={iconDimension}
+                className={
+                  isStandalone
+                    ? 'size-8 shrink-0'
+                    : 'size-6 sm:size-[26px] shrink-0 translate-y-[-0.5px]'
+                }
                 color="#ffffff"
                 doorColor="#ffffff"
                 handleColor="#000000"

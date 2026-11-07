@@ -14,40 +14,37 @@ export interface GuestCartItem {
   addedAt: number
 }
 
+// Purge any stale guest items so unauthenticated users always have 0 cart items
 export function getGuestCart(): GuestCartItem[] {
-  if (typeof window === 'undefined') return []
-  try {
-    const raw = localStorage.getItem(GUEST_CART_KEY)
-    return raw ? JSON.parse(raw) : []
-  } catch {
-    return []
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(GUEST_CART_KEY)
+    } catch {}
+  }
+  return []
+}
+
+export function addGuestCartItem(_item: Omit<GuestCartItem, 'addedAt'>) {
+  // Guest cart disabled - user must sign in
+}
+
+export function removeGuestCartItem(_productId: string) {
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(GUEST_CART_KEY)
+    } catch {}
   }
 }
 
-export function addGuestCartItem(item: Omit<GuestCartItem, 'addedAt'>) {
-  if (typeof window === 'undefined') return
-  try {
-    const items = getGuestCart()
-    const existing = items.find((i) => i.productId === item.productId)
-    if (existing) {
-      existing.quantity += item.quantity
-    } else {
-      items.push({ ...item, addedAt: Date.now() })
-    }
-    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items))
-  } catch {}
-}
-
-export function removeGuestCartItem(productId: string) {
-  if (typeof window === 'undefined') return
-  try {
-    const items = getGuestCart().filter((i) => i.productId !== productId)
-    localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items))
-  } catch {}
+export function updateGuestCartQuantity(_productId: string, _quantity: number) {
+  // Guest cart disabled
 }
 
 export function getGuestCartCount(): number {
-  const items = getGuestCart()
-  return items.reduce((total, item) => total + item.quantity, 0)
+  if (typeof window !== 'undefined') {
+    try {
+      localStorage.removeItem(GUEST_CART_KEY)
+    } catch {}
+  }
+  return 0
 }
-

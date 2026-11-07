@@ -9,13 +9,11 @@ import ProductCard from '@/components/product/product-card'
 import ProductCardSkeleton from '@/components/product/product-card-skeleton'
 import { Product } from '@/types/product'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  VibrantDropdown,
+  VibrantDropdownItem,
+} from '@/components/ui/vibrant-dropdown'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ChevronDownIcon, Tick02Icon } from '@hugeicons/core-free-icons'
+import { ChevronDownIcon } from '@hugeicons/core-free-icons'
 import { TextMorph } from '@/components/ui/text-morph'
 
 type SortOption = 'default' | 'newest' | 'price-low' | 'price-high' | 'rating'
@@ -33,6 +31,7 @@ export default function ProductsPage() {
   const [sortedProducts, setSortedProducts] = useState<Product[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [sortBy, setSortBy] = useState<SortOption>('default')
+  const [sortOpen, setSortOpen] = useState(false)
 
   useEffect(() => {
     const fetchProducts = async () => {
@@ -146,43 +145,47 @@ export default function ProductsPage() {
               <p className="type-small-body text-gray-500 whitespace-nowrap">
                 <TextMorph>{sortedProducts.length}</TextMorph> {sortedProducts.length === 1 ? 'product' : 'products'}
               </p>
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="flex h-9 w-[150px] sm:w-[180px] items-center justify-between gap-2 rounded-[10px] border border-input bg-background px-3 py-2 text-start text-xs sm:text-sm font-normal text-foreground shadow-xs hover:bg-neutral-50 focus:border-black focus:outline-none transition-all cursor-pointer select-none"
+              <VibrantDropdown
+                isOpen={sortOpen}
+                onOpenChange={setSortOpen}
+                width={180}
+                align="end"
+                buttonWidth={180}
+                buttonHeight={36}
+                buttonRadius={10}
+                panelRadius={12}
+                gap={6}
+                layerZIndex={30}
+                closeOnScroll={true}
+                trigger={
+                  <div
+                    className="flex h-9 w-[180px] items-center justify-between gap-2 rounded-[10px] border border-input bg-background px-3 py-2 text-start text-xs sm:text-sm font-normal text-foreground shadow-xs hover:bg-neutral-50 focus:border-black focus:outline-none transition-all cursor-pointer select-none"
                     aria-label="Sort products"
                   >
                     <span className="truncate">
                       <TextMorph>{sortOptions.find((opt) => opt.value === sortBy)?.label || 'Default Order'}</TextMorph>
                     </span>
                     <HugeiconsIcon icon={ChevronDownIcon} size={15} className="text-muted-foreground shrink-0" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-[150px] sm:w-[180px] font-switzer rounded-[10px] p-1.5 shadow-xl border border-black/[0.06] bg-white z-50">
-                  {sortOptions.map((option) => {
-                    const isSelected = sortBy === option.value
-                    return (
-                      <DropdownMenuItem
-                        key={option.value}
-                        onClick={() => setSortBy(option.value)}
-                        className={`flex items-center gap-2 rounded-[8px] px-2.5 py-1.5 text-xs sm:text-sm font-normal cursor-pointer transition-colors ${
-                          isSelected
-                            ? 'bg-neutral-100 font-medium text-black'
-                            : 'hover:bg-neutral-50 text-neutral-700'
-                        }`}
-                      >
-                        <span className="w-3.5 flex items-center justify-center shrink-0">
-                          {isSelected && (
-                            <HugeiconsIcon icon={Tick02Icon} size={13} className="text-black" />
-                          )}
-                        </span>
-                        <span className="truncate">{option.label}</span>
-                      </DropdownMenuItem>
-                    )
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
+                  </div>
+                }
+              >
+                {sortOptions.map((option) => {
+                  const isSelected = sortBy === option.value
+                  return (
+                    <VibrantDropdownItem
+                      key={option.value}
+                      active={isSelected}
+                      fontWeight="normal"
+                      onClick={() => {
+                        setSortBy(option.value)
+                        setSortOpen(false)
+                      }}
+                    >
+                      {option.label}
+                    </VibrantDropdownItem>
+                  )
+                })}
+              </VibrantDropdown>
             </div>
           </div>
         </div>

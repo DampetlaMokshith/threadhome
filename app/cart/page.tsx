@@ -36,7 +36,6 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { getCartItems, updateCartItemQuantity, removeFromCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
-import { getGuestCart, removeGuestCartItem } from '@/lib/guest-cart'
 
 interface CartItem {
   _id: string
@@ -93,7 +92,7 @@ export default function CartPage() {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false)
 
   useEffect(() => {
-    // Check authentication and load cart from Supabase or guest storage
+    // Check authentication and load cart from Supabase
     const loadCart = async () => {
       try {
         const supabase = createClient()
@@ -101,21 +100,7 @@ export default function CartPage() {
         
         if (!user) {
           setIsAuthenticated(false)
-          const guestItems = getGuestCart()
-          const transformedItems: CartItem[] = guestItems.map(item => ({
-            _id: item.productId,
-            id: item.productId,
-            product_id: item.productId,
-            variant_id: item.variantId,
-            title: item.title,
-            price: item.price,
-            compareAtPrice: item.compareAtPrice,
-            compare_at_price: item.compareAtPrice,
-            image: item.image,
-            quantity: item.quantity,
-            brand: item.brand
-          }))
-          setCartItems(transformedItems)
+          setCartItems([])
           setIsLoading(false)
           return
         }
@@ -206,8 +191,6 @@ export default function CartPage() {
     try {
       if (isAuthenticated) {
         await removeFromCart(itemToRemove._id)
-      } else {
-        removeGuestCartItem(itemToRemove._id)
       }
       
       const updatedCart = cartItems.filter(item => item._id !== itemToRemove._id)

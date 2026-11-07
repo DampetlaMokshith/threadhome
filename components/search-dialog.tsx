@@ -224,12 +224,15 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [open, onOpenChange])
 
-  // Reset state on close
+  // Reset state on close after exit animation completes to prevent content jump
   useEffect(() => {
     if (!open) {
-      setSearchQuery('')
-      setSearchResults([])
-      setSelectedIndex(0)
+      const timer = setTimeout(() => {
+        setSearchQuery('')
+        setSearchResults([])
+        setSelectedIndex(0)
+      }, 260)
+      return () => clearTimeout(timer)
     }
   }, [open])
 
@@ -265,7 +268,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   return (
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-[100] flex justify-center items-start pt-2 sm:pt-3 px-3 sm:px-4 font-switzer select-none">
+        <div className="fixed inset-0 w-screen h-screen z-[100] flex justify-center items-start pt-2 sm:pt-3 px-3 sm:px-4 font-switzer select-none">
           {/* Backdrop Layer with subtle fade (CueDesign .sv-layer) */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -273,17 +276,34 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             onClick={() => onOpenChange(false)}
-            className="fixed inset-0 bg-black/25 backdrop-blur-[2px]"
+            className="fixed inset-0 w-screen h-screen bg-black/25 backdrop-blur-[2px]"
             aria-hidden="true"
           />
 
-          {/* Floating Panel (CueDesign .sv-panel Replica) */}
+          {/* Floating Panel (CueDesign .sv-panel Replica with bidirectional expanding & contracting clip-path) */}
           <motion.div
             ref={panelRef}
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -8 }}
-            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            initial={{
+              opacity: 0.5,
+              clipPath: 'inset(0% 28% 88% 28% round 24px)',
+            }}
+            animate={{
+              opacity: 1,
+              clipPath: 'inset(0% 0% 0% 0% round 22px)',
+              transition: {
+                duration: 0.26,
+                ease: [0.22, 1, 0.36, 1],
+              },
+            }}
+            exit={{
+              opacity: 0,
+              clipPath: 'inset(0% 28% 88% 28% round 24px)',
+              transition: {
+                duration: 0.22,
+                ease: [0.22, 1, 0.36, 1],
+              },
+            }}
+            style={{ transformOrigin: '50% 0' }}
             className="relative z-10 w-full max-w-[540px] max-h-[calc(100vh-24px)] flex flex-col rounded-[22px] bg-white shadow-[0_22px_60px_rgba(23,24,26,0.18),0_0_0_1px_rgba(23,24,26,0.08)] overflow-hidden"
             role="dialog"
             aria-modal="true"
