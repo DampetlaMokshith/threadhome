@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
-import { Skiper30 } from '@/components/ui/skiper-ui/skiper30'
+import { ProductInfiniteCanvas } from '@/components/home/product-infinite-canvas'
 import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
 import { MailAtSignIcon } from '@/components/icons/mail-at-sign-icon'
@@ -109,7 +109,13 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
       return
     }
     setEmailError(null)
-    toast.success('Thank you for subscribing to ThreadHome!')
+    toast.success('Thank you for subscribing!', {
+      description: 'Exclusive home appliance deals and updates are headed your way.',
+      action: {
+        label: 'Browse Products',
+        onClick: () => { window.location.href = '/products' },
+      },
+    })
     setEmail('')
   }
 
@@ -123,19 +129,8 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
   return (
     <footer className="bg-white text-foreground font-switzer overflow-hidden">
-      {/* Product Images Catalog Section - Only shown on homepage */}
-      {showProductCatalog && (
-        <div className="relative">
-          <div className="text-center py-12">
-            <h2 className="type-h2 text-foreground font-medium">
-              Product Images Catalog
-            </h2>
-          </div>
-          <div className="relative">
-            <Skiper30 />
-          </div>
-        </div>
-      )}
+      {/* Product Images Catalog Section - useLayouts Infinite Canvas Replica */}
+      {showProductCatalog && <ProductInfiniteCanvas />}
 
       {/* Top CTA Banner */}
       <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-16 sm:pt-20 lg:pt-24 pb-6 sm:pb-8">

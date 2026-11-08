@@ -100,7 +100,12 @@ interface ProductSectionsProps {
 }
 
 export function ProductSections({ product, productImage }: ProductSectionsProps) {
-  const [activeTab, setActiveTab] = useState('features')
+  const hasFeatures = Boolean(product.features && product.features.length > 0)
+  const hasSpecs = Boolean(product.specifications && product.specifications.length > 0)
+  const hasFaqs = Boolean(product.faqs && product.faqs.some(faq => faq?.question?.trim() && faq?.answer?.trim()))
+
+  const initialTab = hasFeatures ? 'features' : hasSpecs ? 'specs' : 'reviews'
+  const [activeTab, setActiveTab] = useState(initialTab)
   const [writeReviewOpen, setWriteReviewOpen] = useState(false)
   const [user, setUser] = useState<User | null>(null)
   const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null)
@@ -139,6 +144,10 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
     if (!user) {
       toast.error('Please sign in to write a review', {
         description: 'You need to be logged in to submit a review.',
+        action: {
+          label: 'Sign In',
+          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+        },
       })
       return
     }
@@ -158,7 +167,12 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
   const handleDeleteReviewClick = (reviewId: string) => {
     if (!user) {
-      toast.error('Please sign in to delete reviews')
+      toast.error('Please sign in to delete reviews', {
+        action: {
+          label: 'Sign In',
+          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+        },
+      })
       return
     }
     setReviewToDelete(reviewId)
@@ -189,7 +203,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         throw new Error(data.error || 'Failed to delete review')
       }
 
-      toast.success('Review deleted successfully')
+      toast.success('Review Remoed successfully')
       
       // Reload page to show updated reviews
       setTimeout(() => {
@@ -218,17 +232,26 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
   // Build tabs array based on available content
   const tabs = useMemo(() => {
     const tabsList: Array<{ id: string; label: string }> = []
-    if (product.features && product.features.length > 0) {
+    if (hasFeatures) {
       tabsList.push({ id: 'features', label: 'Features' })
     }
-    if (product.specifications && product.specifications.length > 0) {
+    if (hasSpecs) {
       tabsList.push({ id: 'specs', label: 'Specifications' })
     }
     tabsList.push({ id: 'reviews', label: 'Reviews' })
-    tabsList.push({ id: 'faqs', label: 'FAQs' })
+    if (hasFaqs) {
+      tabsList.push({ id: 'faqs', label: 'FAQs' })
+    }
     tabsList.push({ id: 'support', label: 'Support' })
     return tabsList
-  }, [product.features, product.specifications])
+  }, [hasFeatures, hasSpecs, hasFaqs])
+
+  // Sync activeTab if the current tab is not in the updated tabs list
+  useEffect(() => {
+    if (tabs.length > 0 && !tabs.some(tab => tab.id === activeTabRef.current)) {
+      setActiveTabIfChanged(tabs[0].id)
+    }
+  }, [tabs, setActiveTabIfChanged])
 
   // Precision scroll spy: tracks the section currently crossing the viewing line below sticky headers
   useEffect(() => {
@@ -700,11 +723,11 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         </section>
 
         {/* FAQs Section */}
-        {product.faqs && product.faqs.length > 0 && (
+        {hasFaqs && (
           <section id="faqs" className="scroll-mt-[160px]">
             <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">FAQs</h2>
             <Accordion type="single" collapsible className="w-full space-y-4">
-              {product.faqs.filter(faq => faq && faq.question && faq.answer).map((faq, index) => (
+              {product.faqs?.filter(faq => faq && faq.question && faq.answer).map((faq, index) => (
                 <AccordionItem
                   key={index}
                   value={`item-${index}`}
@@ -725,14 +748,14 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         {/* Support Section */}
         <section id="support" className="scroll-mt-[160px]">
           <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Support</h2>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-12 items-center">
-            {/* Left Side - Connect Component */}
-            <div className="flex items-center justify-center md:justify-start lg:pr-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Side - Worldwide Assistance & Dither Map */}
+            <div className="lg:col-span-7 xl:col-span-8 w-full">
               <Connect />
             </div>
 
             {/* Right Side - Book Component */}
-            <div className="flex items-center justify-center md:justify-end lg:pl-8">
+            <div className="lg:col-span-5 xl:col-span-4 flex items-center justify-center lg:justify-end lg:pt-14 xl:pt-16">
               <Book 
                 title="Product Manual & Documentation" 
                 variant="simple"

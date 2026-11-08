@@ -1,17 +1,16 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { FavouriteIcon, ShoppingCart01Icon, StarIcon } from '@hugeicons/core-free-icons'
+import { FavouriteIcon, ShoppingCart01Icon, StarIcon, Delete02Icon } from '@hugeicons/core-free-icons'
 import { Badge } from '@/components/ui/badge'
 import { TextMorph } from '@/components/ui/text-morph'
 import { Product } from '@/types/product'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -19,6 +18,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import HoldButton from '@/components/HoldButton'
 import { toast } from 'sonner'
 import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
 import { addToCart } from '@/lib/supabase/cart'
@@ -40,6 +40,7 @@ export default function ProductCard({
   isInWishlist = false 
 }: ProductCardProps) {
   const pathname = usePathname()
+  const router = useRouter()
   const { triggerFlight } = useWishlistFlight()
   const imageContainerRef = useRef<HTMLDivElement>(null)
   const [isWishlisted, setIsWishlisted] = useState(isInWishlist)
@@ -162,7 +163,13 @@ export default function ProductCard({
       
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('wishlistUpdated'))
-      toast.success('Added to wishlist')
+      toast.success('Added to wishlist', {
+        description: `${product.title.length > 28 ? product.title.slice(0, 28) + '...' : product.title} saved`,
+        action: {
+          label: 'View Wishlist',
+          onClick: () => router.push('/wishlist'),
+        },
+      })
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('❌ Error updating wishlist:', error)
       setIsWishlisted(false)
@@ -187,12 +194,16 @@ export default function ProductCard({
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('wishlistUpdated'))
       
-      const truncatedTitle = product.title.length > 40 
-        ? product.title.substring(0, 40) + '...' 
+      const truncatedTitle = product.title.length > 28 
+        ? product.title.substring(0, 28) + '...' 
         : product.title
       
       toast.success('Removed from wishlist', {
-        description: `${truncatedTitle} removed from wishlist`,
+        description: `${truncatedTitle} removed`,
+        action: {
+          label: 'View Wishlist',
+          onClick: () => router.push('/wishlist'),
+        },
       })
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('Error removing from wishlist:', error)
@@ -259,7 +270,13 @@ export default function ProductCard({
 
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('cartUpdated'))
-      toast.success('Added to cart')
+      toast.success('Added to cart', {
+        description: `${product.title.length > 28 ? product.title.slice(0, 28) + '...' : product.title} added`,
+        action: {
+          label: 'View Cart',
+          onClick: () => router.push('/cart'),
+        },
+      })
       onAddToCart?.(product._id)
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('❌ Error adding to cart:', error)
@@ -445,16 +462,43 @@ export default function ProductCard({
               {' '}from wishlist?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={cancelRemoveFromWishlist}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmRemoveFromWishlist}
-              className="bg-red-600 hover:bg-red-700"
+          <AlertDialogFooter className="grid grid-cols-2 gap-3 mt-4 w-full">
+            <AlertDialogCancel 
+              onClick={cancelRemoveFromWishlist}
+              className="w-full rounded-[14px] border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-medium h-11 text-[15px] transition-colors"
             >
-              Remove
-            </AlertDialogAction>
+              Close
+            </AlertDialogCancel>
+            <HoldButton
+              doneLabel="Removed"
+              backgroundColor="#27272a"
+              fillColor="#ef4444"
+              textColor="#f5f5f5"
+              fillTextColor="#ffffff"
+              size="md"
+              radius={14}
+              fillDirection="right"
+              holdTime={2000}
+              releaseTime={200}
+              pressScale={0.97}
+              wave
+              waveAmplitude={6}
+              glow
+              resetAfter={1200}
+              icon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              doneIcon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              onHold={() => {
+                setTimeout(() => {
+                  confirmRemoveFromWishlist()
+                }, 350)
+              }}
+              onTap={() => {
+                toast.info('Press and hold to remove from wishlist')
+              }}
+              className="w-full"
+            >
+              Hold to remove
+            </HoldButton>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

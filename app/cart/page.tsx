@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import Image from 'next/image'
@@ -10,20 +10,28 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Delete02Icon,
   ArrowLeft01Icon,
-  ArrowRight01Icon,
-  ChevronDownIcon,
   ChevronUpIcon,
   ShoppingBag01Icon,
-  ShoppingBasketSecure01Icon,
+  CreditCardIcon,
+  Cancel01Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { QuantityStepperButton } from '@/components/ui/quantity-stepper-button'
 import { TextMorph } from '@/components/ui/text-morph'
-import { Separator } from '@/components/ui/separator'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import HoldButton from '@/components/HoldButton'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -34,7 +42,7 @@ import {
 import { OrderSuccessDialog } from '@/components/cart/order-success-dialog'
 import Link from 'next/link'
 import { toast } from 'sonner'
-import { getCartItems, updateCartItemQuantity, removeFromCart } from '@/lib/supabase/cart'
+import { getCartItems, updateCartItemQuantity, removeFromCart, addToCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
 
 interface CartItem {
@@ -82,13 +90,13 @@ function CheckoutSuccessHandler({
 }
 
 export default function CartPage() {
+  const router = useRouter()
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [itemToRemove, setItemToRemove] = useState<CartItem | null>(null)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
   const [isCheckingOut, setIsCheckingOut] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [isSummaryExpanded, setIsSummaryExpanded] = useState(false)
   const [showSuccessDialog, setShowSuccessDialog] = useState(false)
 
   useEffect(() => {
@@ -188,6 +196,7 @@ export default function CartPage() {
   const confirmRemove = async () => {
     if (!itemToRemove) return
 
+    const backupItem = { ...itemToRemove }
     try {
       if (isAuthenticated) {
         await removeFromCart(itemToRemove._id)
@@ -199,12 +208,36 @@ export default function CartPage() {
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('cartUpdated'))
       
-      const truncatedTitle = itemToRemove.title.length > 40
-        ? itemToRemove.title.substring(0, 40) + '...'
+      const truncatedTitle = itemToRemove.title.length > 32
+        ? itemToRemove.title.substring(0, 32) + '...'
         : itemToRemove.title
       
       toast.success('Removed from cart', {
-        description: `${truncatedTitle} removed from cart`,
+        description: `${truncatedTitle} removed`,
+        action: {
+          label: 'Undo',
+          onClick: async () => {
+            try {
+              const prodId = backupItem.product_id || backupItem._id
+              if (isAuthenticated && prodId) {
+                await addToCart({
+                  product_id: prodId,
+                  variant_id: backupItem.variant_id || '',
+                  title: backupItem.title,
+                  price: backupItem.price,
+                  compare_at_price: backupItem.compareAtPrice,
+                  image: backupItem.image || '',
+                  quantity: backupItem.quantity,
+                  brand: backupItem.brand || '',
+                })
+              }
+              window.dispatchEvent(new Event('cartUpdated'))
+              toast.success('Restored to cart')
+            } catch {
+              toast.error('Failed to restore item')
+            }
+          },
+        },
       })
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('Error removing from cart:', error)
@@ -217,7 +250,13 @@ export default function CartPage() {
 
   const handleCheckout = async () => {
     if (cartItems.length === 0) {
-      toast.error('Your cart is empty')
+      toast.error('Your cart is empty', {
+        description: 'Add items to your cart before checking out',
+        action: {
+          label: 'Browse Products',
+          onClick: () => router.push('/products'),
+        },
+      })
       return
     }
 
@@ -348,9 +387,9 @@ export default function CartPage() {
             </motion.div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Left Side - Cart Items (Scrollable) */}
+              {/* Left Side - Cart Items (Scrollable with page scrollbar) */}
               <div className="lg:col-span-2 mb-32 lg:mb-0">
-                <ScrollArea className="h-auto lg:h-[calc(100vh-12rem)] lg:pr-4">
+                <div className="overflow-y-auto h-auto lg:h-[calc(100vh-12rem)] lg:pr-4">
                   <div className="space-y-4">
                     {cartItems.map((item, index) => (
                       <motion.div
@@ -358,74 +397,147 @@ export default function CartPage() {
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25, delay: index * 0.04 }}
-                        className="rounded-[24px] border border-neutral-200/80 bg-white p-4 sm:p-5 shadow-xs hover:border-neutral-300 transition-all duration-150 flex flex-col sm:flex-row gap-4 sm:gap-5"
+                        className="rounded-[20px] sm:rounded-[24px] bg-white p-3.5 sm:p-5 shadow-xs transition-all duration-150"
                       >
-                        {/* Product Image */}
-                        <Link
-                          href={item.product_id ? `/products/${item.product_id}` : '#'}
-                          className="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 bg-neutral-100 rounded-[10px] overflow-hidden border border-neutral-200/60 block"
-                        >
-                          <Image
-                            src={item.image || '/placeholder.png'}
-                            alt={item.title}
-                            fill
-                            sizes="(max-width: 640px) 96px, 112px"
-                            className="object-cover"
-                          />
-                        </Link>
-
-                        {/* Product Details & Stepper */}
-                        <div className="flex-1 flex flex-col justify-between min-w-0">
-                          <div>
-                            <Link
-                              href={item.product_id ? `/products/${item.product_id}` : '#'}
-                              className="block"
-                            >
-                              <h3 className="text-base sm:text-lg font-medium text-neutral-900 line-clamp-2 leading-snug tracking-tight mb-1">
-                                {item.title}
-                              </h3>
-                            </Link>
-                            {item.brand && (
-                              <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-                                {item.brand}
-                              </p>
-                            )}
-                          </div>
-
-                          {/* Quantity Controls */}
-                          <div className="flex items-center gap-3 mt-3">
-                            <QuantityStepperButton
-                              value={item.quantity}
-                              min={1}
-                              max={99}
-                              size="sm"
-                              onChange={(newQty) => updateQuantity(item._id, newQty)}
+                        {/* Mobile Card Layout (< sm): Compact, neat, ergonomic side-by-side arrangement */}
+                        <div className="flex sm:hidden gap-3.5 items-start">
+                          {/* Product Image */}
+                          <Link
+                            href={item.product_id ? `/products/${item.product_id}` : '#'}
+                            className="relative w-24 h-24 flex-shrink-0 bg-neutral-100 rounded-[14px] overflow-hidden block"
+                          >
+                            <Image
+                              src={item.image || '/placeholder.png'}
+                              alt={item.title}
+                              fill
+                              sizes="96px"
+                              className="object-cover"
                             />
+                          </Link>
+
+                          {/* Product Content Column */}
+                          <div className="flex-1 min-w-0 flex flex-col justify-between min-h-[96px]">
+                            {/* Title, Brand & Delete */}
+                            <div>
+                              <div className="flex items-start justify-between gap-1.5">
+                                <Link
+                                  href={item.product_id ? `/products/${item.product_id}` : '#'}
+                                  className="block flex-1 min-w-0"
+                                >
+                                  <h3 className="text-[14px] font-medium text-neutral-900 line-clamp-2 leading-[1.3] tracking-tight">
+                                    {item.title}
+                                  </h3>
+                                </Link>
+                                <button
+                                  onClick={() => removeItem(item._id)}
+                                  className="text-neutral-400 hover:text-red-600 p-1 -mr-1 -mt-0.5 rounded-lg active:scale-90 hover:bg-red-50/80 transition-all duration-150 shrink-0"
+                                  aria-label="Remove item"
+                                >
+                                  <HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />
+                                </button>
+                              </div>
+
+                              {item.brand && (
+                                <p className="text-[10px] font-medium uppercase tracking-wider text-neutral-400 mt-1">
+                                  {item.brand}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* Stepper & Price footer row */}
+                            <div className="flex items-end justify-between gap-2 mt-2.5 pt-2 border-t border-neutral-100/80">
+                              <QuantityStepperButton
+                                value={item.quantity}
+                                min={1}
+                                max={99}
+                                size="sm"
+                                onChange={(newQty) => updateQuantity(item._id, newQty)}
+                              />
+
+                              <div className="text-right shrink-0">
+                                <p className="text-[15px] font-semibold text-neutral-900 tracking-tight tabular-nums leading-none">
+                                  <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                                </p>
+                                {item.compareAtPrice && item.compareAtPrice > item.price && (
+                                  <p className="text-[11px] text-neutral-400 line-through tabular-nums font-normal mt-0.5">
+                                    <TextMorph>₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                                  </p>
+                                )}
+                                <p className="text-[9px] text-neutral-400 font-normal mt-0.5">*Incl. of all taxes</p>
+                              </div>
+                            </div>
                           </div>
                         </div>
 
-                        {/* Price and Remove */}
-                        <div className="flex sm:flex-col items-center sm:items-end justify-between pt-2 sm:pt-0 border-t sm:border-t-0 border-neutral-100">
-                          <div className="text-left sm:text-right">
-                            <p className="text-lg sm:text-xl font-medium text-neutral-900 tracking-tight tabular-nums">
-                              <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
-                            </p>
-                            {item.compareAtPrice && item.compareAtPrice > item.price && (
-                              <p className="text-xs sm:text-sm text-neutral-400 line-through tabular-nums font-normal">
-                                <TextMorph>₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}</TextMorph>
-                              </p>
-                            )}
-                            <p className="text-[11px] text-neutral-500 font-normal mt-0.5">*Incl. of all taxes</p>
+                        {/* Desktop Card Layout (>= sm): 100% Untouched */}
+                        <div className="hidden sm:flex sm:flex-row gap-5">
+                          {/* Product Image */}
+                          <Link
+                            href={item.product_id ? `/products/${item.product_id}` : '#'}
+                            className="relative w-28 h-28 flex-shrink-0 bg-neutral-100 rounded-[10px] overflow-hidden block"
+                          >
+                            <Image
+                              src={item.image || '/placeholder.png'}
+                              alt={item.title}
+                              fill
+                              sizes="112px"
+                              className="object-cover"
+                            />
+                          </Link>
+
+                          {/* Product Details & Stepper */}
+                          <div className="flex-1 flex flex-col justify-between min-w-0">
+                            <div>
+                              <Link
+                                href={item.product_id ? `/products/${item.product_id}` : '#'}
+                                className="block"
+                              >
+                                <h3 className="text-base sm:text-lg font-medium text-neutral-900 line-clamp-2 leading-snug tracking-tight mb-1">
+                                  {item.title}
+                                </h3>
+                              </Link>
+                              {item.brand && (
+                                <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+                                  {item.brand}
+                                </p>
+                              )}
+                            </div>
+
+                            {/* Quantity Controls */}
+                            <div className="flex items-center gap-3 mt-3">
+                              <QuantityStepperButton
+                                value={item.quantity}
+                                min={1}
+                                max={99}
+                                size="sm"
+                                onChange={(newQty) => updateQuantity(item._id, newQty)}
+                              />
+                            </div>
                           </div>
 
-                          <button
-                            onClick={() => removeItem(item._id)}
-                            className="text-neutral-400 hover:text-red-600 flex items-center gap-1.5 text-xs font-medium rounded-lg px-2 py-1.5 -mr-1 hover:bg-red-50/80 active:scale-95 transition-all duration-150"
-                            aria-label="Remove item"
-                          >
-                            <HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />
-                            <span>Remove</span>
-                          </button>
+                          {/* Price and Remove */}
+                          <div className="flex flex-col items-end justify-between">
+                            <div className="text-right">
+                              <p className="text-lg sm:text-xl font-medium text-neutral-900 tracking-tight tabular-nums">
+                                <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                              </p>
+                              {item.compareAtPrice && item.compareAtPrice > item.price && (
+                                <p className="text-xs sm:text-sm text-neutral-400 line-through tabular-nums font-normal">
+                                  <TextMorph>₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                                </p>
+                              )}
+                              <p className="text-[11px] text-neutral-500 font-normal mt-0.5">*Incl. of all taxes</p>
+                            </div>
+
+                            <button
+                              onClick={() => removeItem(item._id)}
+                              className="text-neutral-400 hover:text-red-600 flex items-center gap-1.5 text-xs font-medium rounded-lg px-2 py-1.5 -mr-1 hover:bg-red-50/80 active:scale-95 transition-all duration-150"
+                              aria-label="Remove item"
+                            >
+                              <HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />
+                              <span>Remove</span>
+                            </button>
+                          </div>
                         </div>
                       </motion.div>
                     ))}
@@ -434,14 +546,14 @@ export default function CartPage() {
                     <Link href="/products" className="block pt-2">
                       <Button 
                         variant="outline" 
-                        className="w-full rounded-xl py-5 text-sm font-medium border-neutral-200 text-neutral-800 hover:bg-neutral-50 hover:text-neutral-900 active:scale-[0.99] transition-all"
+                        className="w-full rounded-[10px] py-5 text-sm font-medium border-neutral-200 text-neutral-800 hover:bg-neutral-50 hover:text-neutral-900 active:scale-[0.99] transition-all"
                       >
                         <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
                         Continue Shopping
                       </Button>
                     </Link>
                   </div>
-                </ScrollArea>
+                </div>
               </div>
 
               {/* Right Side - Order Summary (Desktop) */}
@@ -450,40 +562,40 @@ export default function CartPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3, delay: 0.15 }}
-                  className="rounded-[24px] border border-neutral-200/80 bg-white p-6 shadow-xs sticky top-24"
+                  className="rounded-[10px] border border-neutral-200/80 bg-white p-6 shadow-xs sticky top-24"
                 >
                   <h2 className="text-xl font-medium tracking-tight text-neutral-900 mb-5">
                     Order Summary
                   </h2>
 
                   {/* Product Overview */}
-                  <div className="mb-5">
+                  <div className="mb-4">
                     <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-3">
                       Products
                     </h3>
-                    <ScrollArea className="max-h-56 pr-2">
-                    <div className="space-y-3 divide-y divide-neutral-100">
+                    <ScrollArea className="max-h-64 pr-2">
+                    <div>
                       {cartItems.map((item) => (
-                        <div key={item._id} className="pt-2.5 first:pt-0 flex items-center gap-3">
-                          <div className="relative size-11 rounded-lg bg-neutral-100 overflow-hidden border border-neutral-200/60 shrink-0">
+                        <div key={item._id} className="py-3.5 first:pt-0 border-b border-dashed border-neutral-200 flex items-start gap-3">
+                          <div className="relative size-12 rounded-xl bg-neutral-100 overflow-hidden shrink-0">
                             <Image
                               src={item.image || '/placeholder.png'}
                               alt={item.title}
                               fill
-                              sizes="44px"
+                              sizes="48px"
                               className="object-cover"
                             />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className="text-sm text-neutral-800 leading-snug truncate">
+                            <p className="text-sm font-medium text-neutral-800 leading-snug break-words">
                               {item.title}
                             </p>
-                            <div className="flex items-center justify-between mt-1 text-xs text-neutral-500">
-                              <span className="tabular-nums">
-                                × {item.quantity} 
+                            <div className="flex items-center justify-between mt-1.5 text-xs text-neutral-500">
+                              <span className="tabular-nums font-normal">
+                                X {item.quantity} 
                               </span>
                               <span className="text-sm font-medium text-neutral-900 tabular-nums">
-                                <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                                <TextMorph> - ₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
                               </span>
                             </div>
                           </div>
@@ -493,9 +605,7 @@ export default function CartPage() {
                     </ScrollArea>
                   </div>
 
-                  <Separator className="my-4 bg-neutral-100" />
-
-                  <div className="space-y-3.5 mb-6">
+                  <div className="space-y-3 pt-1 mb-6">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-neutral-600">
                         Subtotal (<TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'})
@@ -512,9 +622,9 @@ export default function CartPage() {
                       </span>
                     </div>
 
-                    <Separator className="my-3 bg-neutral-100" />
+                    <div className="border-t border-dashed border-neutral-200 my-3.5" />
 
-                    <div className="flex items-baseline justify-between pt-1">
+                    <div className="flex items-baseline justify-between pt-0.5">
                       <span className="text-base font-medium text-neutral-900">Total</span>
                       <div className="text-right">
                         <div className="text-2xl font-medium tracking-tight text-neutral-900 tabular-nums">
@@ -527,98 +637,147 @@ export default function CartPage() {
                     </div>
                   </div>
 
-                  {/* Checkout Button */}
-                  <Button 
-                    onClick={handleCheckout}
+                  {/* Hold to Pay Checkout Button */}
+                  <HoldButton
+                    doneLabel="Paid"
+                    backgroundColor="#27272a"
+                    fillColor="#5227ff"
+                    textColor="#f5f5f5"
+                    fillTextColor="#ffffff"
+                    size="md"
+                    radius={14}
+                    fillDirection="right"
+                    holdTime={2000}
+                    releaseTime={200}
+                    pressScale={0.97}
+                    wave={false}
+                    glow={false}
+                    resetAfter={1200}
                     disabled={isCheckingOut}
-                    className="w-full rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 py-6 text-sm font-medium tracking-wide uppercase shadow-sm hover:shadow active:scale-[0.99] transition-all flex items-center justify-center gap-2"
+                    icon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
+                    doneIcon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
+                    onHold={handleCheckout}
+                    onTap={() => {
+                      toast.info('Press and hold to pay')
+                    }}
+                    className="w-full"
                   >
-                    <span>{isCheckingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}</span>
-                    <HugeiconsIcon icon={ArrowRight01Icon} className="h-4 w-4 translate-x-[0.5px]" />
-                  </Button>
+                    Hold to pay
+                  </HoldButton>
 
                   <div className="mt-3 text-xs text-center text-neutral-500 px-2 leading-relaxed">
                     You will be redirected to Shopify to complete your purchase securely.
                   </div>
 
-                  <div className="mt-4 flex items-center justify-center gap-2 rounded-lg bg-neutral-50 py-2.5 px-3 border border-neutral-200/60 text-xs font-medium text-neutral-600">
-                    <HugeiconsIcon icon={ShoppingBasketSecure01Icon} className="h-4 w-4 text-emerald-600 shrink-0" />
-                    <span>Secure Encrypted Checkout</span>
-                  </div>
+                
                 </motion.div>
               </div>
 
-              {/* Mobile Fixed Bottom Order Summary */}
-              <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-neutral-200 z-50 rounded-t-2xl shadow-xl">
-                {/* Collapsed Header */}
-                <div 
-                  className="p-4 cursor-pointer"
-                  onClick={() => setIsSummaryExpanded(!isSummaryExpanded)}
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <h2 className="text-base font-medium text-neutral-900">Order Summary</h2>
-                      <p className="text-xs text-neutral-500 tabular-nums">
-                        <TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'} • <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
-                      </p>
-                    </div>
-                    <button className="p-1 rounded-md hover:bg-neutral-100 text-neutral-700 transition-colors">
-                      {isSummaryExpanded ? (
-                        <HugeiconsIcon icon={ChevronDownIcon} className="h-5 w-5" />
-                      ) : (
-                        <HugeiconsIcon icon={ChevronUpIcon} className="h-5 w-5" />
-                      )}
-                    </button>
-                  </div>
-                  
-                  {/* Checkout Button Always Visible */}
-                  <Button 
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      handleCheckout()
-                    }}
-                    disabled={isCheckingOut}
-                    className="w-full rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 py-6 text-sm font-medium tracking-wide uppercase shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>{isCheckingOut ? 'PROCESSING...' : 'PROCEED TO CHECKOUT'}</span>
-                    <HugeiconsIcon icon={ArrowRight01Icon} className="h-4 w-4 translate-x-[0.5px]" />
-                  </Button>
-                </div>
+              {/* Mobile Fixed Bottom Summary Bar with Drawer */}
+              <div className="lg:hidden">
+                <Drawer>
+                  {/* Persistent Mobile Bottom Action Bar */}
+                  <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-40 px-4 py-3 shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
+                    <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
+                      <DrawerTrigger asChild>
+                        <button
+                          type="button"
+                          className="flex flex-col text-left cursor-pointer group py-0.5 focus:outline-none"
+                          aria-label="Open order summary drawer"
+                        >
+                          <span className="text-[11px] font-medium text-neutral-500 uppercase tracking-wider flex items-center gap-1">
+                            <span>Summary</span>
+                            <HugeiconsIcon
+                              icon={ChevronUpIcon}
+                              className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-900 transition-transform group-hover:-translate-y-0.5"
+                            />
+                          </span>
+                          <span className="text-base sm:text-lg font-medium text-neutral-900 tabular-nums">
+                            ₹{subtotal.toLocaleString('en-IN')}
+                          </span>
+                        </button>
+                      </DrawerTrigger>
 
-                {/* Expandable Details */}
-                <AnimatePresence>
-                  {isSummaryExpanded && (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.25 }}
-                      className="overflow-hidden"
-                    >
-                      <ScrollArea className="max-h-[60vh]">
-                        <div className="px-4 pb-4">
-                        {/* Product Overview */}
-                        <div className="mb-4">
-                          <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-2.5">Products</h3>
-                          <div className="space-y-3 divide-y divide-neutral-100">
+                      <div className="flex-1 max-w-[200px]">
+                        <HoldButton
+                          doneLabel="Paid"
+                          backgroundColor="#27272a"
+                          fillColor="#5227ff"
+                          textColor="#f5f5f5"
+                          fillTextColor="#ffffff"
+                          size="md"
+                          radius={14}
+                          fillDirection="right"
+                          holdTime={2000}
+                          releaseTime={200}
+                          pressScale={0.97}
+                          wave={false}
+                          glow={false}
+                          resetAfter={1200}
+                          disabled={isCheckingOut}
+                          icon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
+                          doneIcon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
+                          onHold={handleCheckout}
+                          onTap={() => {
+                            toast.info('Press and hold to pay')
+                          }}
+                          className="w-full"
+                        >
+                          Hold to pay
+                        </HoldButton>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Drawer Content */}
+                  <DrawerContent className="max-h-[85vh] bg-white rounded-t-[24px]">
+                    <div className="mx-auto w-full max-w-lg flex flex-col max-h-[85vh]">
+                      <DrawerHeader className="text-left pb-3 pt-4 px-5 border-b border-neutral-100 flex-shrink-0">
+                        <div className="flex items-center justify-between">
+                          <DrawerTitle className="text-lg font-medium tracking-tight text-neutral-900">
+                            Order Summary
+                          </DrawerTitle>
+                          <DrawerClose asChild>
+                            <button
+                              type="button"
+                              className="p-1 rounded-full text-neutral-400 hover:text-neutral-800 hover:bg-neutral-100 transition-colors"
+                              aria-label="Close summary"
+                            >
+                              <HugeiconsIcon icon={Cancel01Icon} className="h-5 w-5" />
+                            </button>
+                          </DrawerClose>
+                        </div>
+                        <DrawerDescription className="text-xs text-neutral-500">
+                          {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} in your cart
+                        </DrawerDescription>
+                      </DrawerHeader>
+
+                      {/* Scrollable Products & Breakdown */}
+                      <div className="overflow-y-auto px-5 py-4 space-y-4 flex-1">
+                        {/* Products List */}
+                        <div>
+                          <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-3">
+                            Products
+                          </h3>
+                          <div>
                             {cartItems.map((item) => (
-                              <div key={item._id} className="pt-2.5 first:pt-0 flex items-center gap-3">
-                                <div className="relative size-11 rounded-lg bg-neutral-100 overflow-hidden border border-neutral-200/60 shrink-0">
+                              <div key={item._id} className="py-3.5 first:pt-0 border-b border-dashed border-neutral-200 flex items-start gap-3">
+                                <div className="relative size-12 rounded-xl bg-neutral-100 overflow-hidden shrink-0">
                                   <Image
                                     src={item.image || '/placeholder.png'}
                                     alt={item.title}
                                     fill
-                                    sizes="44px"
+                                    sizes="48px"
                                     className="object-cover"
                                   />
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <p className="text-sm text-neutral-800 leading-snug truncate">
+                                  <p className="text-sm font-medium text-neutral-800 leading-snug break-words">
                                     {item.title}
                                   </p>
-                                  <div className="flex items-center justify-between mt-1 text-xs text-neutral-500">
-                                    <span className="tabular-nums">
-                                      × {item.quantity} {item.quantity === 1 ? '(1 item)' : `(${item.quantity} items)`}
+                                  <div className="flex items-center justify-between mt-1.5 text-xs text-neutral-500">
+                                    <span className="tabular-nums font-normal">
+                                      × {item.quantity}
                                     </span>
                                     <span className="text-sm font-medium text-neutral-900 tabular-nums">
                                       <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
@@ -630,43 +789,76 @@ export default function CartPage() {
                           </div>
                         </div>
 
-                        <Separator className="my-3 bg-neutral-100" />
-
-                        <div className="space-y-2.5">
-                          <div className="flex justify-between text-sm text-neutral-600">
-                            <span>Subtotal (<TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'})</span>
-                            <span className="font-medium text-neutral-900 tabular-nums"><TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph></span>
+                        {/* Pricing Breakdown */}
+                        <div className="space-y-3 pt-1">
+                          <div className="flex items-center justify-between text-sm text-neutral-600">
+                            <span>Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>
+                            <span className="font-medium text-neutral-900 tabular-nums">
+                              <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
+                            </span>
                           </div>
 
-                          <div className="flex justify-between text-sm text-neutral-600">
+                          <div className="flex items-center justify-between text-sm text-neutral-600">
                             <span>Shipping Estimate</span>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">Free</span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">
+                              Free
+                            </span>
                           </div>
 
-                          <Separator className="my-2 bg-neutral-100" />
+                          <div className="border-t border-dashed border-neutral-200 my-3.5" />
 
-                          <div className="flex justify-between items-baseline pt-1">
+                          <div className="flex items-baseline justify-between pt-0.5">
                             <span className="text-base font-medium text-neutral-900">Total</span>
                             <div className="text-right">
-                              <div className="text-xl font-medium text-neutral-900 tabular-nums"><TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph></div>
-                              <div className="text-xs font-normal text-neutral-500">Including VAT</div>
+                              <div className="text-xl font-medium tracking-tight text-neutral-900 tabular-nums">
+                                <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
+                              </div>
+                              <div className="text-xs font-normal text-neutral-500 mt-0.5">
+                                Including VAT
+                              </div>
                             </div>
                           </div>
                         </div>
 
-                        <div className="mt-3 text-xs text-center text-neutral-500 px-2">
+                        <div className="text-xs text-center text-neutral-500 px-2 leading-relaxed">
                           You will be redirected to Shopify to complete your purchase securely.
                         </div>
 
-                        <div className="mt-3 flex items-center justify-center gap-2 rounded-lg bg-neutral-50 py-2.5 px-3 border border-neutral-200/60 text-xs font-medium text-neutral-600">
-                          <HugeiconsIcon icon={ShoppingBasketSecure01Icon} className="h-4 w-4 text-emerald-600 shrink-0" />
-                          <span>Secure Encrypted Checkout</span>
-                        </div>
+                      
                       </div>
-                      </ScrollArea>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+
+                      {/* Drawer Footer */}
+                      <DrawerFooter className="pt-3 pb-6 px-5 border-t border-neutral-100 flex-shrink-0">
+                        <HoldButton
+                          doneLabel="Paid"
+                          backgroundColor="#27272a"
+                          fillColor="#5227ff"
+                          textColor="#f5f5f5"
+                          fillTextColor="#ffffff"
+                          size="md"
+                          radius={14}
+                          fillDirection="right"
+                          holdTime={2000}
+                          releaseTime={200}
+                          pressScale={0.97}
+                          wave={false}
+                          glow={false}
+                          resetAfter={1200}
+                          disabled={isCheckingOut}
+                          icon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
+                          doneIcon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
+                          onHold={handleCheckout}
+                          onTap={() => {
+                            toast.info('Press and hold to pay')
+                          }}
+                          className="w-full"
+                        >
+                          Hold to pay
+                        </HoldButton>
+                      </DrawerFooter>
+                    </div>
+                  </DrawerContent>
+                </Drawer>
               </div>
             </div>
           )}
@@ -697,22 +889,46 @@ export default function CartPage() {
               {' '}from cart?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
+          <AlertDialogFooter className="grid grid-cols-2 gap-3 mt-4 w-full">
             <AlertDialogCancel 
               onClick={() => {
                 setConfirmDialogOpen(false)
                 setItemToRemove(null)
               }}
-              className="rounded-xl border-neutral-200 font-medium"
+              className="w-full rounded-[14px] border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-medium h-11 text-[15px] transition-colors"
             >
-              Cancel
+              Close
             </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmRemove}
-              className="rounded-xl bg-red-600 hover:bg-red-700 font-medium text-white active:scale-95 transition-all"
+            <HoldButton
+              doneLabel="Removed"
+              backgroundColor="#27272a"
+              fillColor="#ef4444"
+              textColor="#f5f5f5"
+              fillTextColor="#ffffff"
+              size="md"
+              radius={14}
+              fillDirection="right"
+              holdTime={2000}
+              releaseTime={200}
+              pressScale={0.97}
+              wave
+              waveAmplitude={6}
+              glow
+              resetAfter={1200}
+              icon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              doneIcon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              onHold={() => {
+                setTimeout(() => {
+                  confirmRemove()
+                }, 350)
+              }}
+              onTap={() => {
+                toast.info('Press and hold to remove from cart')
+              }}
+              className="w-full"
             >
-              Remove
-            </AlertDialogAction>
+              Hold to remove
+            </HoldButton>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

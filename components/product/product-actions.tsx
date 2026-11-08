@@ -188,7 +188,13 @@ export function ProductActions({
       setQuantity(newQty)
       setIsInCart(true)
       window.dispatchEvent(new Event('cartUpdated'))
-      toast.success('Added to cart')
+      toast.success('Added to cart', {
+        description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} added`,
+        action: {
+          label: 'View Cart',
+          onClick: () => { window.location.href = '/cart' },
+        },
+      })
     } catch (error) {
       console.error('Error adding to cart:', error)
       const errorMessage = error instanceof Error ? error.message : 'Failed to add to cart'
@@ -239,7 +245,13 @@ export function ProductActions({
       if (isInWishlist) {
         await removeFromWishlist(productId)
         setIsInWishlist(false)
-        toast.success('Removed from wishlist')
+        toast.success('Removed from wishlist', {
+          description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} removed`,
+          action: {
+            label: 'View Wishlist',
+            onClick: () => { window.location.href = '/wishlist' },
+          },
+        })
       } else {
         await addToWishlist({
           product_id: productId,
@@ -249,7 +261,13 @@ export function ProductActions({
           image: productImage
         })
         setIsInWishlist(true)
-        toast.success('Added to wishlist')
+        toast.success('Added to wishlist', {
+          description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} saved`,
+          action: {
+            label: 'View Wishlist',
+            onClick: () => { window.location.href = '/wishlist' },
+          },
+        })
       }
       
       window.dispatchEvent(new Event('wishlistUpdated'))

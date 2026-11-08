@@ -108,7 +108,7 @@ export default function Home() {
         </section>
 
         {/* Reviews Section */}
-        <section className="py-12 sm:py-16 md:py-20 bg-gray-50">
+        <section className="py-12 sm:py-16 md:py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-8 md:mb-12">
             <h2 className="type-h2 text-black text-center mb-3 sm:mb-4">
               What Our Customers Say

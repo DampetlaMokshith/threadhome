@@ -10,10 +10,9 @@ import ProductCard from '@/components/product/product-card'
 import { Product } from '@/types/product'
 import { TextMorph } from '@/components/ui/text-morph'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { FavouriteIcon } from '@hugeicons/core-free-icons'
+import { FavouriteIcon, Delete02Icon } from '@hugeicons/core-free-icons'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -21,8 +20,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import HoldButton from '@/components/HoldButton'
 import { toast } from 'sonner'
-import { getWishlistItems, removeFromWishlist } from '@/lib/supabase/wishlist'
+import { getWishlistItems, removeFromWishlist, addToWishlist } from '@/lib/supabase/wishlist'
 import { createClient } from '@/lib/supabase/client'
 import { fetchSanity } from '@/sanity/lib/fetch'
 
@@ -141,6 +141,7 @@ export default function WishlistPage() {
   const confirmRemove = async () => {
     if (!productToRemove) return
 
+    const backupProduct = { ...productToRemove }
     try {
       if (isAuthenticated) {
         await removeFromWishlist(productToRemove._id)
@@ -153,12 +154,59 @@ export default function WishlistPage() {
       window.dispatchEvent(new Event('wishlistUpdated'))
       
       // Show success toast with truncated title
-      const truncatedTitle = productToRemove.title.length > 30 
-        ? productToRemove.title.substring(0, 30) + '...' 
+      const truncatedTitle = productToRemove.title.length > 28 
+        ? productToRemove.title.substring(0, 28) + '...' 
         : productToRemove.title
       
       toast.success('Removed from wishlist', {
-        description: `${truncatedTitle} is removed from wishlist successfully`,
+        description: `${truncatedTitle} is removed`,
+        action: {
+          label: 'Undo',
+          onClick: async () => {
+            try {
+              if (isAuthenticated) {
+                await addToWishlist({
+                  product_id: backupProduct._id,
+                  product_handle: backupProduct.slug.current,
+                  title: backupProduct.title,
+                  price: backupProduct.shopifyProduct?.store?.priceRange?.minVariantPrice || 0,
+                  image: backupProduct.shopifyProduct?.store?.previewImageUrl || '',
+                })
+              }
+              window.dispatchEvent(new Event('wishlistUpdated'))
+              // reload wishlist
+              const items = await getWishlistItems()
+              const productIds = items.map(item => item.product_id)
+              if (productIds.length > 0) {
+                const query = `*[_type == "productContent" && _id in $productIds] {
+                  _id,
+                  "title": coalesce(customTitle, shopifyProduct->store.title),
+                  slug,
+                  shopifyProduct->{
+                    store {
+                      title,
+                      vendor,
+                      priceRange { minVariantPrice, maxVariantPrice },
+                      previewImageUrl,
+                      variants[]->{ store { id, title, price, isAvailable } }
+                    }
+                  },
+                  brand->{ _id, name, slug },
+                  category->{ _id, name },
+                  averageRating,
+                  totalReviews
+                }`
+                const products = await fetchSanity<Product[]>(query, { productIds })
+                setWishlistItems(products || [])
+              } else {
+                setWishlistItems([])
+              }
+              toast.success('Restored to wishlist')
+            } catch {
+              toast.error('Failed to restore to wishlist')
+            }
+          },
+        },
       })
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('Error removing from wishlist:', error)
@@ -295,13 +343,16 @@ export default function WishlistPage() {
       </motion.main>
 
       {/* Remove Confirmation Dialog */}
-      <AlertDialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
+      <AlertDialog open={confirmDialogOpen} onOpenChange={(open) => {
+        setConfirmDialogOpen(open)
+        if (!open) setProductToRemove(null)
+      }}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader className="items-start text-left">
-            <AlertDialogTitle className="text-left">Remove from wishlist?</AlertDialogTitle>
-            <AlertDialogDescription className="text-left">
+            <AlertDialogTitle className="text-left font-medium tracking-tight text-neutral-900">Remove from wishlist?</AlertDialogTitle>
+            <AlertDialogDescription className="text-left text-sm text-neutral-500">
               Do you want to remove{' '}
-              <span className="font-medium">
+              <span className="font-medium text-neutral-800">
                 {productToRemove && (
                   productToRemove.title.length > 40
                     ? productToRemove.title.substring(0, 40) + '...'
@@ -311,16 +362,46 @@ export default function WishlistPage() {
               {' '}from wishlist?
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setProductToRemove(null)}>
-              Cancel
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={confirmRemove}
-              className="bg-red-600 hover:bg-red-700"
+          <AlertDialogFooter className="grid grid-cols-2 gap-3 mt-4 w-full">
+            <AlertDialogCancel 
+              onClick={() => {
+                setConfirmDialogOpen(false)
+                setProductToRemove(null)
+              }}
+              className="w-full rounded-[14px] border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-medium h-11 text-[15px] transition-colors"
             >
-              Remove
-            </AlertDialogAction>
+              Close
+            </AlertDialogCancel>
+            <HoldButton
+              doneLabel="Removed"
+              backgroundColor="#27272a"
+              fillColor="#ef4444"
+              textColor="#f5f5f5"
+              fillTextColor="#ffffff"
+              size="md"
+              radius={14}
+              fillDirection="right"
+              holdTime={2000}
+              releaseTime={200}
+              pressScale={0.97}
+              wave
+              waveAmplitude={6}
+              glow
+              resetAfter={1200}
+              icon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              doneIcon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              onHold={() => {
+                setTimeout(() => {
+                  confirmRemove()
+                }, 350)
+              }}
+              onTap={() => {
+                toast.info('Press and hold to remove from wishlist')
+              }}
+              className="w-full"
+            >
+              Hold to remove
+            </HoldButton>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

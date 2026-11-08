@@ -59,18 +59,7 @@ export default function RootLayout({
                 <PageTransition>
                   {children}
                 </PageTransition>
-                <Toaster 
-                  position="bottom-right"
-                  toastOptions={{
-                    style: {
-                      background: 'white',
-                      color: 'black',
-                      border: '1px solid #e5e7eb',
-                      fontFamily: 'var(--font-switzer)',
-                      borderRadius: '0px',
-                    },
-                  }}
-                />
+                <Toaster position="bottom-center" />
               </TooltipProvider>
             </WishlistFlightProvider>
         </ThemeProvider>
