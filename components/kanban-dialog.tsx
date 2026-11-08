@@ -152,7 +152,7 @@ export function KanbanDialog({ open, onOpenChange }: KanbanDialogProps) {
             <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100 bg-white flex-shrink-0">
               <div>
                 <h2 className="type-title font-medium text-foreground tracking-tight">Shopping Overview</h2>
-                <p className="type-body-12 text-muted-foreground mt-0.5">Quick glance across your saved items, active cart, and order history.</p>
+                <p className="type-body text-muted-foreground mt-0.5">Quick glance across your saved items, active cart, and order history.</p>
               </div>
               <Button
                 variant="ghost"
@@ -198,7 +198,7 @@ export function KanbanDialog({ open, onOpenChange }: KanbanDialogProps) {
                             wishlistItems.map((item) => (
                               <div
                                 key={item.id}
-                                className="bg-white rounded-xl border border-gray-200/80 p-3 hover:border-gray-300 hover:shadow-xs transition-all duration-150"
+                                className="bg-white rounded-xl border border-gray-200/80 p-3 transition-all duration-150"
                               >
                                 <div className="flex gap-3 items-center">
                                   <div className="relative w-16 h-16 bg-neutral-50 rounded-lg border border-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
@@ -256,7 +256,7 @@ export function KanbanDialog({ open, onOpenChange }: KanbanDialogProps) {
                             cartItems.map((item) => (
                               <div
                                 key={item.id}
-                                className="bg-white rounded-xl border border-gray-200/80 p-3 hover:border-gray-300 hover:shadow-xs transition-all duration-150"
+                                className="bg-white rounded-xl border border-gray-200/80 p-3 transition-all duration-150"
                               >
                                 <div className="flex gap-3 items-center">
                                   <div className="relative w-16 h-16 bg-neutral-50 rounded-lg border border-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center">
@@ -319,7 +319,7 @@ export function KanbanDialog({ open, onOpenChange }: KanbanDialogProps) {
                             orderItems.map((item) => (
                               <div
                                 key={item.id}
-                                className="bg-white rounded-xl border border-gray-200/80 p-3 hover:border-gray-300 hover:shadow-xs transition-all duration-150"
+                                className="bg-white rounded-xl border border-gray-200/80 p-3  transition-all duration-150"
                               >
                                 <div className="flex gap-3 items-center">
                                   <div className="relative w-16 h-16 bg-neutral-50 rounded-lg border border-gray-100 flex-shrink-0 overflow-hidden flex items-center justify-center">

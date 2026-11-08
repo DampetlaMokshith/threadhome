@@ -101,10 +101,10 @@ export default function BrandsPage() {
                         {brand.logo ? (
                           <div className="relative w-full h-full">
                             <Image
-                              src={getSanityImageUrl(brand.logo, { width: 400, height: 400, fit: 'max', quality: 85 })}
+                              src={getSanityImageUrl(brand.logo, { width: 500, fit: 'max', quality: 90 })}
                               alt={brand.name}
                               fill
-                              className="object-contain group-hover:scale-110 transition-transform duration-300"
+                              className="object-contain group-hover:scale-105 transition-transform duration-300"
                               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
                               loading="lazy"
                             />

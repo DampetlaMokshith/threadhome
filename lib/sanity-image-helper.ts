@@ -22,11 +22,17 @@ export function getSanityImageUrl(
     let builder = urlFor(source)
       .width(width)
       .format('webp')  // Force WebP instead of auto for better HEIF support
-      .fit(fit)
       .quality(quality)
 
     if (height) {
       builder = builder.height(height)
+    }
+
+    if (fit === 'max' || fit === 'clip') {
+      // Prevent @sanity/image-url from forcing a center crop rectangle when fit is max or clip
+      builder = builder.fit(fit).ignoreImageParams()
+    } else if (fit) {
+      builder = builder.fit(fit)
     }
 
     const url = builder.url()

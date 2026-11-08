@@ -181,7 +181,7 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
               {brand.logo && (
                 <div className="relative w-24 h-24 md:w-32 md:h-32 bg-gray-50 border border-gray-200 rounded-[10px] overflow-hidden flex-shrink-0">
                   <Image
-                    src={getSanityImageUrl(brand.logo, { width: 200, height: 200, fit: 'max', quality: 85 })}
+                    src={getSanityImageUrl(brand.logo, { width: 400, fit: 'max', quality: 90 })}
                     alt={brand.name}
                     fill
                     className="object-contain p-4"

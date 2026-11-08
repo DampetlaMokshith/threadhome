@@ -762,7 +762,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                 width={250}
                 textured
                 catalogUrl={product.catalogUrl}
-                brandLogo={product.brand?.logo ? getSanityImageUrl(product.brand.logo, { width: 120, height: 120, fit: 'max', quality: 85 }) : undefined}
+                brandLogo={product.brand?.logo ? getSanityImageUrl(product.brand.logo, { width: 300, fit: 'max', quality: 90 }) : undefined}
               />
             </div>
           </div>

@@ -282,23 +282,26 @@ export function ProductActions({
 
   return (
     <div className="space-y-6">
-      {/* Title — stacks above tags on mobile, side-by-side on sm+ */}
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-4">
-        <h1 className="type-title text-foreground mb-1 sm:mb-2 flex-1">{productTitle}</h1>
-        
-        {/* Tags */}
+      {/* Title & Badges */}
+      <div className="space-y-2 sm:space-y-2.5">
+        {/* Badges / Tags */}
         {tags && tags.length > 0 && (
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             {tags.map((tag, index) => (
               <span
                 key={index}
-                className="type-body-12 px-2 sm:px-3 py-0.5 sm:py-1 bg-black text-white"
+                className="type-body-12 px-2.5 sm:px-3 py-0.5 sm:py-1 bg-black text-white rounded-[10px]"
               >
                 {tag}
               </span>
             ))}
           </div>
         )}
+
+        {/* Product Title */}
+        <h1 className="type-title text-2xl sm:text-[30px] text-foreground tracking-tight leading-snug sm:leading-[1.20]">
+          {productTitle}
+        </h1>
       </div>
 
       {/* Brand, Category, Ratings & Chat with Expert */}
@@ -418,7 +421,7 @@ export function ProductActions({
             }`}
             aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
           >
-            <HugeiconsIcon icon={FavouriteIcon} className={`h-5 w-5 ${isInWishlist ? 'fill-current text-rose-500' : ''}`} />
+            <HugeiconsIcon icon={FavouriteIcon} className={`size-5 ${isInWishlist ? 'fill-current text-rose-500' : ''}`} />
           </Button>
         </AppTooltip>
       </div>
