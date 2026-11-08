@@ -16,6 +16,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { ShareProductDialog } from './share-product-dialog'
+import { HobChatDialog } from '@/components/chat/hob-chat-dialog'
 // Hugeicons used
 import { addToCart, getCartItems, updateCartItemQuantity } from '@/lib/supabase/cart'
 import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
@@ -40,6 +41,8 @@ interface ProductActionsProps {
   supportInfo?: string
   variantId?: string
   productHandle?: string
+  specifications?: Array<{ category?: string; specs: Array<{ label: string; value: string }> }>
+  features?: Array<{ title: string; description: string }>
 }
 
 export function ProductActions({
@@ -58,6 +61,8 @@ export function ProductActions({
   supportInfo,
   variantId,
   productHandle,
+  specifications,
+  features,
 }: ProductActionsProps) {
   const { triggerFlight } = useWishlistFlight()
   const [quantity, setQuantity] = useState(1)
@@ -65,6 +70,7 @@ export function ProductActions({
   const [cartItemQuantity, setCartItemQuantity] = useState<number>(0)
   const [isInWishlist, setIsInWishlist] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [isHobOpen, setIsHobOpen] = useState(false)
 
   // Check wishlist and cart status on mount & updates
   useEffect(() => {
@@ -340,14 +346,20 @@ export function ProductActions({
               </span>
             </div>
           )}
-            <a
-            href="#"
-            className="text-blue-600 hover:text-blue-700 font-medium text-xs sm:text-sm"
-            >
-                Chat with Expert
-            </a>
-
         </div>
+
+        {/* Right-aligned Chat with Expert trigger */}
+        <AppTooltip content="Chat with Hob - Appliance Expert" side="top">
+          <button
+            type="button"
+            onClick={() => setIsHobOpen(true)}
+            className="ml-auto inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline transition-colors cursor-pointer"
+            aria-label="Chat with expert Hob about this product"
+          >
+          
+            <span>Chat with Expert</span>
+          </button>
+        </AppTooltip>
       </div>
 
       {/* Price and Share */}
@@ -480,6 +492,25 @@ export function ProductActions({
           </AccordionItem>
         )}
       </Accordion>
+
+      {/* Hob Home Appliances Expert Chatbot */}
+      <HobChatDialog
+        open={isHobOpen}
+        onOpenChange={setIsHobOpen}
+        product={{
+          title: productTitle,
+          productImage,
+          productUrl,
+          price,
+          compareAtPrice,
+          brand: brand?.name,
+          category: category?.name,
+          deliveryInfo,
+          supportInfo,
+          specifications,
+          features,
+        }}
+      />
     </div>
   )
 }

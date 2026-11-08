@@ -168,6 +168,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 supportInfo={product.supportInfo}
                 variantId={variantId}
                 productHandle={shopifyHandle}
+                specifications={product.specifications}
+                features={product.features}
               />
             </div>
           </div>

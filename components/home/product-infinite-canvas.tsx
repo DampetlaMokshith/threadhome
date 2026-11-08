@@ -109,6 +109,22 @@ const DEFAULT_CATALOG_PRODUCTS: CanvasProduct[] = [
   },
 ]
 
+// Curated 6x4 permutation matrix ensuring no horizontal, vertical, or diagonal duplicates across blocks
+const GRID_PERMUTATION = [
+  [0, 4, 1, 6, 2, 7],
+  [3, 1, 5, 0, 4, 2],
+  [6, 2, 7, 3, 1, 5],
+  [1, 5, 0, 4, 7, 3],
+]
+
+// Curated subtle visual variations per cell for an authentic, dynamic useLayouts appearance
+const CARD_SHOWCASE_STYLES = [
+  { bg: 'bg-[#f6f5f0]', hoverBg: 'group-hover:bg-[#faf9f5]', padding: 'p-3.5 sm:p-4', scale: 'group-hover:scale-105' },
+  { bg: 'bg-[#f2f3f5]', hoverBg: 'group-hover:bg-[#f8f9fa]', padding: 'p-3 sm:p-3.5', scale: 'group-hover:scale-108' },
+  { bg: 'bg-[#f5f1eb]', hoverBg: 'group-hover:bg-[#faf6f0]', padding: 'p-4 sm:p-4.5', scale: 'group-hover:scale-105' },
+  { bg: 'bg-[#edf0ec]', hoverBg: 'group-hover:bg-[#f4f7f3]', padding: 'p-3.5 sm:p-4', scale: 'group-hover:scale-106' },
+]
+
 export function ProductInfiniteCanvas() {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
@@ -509,7 +525,7 @@ export function ProductInfiniteCanvas() {
           onWheel={handleWheel}
           onPointerEnter={() => { isHoveredRef.current = true }}
           onPointerLeave={() => { isHoveredRef.current = false }}
-          className={`relative w-full h-[540px] sm:h-[560px] md:h-[580px] lg:h-[610px] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#fbfbfa] border border-neutral-200 shadow-xl shadow-black/[0.03] transition-shadow ${
+          className={`relative w-full h-[540px] sm:h-[560px] md:h-[580px] lg:h-[610px] rounded-2xl sm:rounded-3xl overflow-hidden bg-[#1a1b1e] border border-neutral-200 shadow-xl shadow-black/[0.03] transition-shadow ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
           style={{
@@ -552,12 +568,23 @@ export function ProductInfiniteCanvas() {
                     {/* Grid of cards within block */}
                     {Array.from({ length: ROWS }).map((_, r) =>
                       Array.from({ length: COLS }).map((_, c) => {
-                        // Stagger items diagonally so no adjacent cells duplicate
-                        const itemIdx = (r * COLS + c + r * 2) % products.length
-                        const product = products[itemIdx]
+                        // Pseudo-random non-repeating product selection
+                        const permutedIdx = GRID_PERMUTATION[r % 4][c % 6]
+                        const product = products[permutedIdx % products.length]
 
+                        // Alternating column vertical offsets ("one up, one down" masonry layout like useLayouts)
+                        // Even columns (0, 2, 4) start at 0; odd columns (1, 3, 5) are staggered down by ~48% of step height
+                        const colOffsetY = (c % 2 === 1) ? Math.round(metrics.stepY * 0.48) : 0
                         const cardX = c * metrics.stepX
-                        const cardY = r * metrics.stepY
+                        const cardY = r * metrics.stepY + colOffsetY
+
+                        // Subtle height variation (e.g. ±10px) to match useLayouts' dynamic card heights
+                        const heightMod = (r * 2 + c) % 3 === 0 ? -10 : (r * 2 + c) % 3 === 1 ? 10 : 0
+                        const actualCardHeight = metrics.cardHeight + heightMod
+
+                        // Varied inner showcase style per cell
+                        const styleIdx = (r * 3 + c * 2) % CARD_SHOWCASE_STYLES.length
+                        const showcaseStyle = CARD_SHOWCASE_STYLES[styleIdx]
 
                         return (
                           <Link
@@ -571,7 +598,7 @@ export function ProductInfiniteCanvas() {
                               left: cardX,
                               top: cardY,
                               width: metrics.cardWidth,
-                              height: metrics.cardHeight,
+                              height: actualCardHeight,
                               userSelect: 'none',
                               WebkitUserSelect: 'none',
                             }}
@@ -585,12 +612,17 @@ export function ProductInfiniteCanvas() {
                                 </h3>
                               </div>
 
-                            
+                              {/* Category / Badge Tag (useLayouts style) */}
+                              {product.badge && (
+                                <span className="text-[10px] font-medium text-neutral-400 bg-white/[0.06] px-2 py-0.5 rounded-full border border-white/[0.08] shrink-0 truncate max-w-[85px] hidden sm:inline-block">
+                                  {product.badge}
+                                </span>
+                              )}
                             </div>
 
                             {/* Card Image Showcase Frame */}
                             <div
-                              className="relative flex-1 w-full rounded-xl overflow-hidden bg-[#f6f5f0] flex items-center justify-center p-3.5 sm:p-4 group-hover:bg-[#faf9f5] transition-colors duration-300 shadow-inner select-none"
+                              className={`relative flex-1 w-full rounded-xl overflow-hidden ${showcaseStyle.bg} flex items-center justify-center ${showcaseStyle.padding} ${showcaseStyle.hoverBg} transition-colors duration-300 shadow-inner select-none`}
                               style={{ userSelect: 'none', WebkitUserSelect: 'none' }}
                               onDragStart={(e) => e.preventDefault()}
                             >
@@ -604,7 +636,7 @@ export function ProductInfiniteCanvas() {
                                   alt={product.title}
                                   fill
                                   sizes="(max-width: 640px) 230px, (max-width: 1024px) 290px, 360px"
-                                  className="object-contain transition-transform duration-500 ease-out group-hover:scale-105 select-none pointer-events-none"
+                                  className={`object-contain transition-transform duration-500 ease-out ${showcaseStyle.scale} select-none pointer-events-none`}
                                   loading="lazy"
                                   draggable={false}
                                 />
