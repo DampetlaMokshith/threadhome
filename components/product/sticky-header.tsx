@@ -102,7 +102,7 @@ export function StickyHeader({
             </div>
             <Button
               onClick={handleBuyNow}
-              className="type-small-body bg-red-600 hover:bg-red-700 text-white px-4 sm:px-6 h-9 rounded-full cursor-pointer shadow-sm active:scale-95 transition-all"
+              className="type-small-body bg-red-600 hover:bg-red-700 text-white px-4 sm:px-6 h-9 rounded-[10px] cursor-pointer shadow-sm active:scale-95 transition-all"
             >
               Buy Now
             </Button>
