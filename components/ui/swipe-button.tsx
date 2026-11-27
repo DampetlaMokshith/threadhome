@@ -214,12 +214,4 @@ export function SwipeButton({
   )
 }
 
-export function SwipeButtonDemo() {
-  return (
-    <div>
-      <SwipeButton onSwipeComplete={() => {}} />
-    </div>
-  )
-}
-
 export default SwipeButton

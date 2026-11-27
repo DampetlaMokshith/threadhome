@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
@@ -74,7 +75,7 @@ interface ProductData {
     _id: string
     _key: string
     userName: string
-    userEmail: string
+    isOwner?: boolean
     rating: number
     title: string
     description: string
@@ -100,6 +101,7 @@ interface ProductSectionsProps {
 }
 
 export function ProductSections({ product, productImage }: ProductSectionsProps) {
+  const router = useRouter()
   const hasFeatures = Boolean(product.features && product.features.length > 0)
   const hasSpecs = Boolean(product.specifications && product.specifications.length > 0)
   const hasFaqs = Boolean(product.faqs && product.faqs.some(faq => faq?.question?.trim() && faq?.answer?.trim()))
@@ -124,16 +126,23 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
     }
   }, [])
 
-  // Check for user session
+  // Check for user session and sync server-computed review ownership when auth state changes
   useEffect(() => {
+    let currentUserId: string | null = null
     const getUser = async () => {
       const { data: { user } } = await supabase.auth.getUser()
+      currentUserId = user?.id ?? null
       setUser(user)
     }
     getUser()
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const nextUserId = session?.user?.id ?? null
       setUser(session?.user ?? null)
+      if (nextUserId !== currentUserId) {
+        currentUserId = nextUserId
+        router.refresh()
+      }
     })
 
     return () => subscription.unsubscribe()
@@ -152,9 +161,9 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
       return
     }
     
-    // Check if user has already reviewed this product
+    // Check if user has already reviewed this product (computed server-side without exposing emails)
     const hasReviewed = product.reviews && product.reviews.some(
-      review => review.userEmail === user.email
+      review => review.isOwner
     )
     
     if (hasReviewed) {
@@ -192,8 +201,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           reviewId: reviewToDelete,
-          // userEmail intentionally omitted — the API reads it from the
-          // verified Supabase session server-side (cannot be spoofed)
         }),
       })
 
@@ -203,12 +210,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         throw new Error(data.error || 'Failed to delete review')
       }
 
-      toast.success('Review Remoed successfully')
-      
-      // Reload page to show updated reviews
-      setTimeout(() => {
-        window.location.reload()
-      }, 1000)
+      toast.success('Review removed successfully')
+      router.refresh()
     } catch (error) {
       console.error('Error deleting review:', error)
       toast.error('Failed to delete review', {
@@ -501,19 +504,26 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                   <p className="text-sm text-gray-300 tabular-nums">
                     {product.totalReviews} verified ratings
                   </p>
-                  <button 
-                    onClick={handleWriteReview}
-                    className={`mt-6 w-full font-medium py-3 rounded-lg transition-colors ${
-                      user && product.reviews && product.reviews.some(r => r.userEmail === user.email)
-                        ? 'bg-gray-300 text-gray-700 cursor-not-allowed'
-                        : 'bg-white text-black hover:bg-gray-100'
-                    }`}
-                    disabled={!!(user && product.reviews && product.reviews.some(r => r.userEmail === user.email))}
-                  >
-                    {user && product.reviews && product.reviews.some(r => r.userEmail === user.email)
-                      ? 'SUBMITTED THE REVIEW'
-                      : 'WRITE A REVIEW'}
-                  </button>
+                  {(() => {
+                    const hasSubmittedReview = Boolean(
+                      user && product.reviews?.some((r) => r.isOwner)
+                    )
+                    return (
+                      <button
+                        onClick={handleWriteReview}
+                        className={`mt-6 w-full font-medium py-3 rounded-lg transition-colors ${
+                          hasSubmittedReview
+                            ? 'bg-gray-300 text-gray-700 cursor-not-allowed'
+                            : 'bg-white text-black hover:bg-gray-100'
+                        }`}
+                        disabled={hasSubmittedReview}
+                      >
+                        {hasSubmittedReview
+                          ? 'SUBMITTED THE REVIEW'
+                          : 'WRITE A REVIEW'}
+                      </button>
+                    )
+                  })()}
                 </div>
 
 
@@ -607,7 +617,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                     {/* Verified Purchase Badge */}
                     {review.verifiedPurchase && (
                       <div className="mb-2">
-                        <span className="text-xs bg-green-100 text-green-800 px-2.5 py-0.5 rounded-md font-medium">
+                        <span className="text-xs bg-green-100 text-green-800 px-2.5 py-0.5 rounded-full font-medium">
                           ✓ Verified
                         </span>
                       </div>
@@ -658,8 +668,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                       </div>
                     )}
                     
-                    {/* Delete Button - Icon Only */}
-                    {user && user.email === review.userEmail && (
+                    {/* Delete Button - Icon Only (server-computed ownership, no email exposed) */}
+                    {user && review.isOwner && (
                       <div className="mt-auto pt-2 flex justify-end">
                         <Button
                           variant="ghost"
@@ -777,7 +787,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
           onOpenChange={setWriteReviewOpen}
           productId={product._id}
           productTitle={product.title}
-          userEmail={user.email || ''}
           userName={getUserName()}
         />
       )}

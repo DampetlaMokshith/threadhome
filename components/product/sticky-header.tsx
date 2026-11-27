@@ -14,6 +14,7 @@ interface StickyHeaderProps {
   productImage: string
   brand?: string
   variantId?: string
+  isAvailable?: boolean
 }
 
 export function StickyHeader({
@@ -24,11 +25,17 @@ export function StickyHeader({
   productImage,
   brand,
   variantId,
+  isAvailable = true,
 }: StickyHeaderProps) {
   const router = useRouter()
   const saveAmount = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0
 
   const handleBuyNow = async () => {
+    if (!isAvailable) {
+      toast.error('This product is currently out of stock')
+      return
+    }
+
     try {
       // Check if user is logged in
       const supabase = createClient()
@@ -78,8 +85,8 @@ export function StickyHeader({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 gap-2 sm:gap-4">
-          {/* Title — truncated on mobile */}
-          <h1 className="type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</h1>
+          {/* Title — truncated on mobile (use <p> so PDP has a single semantic <h1>) */}
+          <p className="type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</p>
 
           {/* Price and Buy Button */}
           <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
@@ -102,9 +109,10 @@ export function StickyHeader({
             </div>
             <Button
               onClick={handleBuyNow}
-              className="type-small-body bg-red-600 hover:bg-red-700 text-white px-4 sm:px-6 h-9 rounded-[10px] cursor-pointer shadow-sm active:scale-95 transition-all"
+              disabled={!isAvailable}
+              className="type-small-body bg-red-600 hover:bg-red-700 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed text-white px-4 sm:px-6 h-9 rounded-[10px] cursor-pointer shadow-sm active:scale-95 transition-all"
             >
-              Buy Now
+              {isAvailable ? 'Buy Now' : 'Out of Stock'}
             </Button>
           </div>
         </div>

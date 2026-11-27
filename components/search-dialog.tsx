@@ -113,13 +113,13 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     try {
       const groqQuery = `
         *[_type == "productContent" && isActive == true && (
-          title match "*${trimmed}*" ||
-          customTitle match "*${trimmed}*" ||
-          shortDescription match "*${trimmed}*" ||
-          shopifyProduct->store.title match "*${trimmed}*" ||
-          brand->name match "*${trimmed}*" ||
-          category->name match "*${trimmed}*" ||
-          tags[] match "*${trimmed}*"
+          title match $searchPattern ||
+          customTitle match $searchPattern ||
+          shortDescription match $searchPattern ||
+          shopifyProduct->store.title match $searchPattern ||
+          brand->name match $searchPattern ||
+          category->name match $searchPattern ||
+          tags[] match $searchPattern
         )] | order(isFeatured desc, publishedAt desc)[0...8] {
           _id,
           "title": coalesce(customTitle, shopifyProduct->store.title, shopifyProduct->title),
@@ -136,7 +136,9 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
           }
         }
       `
-      const results = await fetchSanity<SearchProduct[]>(groqQuery)
+      const results = await fetchSanity<SearchProduct[]>(groqQuery, {
+        searchPattern: `*${trimmed}*`,
+      })
       setSearchResults(results || [])
     } catch {
       setSearchResults([])

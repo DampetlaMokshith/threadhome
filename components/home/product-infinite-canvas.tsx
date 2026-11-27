@@ -467,33 +467,6 @@ export function ProductInfiniteCanvas() {
     }
   }, [])
 
-  // Center canvas back to origin
-  const _handleCenter = useCallback(() => {
-    velRef.current = { x: 0, y: 0 }
-    let startTimestamp: number | null = null
-    const startX = posRef.current.x
-    const startY = posRef.current.y
-    const duration = 650
-
-    const step = (now: number) => {
-      if (startTimestamp === null) startTimestamp = now
-      const elapsed = now - startTimestamp
-      const progress = Math.min(elapsed / duration, 1)
-      // Ease out cubic
-      const ease = 1 - Math.pow(1 - progress, 3)
-
-      const currX = startX * (1 - ease)
-      const currY = startY * (1 - ease)
-      applyTransform(currX, currY)
-
-      if (progress < 1) {
-        requestAnimationFrame(step)
-      }
-    }
-
-    requestAnimationFrame(step)
-  }, [applyTransform])
-
   // Generate 3x3 repetition matrix of blocks (-1, 0, 1) for seamless infinite tiling
   const tileBlocks = [-1, 0, 1]
 

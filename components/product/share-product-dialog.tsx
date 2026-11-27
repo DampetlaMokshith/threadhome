@@ -142,7 +142,7 @@ export function ShareProductDialog({ productTitle, productImage, productUrl }: S
                       key={platform.platform}
                       type="button"
                       onClick={() => shareOnSocial(platform.platform)}
-                      className="size-11 rounded-full border border-neutral-200 bg-white hover:border-black hover:bg-neutral-50 active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-xs group"
+                      className="size-11 rounded-full border border-neutral-200 bg-white hover:bg-neutral-50 active:scale-95 transition-all flex items-center justify-center cursor-pointer shadow-xs group"
                       aria-label={`Share on ${platform.name}`}
                       title={platform.name}
                     >

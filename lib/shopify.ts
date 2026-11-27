@@ -13,8 +13,8 @@ import crypto from 'crypto'
 export function verifyShopifyWebhook(body: string, hmacHeader: string): boolean {
   const secret = process.env.SHOPIFY_WEBHOOK_SECRET
 
-  if (!secret) {
-    throw new Error('SHOPIFY_WEBHOOK_SECRET is not defined in environment variables')
+  if (!secret || secret === 'YOUR_WEBHOOK_SIGNING_SECRET_HERE' || !hmacHeader) {
+    return false
   }
 
   // Create HMAC hash using webhook secret
@@ -23,11 +23,15 @@ export function verifyShopifyWebhook(body: string, hmacHeader: string): boolean 
     .update(body, 'utf8')
     .digest('base64')
 
+  const hashBuf = Buffer.from(hash, 'utf8')
+  const headerBuf = Buffer.from(hmacHeader, 'utf8')
+
+  if (hashBuf.length !== headerBuf.length) {
+    return false
+  }
+
   // Use timing-safe comparison to prevent timing attacks
-  return crypto.timingSafeEqual(
-    Buffer.from(hash),
-    Buffer.from(hmacHeader)
-  )
+  return crypto.timingSafeEqual(hashBuf, headerBuf)
 }
 
 /**

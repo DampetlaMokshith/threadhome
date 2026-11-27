@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { createClient as createSanityClient } from '@sanity/client'
-import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
+import { createClient as createSupabaseServerClient, getServerSupabaseClient } from '@/lib/supabase/server'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const MAX_IMAGES = 5
@@ -88,7 +89,6 @@ export async function POST(request: NextRequest) {
     const ratingRaw  = formData.get('rating')     as string | null
     const title      = (formData.get('title')     as string | null)?.trim()
     const comment    = (formData.get('comment')   as string | null)?.trim()
-    const isVerifiedPurchase = formData.get('isVerifiedPurchase') === 'true'
     const images     = formData.getAll('images')  as File[]
 
     // ─── Step 3: Input validation ─────────────────────────────────────────────
@@ -147,19 +147,61 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // ─── Step 5: Duplicate check — server-side, cannot be bypassed ────────────
-    // Runs a lean GROQ projection that only fetches _id (no wasted bandwidth).
-    // Uses $params to prevent GROQ injection.
-    const existingReview = await sanityReadClient.fetch<{ _id: string } | null>(
-      `*[_type == "review" && productContent._ref == $productId && userEmail == $email][0]{ _id }`,
-      { productId, email: verifiedEmail }
-    )
+    // ─── Step 5: Verify product & duplicate review server-side ────────────────
+    const [productDoc, existingReview] = await Promise.all([
+      sanityReadClient.fetch<{
+        _id: string
+        slug?: { current?: string }
+        shopifyProductId?: number | string | null
+      } | null>(
+        `*[_type == "productContent" && _id == $productId][0]{
+          _id,
+          slug,
+          "shopifyProductId": shopifyProduct->store.id
+        }`,
+        { productId }
+      ),
+      sanityReadClient.fetch<{ _id: string } | null>(
+        `*[_type == "review" && productContent._ref == $productId && lower(userEmail) == lower($email)][0]{ _id }`,
+        { productId, email: verifiedEmail }
+      ),
+    ])
+
+    if (!productDoc) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 })
+    }
 
     if (existingReview) {
       return NextResponse.json(
         { error: 'You have already submitted a review for this product' },
         { status: 409 } // 409 Conflict = semantically correct for duplicate resource
       )
+    }
+
+    // Verify purchase server-side from paid Supabase orders (never trust client checkbox)
+    let isVerifiedPurchase = false
+    try {
+      const supabaseAdmin = await getServerSupabaseClient()
+      const candidateProductIds = [productId]
+      if (productDoc.shopifyProductId) {
+        candidateProductIds.push(String(productDoc.shopifyProductId))
+      }
+
+      const { data: userOrders } = await supabaseAdmin
+        .from('orders')
+        .select('id, financial_status, payment_status, order_items(product_id)')
+        .eq('user_id', user.id)
+
+      isVerifiedPurchase = (userOrders ?? []).some((order) => {
+        const isPaid =
+          order.payment_status === 'paid' || order.financial_status === 'paid'
+        if (!isPaid || !Array.isArray(order.order_items)) return false
+        return order.order_items.some((item: { product_id?: string | null }) =>
+          item.product_id ? candidateProductIds.includes(String(item.product_id)) : false
+        )
+      })
+    } catch {
+      isVerifiedPurchase = false
     }
 
     // ─── Step 6: Upload images in parallel ────────────────────────────────────
@@ -189,10 +231,12 @@ export async function POST(request: NextRequest) {
       reviewDate: new Date().toISOString(),
     })
 
-    // ─── Step 6: Sync averageRating + totalReviews to productContent ──────────
-    // After creation the counts change. We patch them immediately so product
-    // cards on /products and category/brand pages reflect the new stats.
+    // ─── Step 8: Sync averageRating + totalReviews & revalidate routes ────────
     await syncProductRatingStats(productId)
+    revalidatePath('/products')
+    if (productDoc.slug?.current) {
+      revalidatePath(`/products/${productDoc.slug.current}`)
+    }
 
     return NextResponse.json(
       { success: true, reviewId: review._id },

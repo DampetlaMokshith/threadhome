@@ -25,6 +25,17 @@ import { toast } from 'sonner'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
 import { AppTooltip } from '@/components/ui/tooltip'
 
+interface ProductVariantOption {
+  id?: number
+  gid: string
+  title: string
+  price: number
+  compareAtPrice: number | null
+  inventory?: {
+    isAvailable?: boolean
+  }
+}
+
 interface ProductActionsProps {
   productId?: string
   productTitle: string
@@ -40,6 +51,8 @@ interface ProductActionsProps {
   deliveryInfo?: string
   supportInfo?: string
   variantId?: string
+  variants?: ProductVariantOption[]
+  isAvailable?: boolean
   productHandle?: string
   specifications?: Array<{ category?: string; specs: Array<{ label: string; value: string }> }>
   features?: Array<{ title: string; description: string }>
@@ -60,17 +73,29 @@ export function ProductActions({
   deliveryInfo,
   supportInfo,
   variantId,
+  variants = [],
+  isAvailable = true,
   productHandle,
   specifications,
   features,
 }: ProductActionsProps) {
   const { triggerFlight } = useWishlistFlight()
+  const [selectedVariantId, setSelectedVariantId] = useState(variantId || variants[0]?.gid || '')
   const [quantity, setQuantity] = useState(1)
   const [isInCart, setIsInCart] = useState(false)
   const [cartItemQuantity, setCartItemQuantity] = useState<number>(0)
   const [isInWishlist, setIsInWishlist] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [isHobOpen, setIsHobOpen] = useState(false)
+
+  const selectedVariant = variants.find((v) => v.gid === selectedVariantId)
+  const activeVariantId = selectedVariant?.gid || variantId || ''
+  const activePrice = selectedVariant?.price ?? price
+  const activeCompareAtPrice = selectedVariant ? selectedVariant.compareAtPrice : compareAtPrice
+  const activeIsAvailable = selectedVariant?.inventory?.isAvailable ?? isAvailable
+  const selectableVariants = variants.filter(
+    (v) => v.title && v.title.toLowerCase() !== 'default title'
+  )
 
   // Check wishlist and cart status on mount & updates
   useEffect(() => {
@@ -85,7 +110,11 @@ export function ProductActions({
           setIsInWishlist(inWishlist)
 
           const items = await getCartItems()
-          const found = items.find((i) => i.product_id === productId)
+          const found = items.find(
+            (i) =>
+              i.product_id === productId &&
+              (!activeVariantId || !i.variant_id || i.variant_id === activeVariantId)
+          )
           if (found) {
             setIsInCart(true)
             setCartItemQuantity(found.quantity)
@@ -93,6 +122,7 @@ export function ProductActions({
           } else {
             setIsInCart(false)
             setCartItemQuantity(0)
+            setQuantity(1)
           }
         } else {
           setIsInWishlist(false)
@@ -122,18 +152,21 @@ export function ProductActions({
       window.removeEventListener('wishlistUpdated', handleUpdate)
       subscription.unsubscribe()
     }
-  }, [productId])
+  }, [productId, activeVariantId])
 
-  const saveAmount = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0
+  const saveAmount =
+    activeCompareAtPrice && activeCompareAtPrice > activePrice
+      ? activeCompareAtPrice - activePrice
+      : 0
 
   const handleQuantityChange = async (newVal: number) => {
     setQuantity(newVal)
 
-    // If product is already in the cart, instantly update Supabase & dispatch cart update
+    // If product variant is already in cart, instantly update Supabase & dispatch cart update
     if (isInCart && productId) {
       setCartItemQuantity(newVal)
       try {
-        await updateCartItemQuantity(productId, newVal)
+        await updateCartItemQuantity(productId, newVal, activeVariantId || undefined)
         window.dispatchEvent(new Event('cartUpdated'))
       } catch (error) {
         if (process.env.NODE_ENV === 'development') console.error('Error updating cart quantity:', error)
@@ -143,7 +176,12 @@ export function ProductActions({
   }
 
   const handleAddToCart = async () => {
-    if (!productId || !variantId) {
+    if (!activeIsAvailable) {
+      toast.error('This product is currently out of stock')
+      return
+    }
+
+    if (!productId || !activeVariantId) {
       toast.error('Product information missing')
       return
     }
@@ -180,10 +218,13 @@ export function ProductActions({
     try {
       await addToCart({
         product_id: productId,
-        variant_id: variantId,
-        title: productTitle,
-        price: price,
-        compare_at_price: compareAtPrice,
+        variant_id: activeVariantId,
+        title:
+          selectedVariant && selectableVariants.length > 1
+            ? `${productTitle} (${selectedVariant.title})`
+            : productTitle,
+        price: activePrice,
+        compare_at_price: activeCompareAtPrice,
         image: productImage,
         quantity: quantity,
         brand: brand?.name || ''
@@ -362,21 +403,26 @@ export function ProductActions({
         </AppTooltip>
       </div>
 
-      {/* Price and Share */}
+      {/* Price, Stock Status and Share */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <span className="type-title text-foreground tabular-nums tracking-tight">
-            ₹{price.toLocaleString('en-IN')}
+            ₹{activePrice.toLocaleString('en-IN')}
           </span>
-          {compareAtPrice && compareAtPrice > price && (
+          {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
             <>
               <span className="type-large-body text-gray-400 line-through tabular-nums">
-                ₹{compareAtPrice.toLocaleString('en-IN')}
+                ₹{activeCompareAtPrice.toLocaleString('en-IN')}
               </span>
               <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-[6px] tabular-nums">
                 Save ₹{saveAmount.toLocaleString('en-IN')}
               </span>
             </>
+          )}
+          {!activeIsAvailable && (
+            <span className="type-body-12 px-2.5 py-1 bg-red-50 text-red-700 border border-red-200 rounded-[6px] font-medium">
+              Out of Stock
+            </span>
           )}
         </div>
         
@@ -387,6 +433,35 @@ export function ProductActions({
         />
       </div>
 
+      {/* Variant Selector (only rendered when multiple named variants exist) */}
+      {selectableVariants.length > 1 && (
+        <div className="space-y-2">
+          <span className="type-small-body-14 font-medium text-neutral-700 block">
+            Select Option
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {selectableVariants.map((variant) => {
+              const isSelected = variant.gid === activeVariantId
+              const isVariantOut = variant.inventory?.isAvailable === false
+              return (
+                <button
+                  key={variant.gid}
+                  type="button"
+                  onClick={() => setSelectedVariantId(variant.gid)}
+                  className={`px-3 py-1.5 rounded-[8px] text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-neutral-900 text-white border-neutral-900'
+                      : 'bg-white text-neutral-800 border-neutral-200 hover:border-neutral-400'
+                  } ${isVariantOut ? 'opacity-60' : ''}`}
+                >
+                  {variant.title}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Quantity, Swipe to Add to Cart & Wishlist */}
       <div className="flex gap-2.5 sm:gap-3 items-center">
         {/* Quantity Stepper */}
@@ -395,11 +470,19 @@ export function ProductActions({
           min={1}
           max={99}
           onChange={handleQuantityChange}
-          disabled={isLoading}
+          disabled={isLoading || !activeIsAvailable}
         />
 
-        {/* Swipe Button / Go to Cart Button */}
-        {!isInCart ? (
+        {/* Out-of-Stock / Swipe Button / Go to Cart Button */}
+        {!activeIsAvailable ? (
+          <Button
+            type="button"
+            disabled
+            className="flex-1 h-11 rounded-[10px] bg-neutral-200 text-neutral-600 text-sm font-medium cursor-not-allowed"
+          >
+            Out of Stock
+          </Button>
+        ) : !isInCart ? (
           <SwipeButton
             text="Swipe to Add to Cart"
             onSwipeComplete={handleAddToCart}
@@ -501,8 +584,8 @@ export function ProductActions({
           title: productTitle,
           productImage,
           productUrl,
-          price,
-          compareAtPrice,
+          price: activePrice,
+          compareAtPrice: activeCompareAtPrice,
           brand: brand?.name,
           category: category?.name,
           deliveryInfo,

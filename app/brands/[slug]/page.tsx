@@ -14,8 +14,8 @@ import { fetchSanity } from '@/sanity/lib/fetch'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
 import { Product } from '@/types/product'
 
-const getBrandQuery = (slug: string) => `
-  *[_type == "brand" && slug.current == "${slug}"][0] {
+const brandBySlugQuery = `
+  *[_type == "brand" && slug.current == $slug][0] {
     _id,
     name,
     slug,
@@ -25,8 +25,8 @@ const getBrandQuery = (slug: string) => `
   }
 `
 
-const getProductsByBrandQuery = (slug: string) => `
-  *[_type == "productContent" && brand->slug.current == "${slug}" && isActive == true] | order(publishedAt desc) {
+const productsByBrandQuery = `
+  *[_type == "productContent" && brand->slug.current == $slug && isActive == true] | order(publishedAt desc) {
     _id,
     "title": coalesce(customTitle, shopifyProduct->store.title),
     slug,
@@ -98,8 +98,8 @@ export default function BrandDetailPage({ params }: { params: Promise<{ slug: st
     const fetchBrandAndProducts = async () => {
       try {
         const [brandData, productsData] = await Promise.all([
-          fetchSanity<Brand | null>(getBrandQuery(resolvedParams.slug)),
-          fetchSanity<Product[]>(getProductsByBrandQuery(resolvedParams.slug))
+          fetchSanity<Brand | null>(brandBySlugQuery, { slug: resolvedParams.slug }),
+          fetchSanity<Product[]>(productsByBrandQuery, { slug: resolvedParams.slug }),
         ])
         
         setBrand(brandData)

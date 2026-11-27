@@ -44,12 +44,15 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { getCartItems, updateCartItemQuantity, removeFromCart, addToCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
+import { fetchSanity } from '@/sanity/lib/fetch'
 
 interface CartItem {
   _id: string
   id?: string
   product_id?: string
   variant_id?: string
+  slug?: string
+  isAvailable?: boolean
   title: string
   price: number
   compareAtPrice: number | null
@@ -57,6 +60,24 @@ interface CartItem {
   image: string
   quantity: number
   brand?: string
+}
+
+interface CartSanityProduct {
+  _id: string
+  isActive?: boolean
+  slug?: string
+  shopifyProduct?: {
+    store?: {
+      variants?: Array<{
+        store?: {
+          gid?: string
+          inventory?: {
+            isAvailable?: boolean
+          }
+        }
+      }>
+    }
+  }
 }
 
 function CheckoutSuccessHandler({
@@ -89,6 +110,134 @@ function CheckoutSuccessHandler({
   return null
 }
 
+/** Shared checkout HoldButton configured with the liquid wave fill effect. */
+function HoldToPayButton({
+  disabled,
+  onHold,
+}: {
+  disabled: boolean
+  onHold: () => void
+}) {
+  return (
+    <HoldButton
+      doneLabel="Paid"
+      backgroundColor="#27272a"
+      fillColor="#5227ff"
+      textColor="#f5f5f5"
+      fillTextColor="#ffffff"
+      size="md"
+      radius={14}
+      fillDirection="right"
+      holdTime={2000}
+      releaseTime={200}
+      pressScale={0.97}
+      wave
+      waveAmplitude={6}
+      glow
+      resetAfter={1200}
+      disabled={disabled}
+      icon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
+      doneIcon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
+      onHold={onHold}
+      onTap={() => {
+        toast.info('Press and hold to pay')
+      }}
+      className="w-full"
+    >
+      Hold to pay
+    </HoldButton>
+  )
+}
+
+/** Shared item list rendered in both desktop Order Summary and mobile Drawer. */
+function OrderSummaryProductList({ items }: { items: CartItem[] }) {
+  return (
+    <div>
+      {items.map((item, idx) => (
+        <div
+          key={item.id || `${item._id}-${item.variant_id || idx}`}
+          className="py-3 first:pt-0 last:pb-1 border-b border-dashed border-neutral-200 last:border-b-0 flex items-start gap-3"
+        >
+          <div className="relative size-11 xl:size-12 rounded-xl bg-neutral-100 overflow-hidden shrink-0">
+            <Image
+              src={item.image || '/placeholder.png'}
+              alt={item.title}
+              fill
+              sizes="48px"
+              className="object-cover"
+            />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs sm:text-sm font-medium text-neutral-800 leading-snug break-words">
+              {item.title}
+            </p>
+            <div className="flex items-center justify-between gap-2 mt-1.5 text-xs text-neutral-500">
+              <span className="tabular-nums font-normal shrink-0">
+                × {item.quantity}
+              </span>
+              <span className="text-xs sm:text-sm font-medium text-neutral-900 tabular-nums shrink-0 whitespace-nowrap">
+                <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
+              </span>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** Shared Subtotal / Shipping / Total breakdown for Order Summary views. */
+function OrderSummaryBreakdown({
+  totalItems,
+  subtotal,
+  totalSize = 'desktop',
+}: {
+  totalItems: number
+  subtotal: number
+  totalSize?: 'desktop' | 'mobile'
+}) {
+  return (
+    <div className="border-t border-dashed border-neutral-200 pt-4 space-y-3">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="text-neutral-600 min-w-0 leading-snug">
+          Subtotal (<TextMorph className="align-baseline">{totalItems}</TextMorph>{' '}
+          {totalItems === 1 ? 'item' : 'items'})
+        </span>
+        <span className="text-sm sm:text-base font-medium text-neutral-900 tabular-nums shrink-0 whitespace-nowrap">
+          <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
+        </span>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span className="text-neutral-600 min-w-0">Shipping Estimate</span>
+        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 shrink-0">
+          Free
+        </span>
+      </div>
+
+      <div className="border-t border-dashed border-neutral-200 my-3.5" />
+
+      <div className="flex items-baseline justify-between gap-3 pt-0.5">
+        <span className="text-base font-medium text-neutral-900 shrink-0">Total</span>
+        <div className="text-right min-w-0">
+          <div
+            className={
+              totalSize === 'mobile'
+                ? 'text-xl font-medium tracking-tight text-neutral-900 tabular-nums whitespace-nowrap'
+                : 'text-xl xl:text-2xl font-medium tracking-tight text-neutral-900 tabular-nums whitespace-nowrap'
+            }
+          >
+            <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
+          </div>
+          <div className="text-xs font-normal text-neutral-500 mt-0.5">
+            Including VAT
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function CartPage() {
   const router = useRouter()
   const [cartItems, setCartItems] = useState<CartItem[]>([])
@@ -117,21 +266,68 @@ export default function CartPage() {
         
         // Get cart items from Supabase
         const items = await getCartItems()
-        
+        const uniqueProductIds = [...new Set(items.map((i) => i.product_id).filter(Boolean))]
+
+        // Resolve canonical slugs & current stock status from Sanity in a single batched query
+        const sanityById = new Map<string, CartSanityProduct>()
+        if (uniqueProductIds.length > 0) {
+          try {
+            const sanityProducts = await fetchSanity<CartSanityProduct[]>(
+              `*[_type == "productContent" && _id in $productIds]{
+                _id,
+                isActive,
+                "slug": slug.current,
+                shopifyProduct->{
+                  store {
+                    variants[]->{
+                      store {
+                        gid,
+                        inventory {
+                          isAvailable
+                        }
+                      }
+                    }
+                  }
+                }
+              }`,
+              { productIds: uniqueProductIds }
+            )
+            for (const p of sanityProducts ?? []) {
+              sanityById.set(p._id, p)
+            }
+          } catch {
+            // Non-blocking: cart still renders even if slug/stock lookup fails
+          }
+        }
+
         // Transform to match CartItem interface
-        const transformedItems: CartItem[] = items.map(item => ({
-          _id: item.product_id,
-          id: item.id,
-          product_id: item.product_id,
-          variant_id: item.variant_id,
-          title: item.title,
-          price: item.price,
-          compareAtPrice: item.compare_at_price,
-          compare_at_price: item.compare_at_price,
-          image: item.image,
-          quantity: item.quantity,
-          brand: item.brand
-        }))
+        const transformedItems: CartItem[] = items.map(item => {
+          const sanityDoc = sanityById.get(item.product_id)
+          const variants = sanityDoc?.shopifyProduct?.store?.variants ?? []
+          const matchedVariant = item.variant_id
+            ? variants.find((v) => v?.store?.gid === item.variant_id)?.store
+            : variants[0]?.store
+          const variantAvailable =
+            sanityDoc?.isActive === false
+              ? false
+              : matchedVariant?.inventory?.isAvailable ?? true
+
+          return {
+            _id: item.product_id,
+            id: item.id,
+            product_id: item.product_id,
+            variant_id: item.variant_id,
+            slug: sanityDoc?.slug,
+            isAvailable: variantAvailable,
+            title: item.title,
+            price: item.price,
+            compareAtPrice: item.compare_at_price,
+            compare_at_price: item.compare_at_price,
+            image: item.image,
+            quantity: item.quantity,
+            brand: item.brand
+          }
+        })
         
         setCartItems(transformedItems)
       } catch (error) {
@@ -163,18 +359,21 @@ export default function CartPage() {
     }
   }, [])
 
-  const updateQuantity = async (productId: string, newQuantity: number) => {
+  const matchesCartRow = (item: CartItem, productId: string, variantId?: string) =>
+    item._id === productId && (!variantId || item.variant_id === variantId)
+
+  const updateQuantity = async (productId: string, newQuantity: number, variantId?: string) => {
     if (newQuantity < 1) return
 
     // Optimistic UI update for instant feedback
     const previousCart = cartItems
     const updatedCart = cartItems.map(item =>
-      item._id === productId ? { ...item, quantity: newQuantity } : item
+      matchesCartRow(item, productId, variantId) ? { ...item, quantity: newQuantity } : item
     )
     setCartItems(updatedCart)
 
     try {
-      await updateCartItemQuantity(productId, newQuantity)
+      await updateCartItemQuantity(productId, newQuantity, variantId)
       
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('cartUpdated'))
@@ -185,8 +384,8 @@ export default function CartPage() {
     }
   }
 
-  const removeItem = (productId: string) => {
-    const item = cartItems.find(i => i._id === productId)
+  const removeItem = (productId: string, variantId?: string) => {
+    const item = cartItems.find(i => matchesCartRow(i, productId, variantId))
     if (item) {
       setItemToRemove(item)
       setConfirmDialogOpen(true)
@@ -199,10 +398,12 @@ export default function CartPage() {
     const backupItem = { ...itemToRemove }
     try {
       if (isAuthenticated) {
-        await removeFromCart(itemToRemove._id)
+        await removeFromCart(itemToRemove._id, itemToRemove.variant_id)
       }
       
-      const updatedCart = cartItems.filter(item => item._id !== itemToRemove._id)
+      const updatedCart = cartItems.filter(
+        item => !matchesCartRow(item, itemToRemove._id, itemToRemove.variant_id)
+      )
       setCartItems(updatedCart)
       
       // Dispatch event to update navbar badge
@@ -260,6 +461,14 @@ export default function CartPage() {
       return
     }
 
+    const unavailableItem = cartItems.find((item) => item.isAvailable === false)
+    if (unavailableItem) {
+      toast.error('Unavailable item in cart', {
+        description: `${unavailableItem.title} is currently out of stock. Please remove it to proceed.`,
+      })
+      return
+    }
+
     setIsCheckingOut(true)
 
     try {
@@ -292,6 +501,7 @@ export default function CartPage() {
 
   // Calculate totals
   const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0)
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0)
 
   if (isLoading) {
     return (
@@ -301,13 +511,13 @@ export default function CartPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
               <div className="h-9 bg-neutral-100 rounded-[10px] w-48 mb-8"></div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] gap-6 xl:gap-8">
+                <div className="space-y-4">
                   {[...Array(3)].map((_, i) => (
                     <div key={i} className="h-36 bg-neutral-50 rounded-[10px] border border-neutral-100"></div>
                   ))}
                 </div>
-                <div className="h-96 bg-neutral-50 rounded-[10px] border border-neutral-100"></div>
+                <div className="hidden lg:block h-96 bg-neutral-50 rounded-[10px] border border-neutral-100"></div>
               </div>
             </div>
           </div>
@@ -326,13 +536,13 @@ export default function CartPage() {
       <main className="pt-8 sm:pt-10 pb-12 font-switzer">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <div className="mb-8">
-            <div className="flex items-center justify-between">
-              <h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-neutral-900">
+          <div className="mb-6 sm:mb-8">
+            <div className="flex items-center justify-between gap-3">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-medium tracking-tight text-neutral-900">
                 Shopping Cart
               </h1>
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700 tabular-nums">
-                <TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'}
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700 tabular-nums shrink-0">
+                <TextMorph>{totalItems}</TextMorph>&nbsp;{totalItems === 1 ? 'item' : 'items'}
               </span>
             </div>
           </div>
@@ -386,14 +596,21 @@ export default function CartPage() {
               </Link>
             </motion.div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Left Side - Cart Items (Scrollable with page scrollbar) */}
-              <div className="lg:col-span-2 mb-32 lg:mb-0">
-                <div className="overflow-y-auto h-auto lg:h-[calc(100vh-12rem)] lg:pr-4">
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] gap-6 xl:gap-8 items-start">
+              {/* Left Side - Cart Items */}
+              <div className="min-w-0 mb-28 sm:mb-32 lg:mb-0">
+                <div className="lg:overflow-y-auto lg:max-h-[calc(100dvh-11rem)] lg:pr-2">
                   <div className="space-y-4">
-                    {cartItems.map((item, index) => (
+                    {cartItems.map((item, index) => {
+                      const productHref = item.slug
+                        ? `/products/${item.slug}`
+                        : item.product_id
+                        ? `/products/${item.product_id}`
+                        : '#'
+
+                      return (
                       <motion.div
-                        key={item._id}
+                        key={item.id || `${item._id}-${item.variant_id || index}`}
                         initial={{ opacity: 0, y: 16 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.25, delay: index * 0.04 }}
@@ -403,7 +620,7 @@ export default function CartPage() {
                         <div className="flex sm:hidden gap-3.5 items-start">
                           {/* Product Image */}
                           <Link
-                            href={item.product_id ? `/products/${item.product_id}` : '#'}
+                            href={productHref}
                             className="relative w-24 h-24 flex-shrink-0 bg-neutral-100 rounded-[14px] overflow-hidden block"
                           >
                             <Image
@@ -421,7 +638,7 @@ export default function CartPage() {
                             <div>
                               <div className="flex items-start justify-between gap-1.5">
                                 <Link
-                                  href={item.product_id ? `/products/${item.product_id}` : '#'}
+                                  href={productHref}
                                   className="block flex-1 min-w-0"
                                 >
                                   <h3 className="text-[14px] font-medium text-neutral-900 line-clamp-2 leading-[1.3] tracking-tight">
@@ -429,7 +646,7 @@ export default function CartPage() {
                                   </h3>
                                 </Link>
                                 <button
-                                  onClick={() => removeItem(item._id)}
+                                  onClick={() => removeItem(item._id, item.variant_id)}
                                   className="text-neutral-400 hover:text-red-600 p-1 -mr-1 -mt-0.5 rounded-lg active:scale-90 hover:bg-red-50/80 transition-all duration-150 shrink-0"
                                   aria-label="Remove item"
                                 >
@@ -437,11 +654,18 @@ export default function CartPage() {
                                 </button>
                               </div>
 
-                              {item.brand && (
-                                <p className="text-[10px] font-medium uppercase tracking-wider text-neutral-400 mt-1">
-                                  {item.brand}
-                                </p>
-                              )}
+                              <div className="flex items-center gap-2 mt-1 flex-wrap">
+                                {item.brand && (
+                                  <p className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">
+                                    {item.brand}
+                                  </p>
+                                )}
+                                {item.isAvailable === false && (
+                                  <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">
+                                    Out of Stock
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
                             {/* Stepper & Price footer row */}
@@ -451,7 +675,7 @@ export default function CartPage() {
                                 min={1}
                                 max={99}
                                 size="sm"
-                                onChange={(newQty) => updateQuantity(item._id, newQty)}
+                                onChange={(newQty) => updateQuantity(item._id, newQty, item.variant_id)}
                               />
 
                               <div className="text-right shrink-0">
@@ -469,11 +693,11 @@ export default function CartPage() {
                           </div>
                         </div>
 
-                        {/* Desktop Card Layout (>= sm): 100% Untouched */}
+                        {/* Desktop Card Layout (>= sm) */}
                         <div className="hidden sm:flex sm:flex-row gap-5">
                           {/* Product Image */}
                           <Link
-                            href={item.product_id ? `/products/${item.product_id}` : '#'}
+                            href={productHref}
                             className="relative w-28 h-28 flex-shrink-0 bg-neutral-100 rounded-[10px] overflow-hidden block"
                           >
                             <Image
@@ -489,18 +713,25 @@ export default function CartPage() {
                           <div className="flex-1 flex flex-col justify-between min-w-0">
                             <div>
                               <Link
-                                href={item.product_id ? `/products/${item.product_id}` : '#'}
+                                href={productHref}
                                 className="block"
                               >
                                 <h3 className="text-base sm:text-lg font-medium text-neutral-900 line-clamp-2 leading-snug tracking-tight mb-1">
                                   {item.title}
                                 </h3>
                               </Link>
-                              {item.brand && (
-                                <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
-                                  {item.brand}
-                                </p>
-                              )}
+                              <div className="flex items-center gap-2 flex-wrap">
+                                {item.brand && (
+                                  <p className="text-xs font-medium uppercase tracking-wider text-neutral-400">
+                                    {item.brand}
+                                  </p>
+                                )}
+                                {item.isAvailable === false && (
+                                  <span className="text-xs font-medium px-2 py-0.5 rounded bg-red-50 text-red-700 border border-red-200">
+                                    Out of Stock
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
                             {/* Quantity Controls */}
@@ -510,7 +741,7 @@ export default function CartPage() {
                                 min={1}
                                 max={99}
                                 size="sm"
-                                onChange={(newQty) => updateQuantity(item._id, newQty)}
+                                onChange={(newQty) => updateQuantity(item._id, newQty, item.variant_id)}
                               />
                             </div>
                           </div>
@@ -530,7 +761,7 @@ export default function CartPage() {
                             </div>
 
                             <button
-                              onClick={() => removeItem(item._id)}
+                              onClick={() => removeItem(item._id, item.variant_id)}
                               className="text-neutral-400 hover:text-red-600 flex items-center gap-1.5 text-xs font-medium rounded-lg px-2 py-1.5 -mr-1 hover:bg-red-50/80 active:scale-95 transition-all duration-150"
                               aria-label="Remove item"
                             >
@@ -540,7 +771,8 @@ export default function CartPage() {
                           </div>
                         </div>
                       </motion.div>
-                    ))}
+                      )
+                    })}
 
                     {/* Continue Shopping Button */}
                     <Link href="/products" className="block pt-2">
@@ -557,14 +789,14 @@ export default function CartPage() {
               </div>
 
               {/* Right Side - Order Summary (Desktop) */}
-              <div className="lg:col-span-1 hidden lg:block">
+              <div className="hidden lg:block min-w-0">
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3, delay: 0.15 }}
-                  className="rounded-[10px] border border-neutral-200/80 bg-white p-6 shadow-xs sticky top-24"
+                  className="rounded-[10px] border border-neutral-200/80 bg-white p-5 xl:p-6 shadow-xs sticky top-20 xl:top-24"
                 >
-                  <h2 className="text-xl font-medium tracking-tight text-neutral-900 mb-5">
+                  <h2 className="text-lg xl:text-xl font-medium tracking-tight text-neutral-900 mb-4 xl:mb-5">
                     Order Summary
                   </h2>
 
@@ -573,103 +805,21 @@ export default function CartPage() {
                     <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-3">
                       Products
                     </h3>
-                    <ScrollArea className="max-h-64 pr-2">
-                    <div>
-                      {cartItems.map((item) => (
-                        <div key={item._id} className="py-3.5 first:pt-0 border-b border-dashed border-neutral-200 flex items-start gap-3">
-                          <div className="relative size-12 rounded-xl bg-neutral-100 overflow-hidden shrink-0">
-                            <Image
-                              src={item.image || '/placeholder.png'}
-                              alt={item.title}
-                              fill
-                              sizes="48px"
-                              className="object-cover"
-                            />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-medium text-neutral-800 leading-snug break-words">
-                              {item.title}
-                            </p>
-                            <div className="flex items-center justify-between mt-1.5 text-xs text-neutral-500">
-                              <span className="tabular-nums font-normal">
-                                X {item.quantity} 
-                              </span>
-                              <span className="text-sm font-medium text-neutral-900 tabular-nums">
-                                <TextMorph> - ₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <ScrollArea className="max-h-[clamp(8.5rem,calc(100dvh-26rem),18rem)] pr-3">
+                      <OrderSummaryProductList items={cartItems} />
                     </ScrollArea>
                   </div>
 
-                  <div className="space-y-3 pt-1 mb-6">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-600">
-                        Subtotal (<TextMorph>{cartItems.length}</TextMorph> {cartItems.length === 1 ? 'item' : 'items'})
-                      </span>
-                      <span className="text-base font-medium text-neutral-900 tabular-nums">
-                        <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="text-neutral-600">Shipping Estimate</span>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">
-                        Free
-                      </span>
-                    </div>
-
-                    <div className="border-t border-dashed border-neutral-200 my-3.5" />
-
-                    <div className="flex items-baseline justify-between pt-0.5">
-                      <span className="text-base font-medium text-neutral-900">Total</span>
-                      <div className="text-right">
-                        <div className="text-2xl font-medium tracking-tight text-neutral-900 tabular-nums">
-                          <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
-                        </div>
-                        <div className="text-xs font-normal text-neutral-500 mt-0.5">
-                          Including VAT
-                        </div>
-                      </div>
-                    </div>
+                  <div className="mb-5 xl:mb-6">
+                    <OrderSummaryBreakdown totalItems={totalItems} subtotal={subtotal} />
                   </div>
 
                   {/* Hold to Pay Checkout Button */}
-                  <HoldButton
-                    doneLabel="Paid"
-                    backgroundColor="#27272a"
-                    fillColor="#5227ff"
-                    textColor="#f5f5f5"
-                    fillTextColor="#ffffff"
-                    size="md"
-                    radius={14}
-                    fillDirection="right"
-                    holdTime={2000}
-                    releaseTime={200}
-                    pressScale={0.97}
-                    wave={false}
-                    glow={false}
-                    resetAfter={1200}
-                    disabled={isCheckingOut}
-                    icon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
-                    doneIcon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
-                    onHold={handleCheckout}
-                    onTap={() => {
-                      toast.info('Press and hold to pay')
-                    }}
-                    className="w-full"
-                  >
-                    Hold to pay
-                  </HoldButton>
+                  <HoldToPayButton disabled={isCheckingOut} onHold={handleCheckout} />
 
                   <div className="mt-3 text-xs text-center text-neutral-500 px-2 leading-relaxed">
                     You will be redirected to Shopify to complete your purchase securely.
                   </div>
-
-                
                 </motion.div>
               </div>
 
@@ -677,12 +827,12 @@ export default function CartPage() {
               <div className="lg:hidden">
                 <Drawer>
                   {/* Persistent Mobile Bottom Action Bar */}
-                  <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-40 px-4 py-3 shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
-                    <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
+                  <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-40 px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
+                    <div className="flex items-center justify-between gap-3 max-w-2xl mx-auto">
                       <DrawerTrigger asChild>
                         <button
                           type="button"
-                          className="flex flex-col text-left cursor-pointer group py-0.5 focus:outline-none"
+                          className="flex flex-col text-left cursor-pointer group py-0.5 focus:outline-none min-w-0 shrink-0"
                           aria-label="Open order summary drawer"
                         >
                           <span className="text-[11px] font-medium text-neutral-500 uppercase tracking-wider flex items-center gap-1">
@@ -692,46 +842,21 @@ export default function CartPage() {
                               className="h-3.5 w-3.5 text-neutral-400 group-hover:text-neutral-900 transition-transform group-hover:-translate-y-0.5"
                             />
                           </span>
-                          <span className="text-base sm:text-lg font-medium text-neutral-900 tabular-nums">
+                          <span className="text-base sm:text-lg font-medium text-neutral-900 tabular-nums whitespace-nowrap">
                             ₹{subtotal.toLocaleString('en-IN')}
                           </span>
                         </button>
                       </DrawerTrigger>
 
-                      <div className="flex-1 max-w-[200px]">
-                        <HoldButton
-                          doneLabel="Paid"
-                          backgroundColor="#27272a"
-                          fillColor="#5227ff"
-                          textColor="#f5f5f5"
-                          fillTextColor="#ffffff"
-                          size="md"
-                          radius={14}
-                          fillDirection="right"
-                          holdTime={2000}
-                          releaseTime={200}
-                          pressScale={0.97}
-                          wave={false}
-                          glow={false}
-                          resetAfter={1200}
-                          disabled={isCheckingOut}
-                          icon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
-                          doneIcon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
-                          onHold={handleCheckout}
-                          onTap={() => {
-                            toast.info('Press and hold to pay')
-                          }}
-                          className="w-full"
-                        >
-                          Hold to pay
-                        </HoldButton>
+                      <div className="flex-1 min-w-[140px] max-w-[200px] sm:max-w-[230px]">
+                        <HoldToPayButton disabled={isCheckingOut} onHold={handleCheckout} />
                       </div>
                     </div>
                   </div>
 
                   {/* Drawer Content */}
-                  <DrawerContent className="max-h-[85vh] bg-white rounded-t-[24px]">
-                    <div className="mx-auto w-full max-w-lg flex flex-col max-h-[85vh]">
+                  <DrawerContent className="max-h-[85dvh] bg-white rounded-t-[24px]">
+                    <div className="mx-auto w-full max-w-lg sm:max-w-xl flex flex-col max-h-[85dvh]">
                       <DrawerHeader className="text-left pb-3 pt-4 px-5 border-b border-neutral-100 flex-shrink-0">
                         <div className="flex items-center justify-between">
                           <DrawerTitle className="text-lg font-medium tracking-tight text-neutral-900">
@@ -748,7 +873,7 @@ export default function CartPage() {
                           </DrawerClose>
                         </div>
                         <DrawerDescription className="text-xs text-neutral-500">
-                          {cartItems.length} {cartItems.length === 1 ? 'item' : 'items'} in your cart
+                          {totalItems} {totalItems === 1 ? 'item' : 'items'} in your cart
                         </DrawerDescription>
                       </DrawerHeader>
 
@@ -759,102 +884,24 @@ export default function CartPage() {
                           <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-3">
                             Products
                           </h3>
-                          <div>
-                            {cartItems.map((item) => (
-                              <div key={item._id} className="py-3.5 first:pt-0 border-b border-dashed border-neutral-200 flex items-start gap-3">
-                                <div className="relative size-12 rounded-xl bg-neutral-100 overflow-hidden shrink-0">
-                                  <Image
-                                    src={item.image || '/placeholder.png'}
-                                    alt={item.title}
-                                    fill
-                                    sizes="48px"
-                                    className="object-cover"
-                                  />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <p className="text-sm font-medium text-neutral-800 leading-snug break-words">
-                                    {item.title}
-                                  </p>
-                                  <div className="flex items-center justify-between mt-1.5 text-xs text-neutral-500">
-                                    <span className="tabular-nums font-normal">
-                                      × {item.quantity}
-                                    </span>
-                                    <span className="text-sm font-medium text-neutral-900 tabular-nums">
-                                      <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
+                          <OrderSummaryProductList items={cartItems} />
                         </div>
 
                         {/* Pricing Breakdown */}
-                        <div className="space-y-3 pt-1">
-                          <div className="flex items-center justify-between text-sm text-neutral-600">
-                            <span>Subtotal ({cartItems.length} {cartItems.length === 1 ? 'item' : 'items'})</span>
-                            <span className="font-medium text-neutral-900 tabular-nums">
-                              <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-between text-sm text-neutral-600">
-                            <span>Shipping Estimate</span>
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700">
-                              Free
-                            </span>
-                          </div>
-
-                          <div className="border-t border-dashed border-neutral-200 my-3.5" />
-
-                          <div className="flex items-baseline justify-between pt-0.5">
-                            <span className="text-base font-medium text-neutral-900">Total</span>
-                            <div className="text-right">
-                              <div className="text-xl font-medium tracking-tight text-neutral-900 tabular-nums">
-                                <TextMorph>₹{subtotal.toLocaleString('en-IN')}</TextMorph>
-                              </div>
-                              <div className="text-xs font-normal text-neutral-500 mt-0.5">
-                                Including VAT
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                        <OrderSummaryBreakdown
+                          totalItems={totalItems}
+                          subtotal={subtotal}
+                          totalSize="mobile"
+                        />
 
                         <div className="text-xs text-center text-neutral-500 px-2 leading-relaxed">
                           You will be redirected to Shopify to complete your purchase securely.
                         </div>
-
-                      
                       </div>
 
                       {/* Drawer Footer */}
-                      <DrawerFooter className="pt-3 pb-6 px-5 border-t border-neutral-100 flex-shrink-0">
-                        <HoldButton
-                          doneLabel="Paid"
-                          backgroundColor="#27272a"
-                          fillColor="#5227ff"
-                          textColor="#f5f5f5"
-                          fillTextColor="#ffffff"
-                          size="md"
-                          radius={14}
-                          fillDirection="right"
-                          holdTime={2000}
-                          releaseTime={200}
-                          pressScale={0.97}
-                          wave={false}
-                          glow={false}
-                          resetAfter={1200}
-                          disabled={isCheckingOut}
-                          icon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
-                          doneIcon={<HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4" />}
-                          onHold={handleCheckout}
-                          onTap={() => {
-                            toast.info('Press and hold to pay')
-                          }}
-                          className="w-full"
-                        >
-                          Hold to pay
-                        </HoldButton>
+                      <DrawerFooter className="pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] px-5 border-t border-neutral-100 flex-shrink-0">
+                        <HoldToPayButton disabled={isCheckingOut} onHold={handleCheckout} />
                       </DrawerFooter>
                     </div>
                   </DrawerContent>

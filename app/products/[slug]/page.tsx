@@ -1,7 +1,12 @@
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { client } from '@/sanity/lib/client'
-import { getProductBySlugQuery, getProductReviewsQuery } from '@/sanity/lib/queries'
+import {
+  getProductBySlugQuery,
+  getProductReviewsQuery,
+  getProductSlugByIdQuery,
+} from '@/sanity/lib/queries'
 import { getProductMediaByHandle } from '@/lib/shopify-storefront'
+import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { ProductImageCarousel } from '@/components/product/product-image-carousel'
@@ -26,13 +31,51 @@ interface ProductPageProps {
   }>
 }
 
-// Get product data from Sanity
+interface ProductVariantStore {
+  id?: number
+  gid: string
+  title: string
+  sku?: string
+  price: number
+  compareAtPrice: number | null
+  inventory?: {
+    isAvailable?: boolean
+  }
+}
+
+interface RawReview {
+  _id: string
+  _key?: string
+  userName: string
+  userEmail?: string
+  rating: number
+  title: string
+  comment: string
+  reviewImages?: Array<{
+    asset?: { _ref: string }
+    alt?: string
+  }>
+  isVerifiedPurchase?: boolean
+  helpfulCount?: number
+  reviewDate: string
+}
+
+// Get product data from Sanity using parameterized GROQ
 async function getProductData(slug: string) {
   try {
-    const product = await client.fetch(getProductBySlugQuery(slug))
-    return product
+    return await client.fetch(getProductBySlugQuery, { slug })
   } catch (error) {
     console.error('Error fetching product:', error)
+    return null
+  }
+}
+
+async function getCurrentUserEmail(): Promise<string | null> {
+  try {
+    const supabase = await createSupabaseServerClient()
+    const { data: { user } } = await supabase.auth.getUser()
+    return user?.email?.toLowerCase() ?? null
+  } catch {
     return null
   }
 }
@@ -44,6 +87,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const product = await getProductData(slug)
 
   if (!product) {
+    // Support redirecting links keyed by document _id (e.g. legacy cart links) to canonical slug
+    const idLookup = await client
+      .fetch<{ slug?: string } | null>(getProductSlugByIdQuery, { id: slug })
+      .catch(() => null)
+
+    if (idLookup?.slug) {
+      permanentRedirect(`/products/${idLookup.slug}`)
+    }
+
     notFound()
   }
 
@@ -52,12 +104,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
     product.shopifyProduct?.store?.slug?.current || 
     product.slug?.current
 
-  // Parallel fetch: Shopify media + Sanity reviews simultaneously
-  const [productMedia, reviewsData] = await Promise.all([
+  // Parallel fetch: Shopify media, fresh Sanity reviews, and optional current user email
+  const uncachedClient = client.withConfig({ useCdn: false })
+  const [productMedia, reviewsData, currentUserEmail] = await Promise.all([
     shopifyHandle
       ? getProductMediaByHandle(shopifyHandle).catch(() => null)
       : Promise.resolve(null),
-    client.fetch(getProductReviewsQuery(product._id)).catch(() => []),
+    uncachedClient
+      .fetch<RawReview[]>(getProductReviewsQuery, { productId: product._id })
+      .catch(() => []),
+    getCurrentUserEmail(),
   ])
 
   let images: ProductImage[] = []
@@ -88,11 +144,21 @@ export default async function ProductPage({ params }: ProductPageProps) {
     }]
   }
 
-  // Get pricing info
-  const firstVariant = product.shopifyProduct?.store?.variants?.[0]?.store
-  const price = firstVariant?.price || product.shopifyProduct?.store?.priceRange?.minVariantPrice || 0
-  const compareAtPrice = firstVariant?.compareAtPrice || null
-  const variantId = firstVariant?.gid || product.shopifyProduct?.store?.variants?.[0]?.store?.gid || ''
+  // Extract variants, defaulting to the first available variant if present
+  const variants: ProductVariantStore[] = (
+    product.shopifyProduct?.store?.variants ?? []
+  )
+    .map((v: { store?: ProductVariantStore }) => v?.store)
+    .filter((v: ProductVariantStore | undefined): v is ProductVariantStore => Boolean(v?.gid))
+
+  const defaultVariant =
+    variants.find((v) => v.inventory?.isAvailable !== false) ?? variants[0]
+
+  const price =
+    defaultVariant?.price || product.shopifyProduct?.store?.priceRange?.minVariantPrice || 0
+  const compareAtPrice = defaultVariant?.compareAtPrice || null
+  const variantId = defaultVariant?.gid || ''
+  const isAvailable = defaultVariant?.inventory?.isAvailable ?? true
 
   // Parse tags
   const tags = product.shopifyProduct?.store?.tags 
@@ -102,16 +168,27 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const reviews = Array.isArray(reviewsData) ? reviewsData : []
   const totalReviews = reviews.length
   const averageRating = totalReviews > 0 
-    ? reviews.reduce((sum: number, r: { rating: number }) => sum + r.rating, 0) / totalReviews 
+    ? reviews.reduce((sum: number, r: RawReview) => sum + r.rating, 0) / totalReviews 
     : 0
 
+  // Strip reviewer emails before passing props to Client Components; expose only boolean ownership & verified status
   const productWithReviews = {
     ...product,
-    reviews: reviews.map((review: { comment: string; reviewImages: unknown[]; [key: string]: unknown }) => ({
-      ...review,
-      description: review.comment,
-      images: review.reviewImages,
-    })),
+    reviews: reviews.map((review) => {
+      const { userEmail, ...publicReview } = review
+      return {
+        ...publicReview,
+        _key: review._key || review._id,
+        description: review.comment,
+        images: review.reviewImages,
+        verifiedPurchase: Boolean(review.isVerifiedPurchase),
+        isOwner: Boolean(
+          currentUserEmail &&
+            userEmail &&
+            userEmail.toLowerCase() === currentUserEmail
+        ),
+      }
+    }),
     averageRating,
     totalReviews,
   }
@@ -131,6 +208,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         productImage={images[0]?.url || ''}
         brand={product.brand?.name}
         variantId={variantId}
+        isAvailable={isAvailable}
       />
 
       <main className="pt-1.5 sm:pt-2 pb-16 sm:pb-12">
@@ -167,6 +245,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 deliveryInfo={product.deliveryInfo}
                 supportInfo={product.supportInfo}
                 variantId={variantId}
+                variants={variants}
+                isAvailable={isAvailable}
                 productHandle={shopifyHandle}
                 specifications={product.specifications}
                 features={product.features}

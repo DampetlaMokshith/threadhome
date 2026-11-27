@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { StarIcon } from '@hugeicons/core-free-icons'
@@ -17,7 +18,6 @@ interface WriteReviewDialogProps {
   onOpenChange: (open: boolean) => void
   productId: string
   productTitle: string
-  userEmail: string
   userName: string
 }
 
@@ -26,15 +26,14 @@ export function WriteReviewDialog({
   onOpenChange,
   productId,
   productTitle,
-  userEmail: _userEmail,
   userName,
 }: WriteReviewDialogProps) {
+  const router = useRouter()
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [title, setTitle] = useState('')
   const [comment, setComment] = useState('')
   const [images, setImages] = useState<File[] | undefined>()
-  const [isVerifiedPurchase, setIsVerifiedPurchase] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -55,8 +54,8 @@ export function WriteReviewDialog({
       return
     }
 
-    if (comment.length > 200) {
-      toast.error('Review must be less than 200 characters')
+    if (comment.length > 1000) {
+      toast.error('Review must be 1000 characters or fewer')
       return
     }
 
@@ -66,12 +65,9 @@ export function WriteReviewDialog({
       const formData = new FormData()
       formData.append('productId', productId)
       formData.append('userName', userName)
-      // userEmail is intentionally omitted — the API reads it from
-      // the verified Supabase session server-side (cannot be spoofed)
       formData.append('rating', rating.toString())
       formData.append('title', title)
       formData.append('comment', comment)
-      formData.append('isVerifiedPurchase', isVerifiedPurchase.toString())
 
       // Add images if any
       if (images && images.length > 0) {
@@ -100,13 +96,8 @@ export function WriteReviewDialog({
       setTitle('')
       setComment('')
       setImages(undefined)
-      setIsVerifiedPurchase(false)
       onOpenChange(false)
-
-      // Reload page to show new review
-      setTimeout(() => {
-        window.location.reload()
-      }, 1000)
+      router.refresh()
     } catch (error) {
       console.error('Error submitting review:', error)
       toast.error('Failed to submit review', {
@@ -201,12 +192,12 @@ export function WriteReviewDialog({
                 onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setComment(e.target.value)}
                 placeholder="Share your experience with this product..."
                 rows={5}
-                maxLength={200}
+                maxLength={1000}
                 required
                 className="flex min-h-[80px] w-full border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
               />
               <p className="text-xs text-gray-500">
-                {comment.length}/200 characters (minimum 10)
+                {comment.length}/1000 characters (minimum 10)
               </p>
             </div>
 
@@ -228,20 +219,6 @@ export function WriteReviewDialog({
               <p className="text-xs text-gray-500">
                 Upload up to 5 images (PNG, JPG, JPEG, WEBP). Max 5MB per image.
               </p>
-            </div>
-
-            {/* Verified Purchase */}
-            <div className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                id="verified"
-                checked={isVerifiedPurchase}
-                onChange={(e) => setIsVerifiedPurchase(e.target.checked)}
-                className="w-4 h-4 border-gray-300 text-black focus:ring-black"
-              />
-              <label htmlFor="verified" className="text-sm">
-                I purchased this product
-              </label>
             </div>
 
             {/* Submit Button */}

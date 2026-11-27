@@ -1,25 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { client } from '@/sanity/lib/client'
-import crypto from 'crypto'
+import { createClient as createSanityClient } from '@sanity/client'
+import { apiVersion, dataset, projectId } from '@/sanity/env'
+import { verifyShopifyWebhook } from '@/lib/shopify'
 
-const SHOPIFY_WEBHOOK_SECRET = process.env.SHOPIFY_WEBHOOK_SECRET!
-
-/**
- * Verify Shopify webhook signature
- */
-function verifyShopifyWebhook(body: string, hmacHeader: string): boolean {
-  if (!SHOPIFY_WEBHOOK_SECRET) {
-    console.error('SHOPIFY_WEBHOOK_SECRET is not set')
-    return false
-  }
-
-  const hash = crypto
-    .createHmac('sha256', SHOPIFY_WEBHOOK_SECRET)
-    .update(body, 'utf8')
-    .digest('base64')
-
-  return crypto.timingSafeEqual(Buffer.from(hash), Buffer.from(hmacHeader))
-}
+const sanityWriteClient = createSanityClient({
+  projectId,
+  dataset,
+  apiVersion,
+  token: process.env.SANITY_API_WRITE_TOKEN,
+  useCdn: false,
+})
 
 /**
  * Transform Shopify product to Sanity format
@@ -98,10 +88,17 @@ export async function POST(request: NextRequest) {
     console.log(`[Shopify Webhook] ${topic} - Product ID: ${shopifyProduct.id}`)
 
     // Transform and sync to Sanity
+    if (!process.env.SANITY_API_WRITE_TOKEN) {
+      return NextResponse.json(
+        { error: 'SANITY_API_WRITE_TOKEN is not configured' },
+        { status: 500 }
+      )
+    }
+
     const sanityProduct = transformShopifyProduct(shopifyProduct)
 
     // Create or update in Sanity
-    await client.createOrReplace(sanityProduct)
+    await sanityWriteClient.createOrReplace(sanityProduct)
 
     console.log(`[Sanity] Synced product: ${sanityProduct.title}`)
 

@@ -14,8 +14,8 @@ import { fetchSanity } from '@/sanity/lib/fetch'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
 import { Product } from '@/types/product'
 
-const getCategoryQuery = (slug: string) => `
-  *[_type == "category" && slug.current == "${slug}"][0] {
+const categoryBySlugQuery = `
+  *[_type == "category" && slug.current == $slug][0] {
     _id,
     name,
     slug,
@@ -24,8 +24,8 @@ const getCategoryQuery = (slug: string) => `
   }
 `
 
-const getProductsByCategoryQuery = (slug: string) => `
-  *[_type == "productContent" && category->slug.current == "${slug}" && isActive == true] | order(publishedAt desc) {
+const productsByCategoryQuery = `
+  *[_type == "productContent" && category->slug.current == $slug && isActive == true] | order(publishedAt desc) {
     _id,
     "title": coalesce(customTitle, shopifyProduct->store.title),
     slug,
@@ -96,8 +96,8 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
     const fetchCategoryAndProducts = async () => {
       try {
         const [categoryData, productsData] = await Promise.all([
-          fetchSanity<Category | null>(getCategoryQuery(resolvedParams.slug)),
-          fetchSanity<Product[]>(getProductsByCategoryQuery(resolvedParams.slug))
+          fetchSanity<Category | null>(categoryBySlugQuery, { slug: resolvedParams.slug }),
+          fetchSanity<Product[]>(productsByCategoryQuery, { slug: resolvedParams.slug }),
         ])
         
         setCategory(categoryData)

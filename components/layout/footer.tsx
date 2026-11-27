@@ -145,7 +145,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
               <Tooltip open={!!emailError} onOpenChange={(open) => !open && setEmailError(null)}>
                 <TooltipTrigger asChild>
                   <div
-                    className={`relative flex items-center gap-2.5 px-4 h-12 rounded-full bg-white border transition-all w-full sm:w-64 md:w-72 ${
+                    className={`relative flex items-center gap-2.5 px-4 h-12 rounded-full bg-white border-2 transition-all w-full sm:w-64 md:w-72 ${
                       emailError
                         ? 'border-red-500 ring-2 ring-red-500/15 shadow-xs'
                         : 'border-gray-300 focus-within:border-black focus-within:shadow-xs'

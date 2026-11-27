@@ -1,166 +1,132 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createClient } from '@supabase/supabase-js'
+import { createClient, getServerSupabaseClient } from '@/lib/supabase/server'
+import { updateOrderItemImages } from '@/lib/orders/update-order-images'
 
-// Initialize Supabase client with service role for server-side operations
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
-const supabase = createClient(supabaseUrl, supabaseServiceKey)
+async function getAuthenticatedUserOrderIds(userId: string): Promise<string[]> {
+  const supabaseAdmin = await getServerSupabaseClient()
+  const { data: orders, error } = await supabaseAdmin
+    .from('orders')
+    .select('id')
+    .eq('user_id', userId)
 
-// Shopify credentials
-const SHOPIFY_STORE_DOMAIN = process.env.SHOPIFY_STORE_DOMAIN!
-const SHOPIFY_ADMIN_ACCESS_TOKEN = process.env.SHOPIFY_ADMIN_ACCESS_TOKEN!
-
-/**
- * Fetch product image from Shopify Admin API
- */
-async function fetchProductImage(productId: string): Promise<string | null> {
-  try {
-    const response = await fetch(
-      `https://${SHOPIFY_STORE_DOMAIN}/admin/api/2024-10/products/${productId}.json`,
-      {
-        headers: {
-          'X-Shopify-Access-Token': SHOPIFY_ADMIN_ACCESS_TOKEN,
-          'Content-Type': 'application/json',
-        },
-      }
-    )
-
-    if (!response.ok) {
-      return null
-    }
-
-    const data = await response.json()
-    const product = data.product
-
-    // Try to get the featured image
-    if (product?.image?.src) {
-      return product.image.src
-    }
-
-    // Fallback to first image if available
-    if (product?.images && product.images.length > 0) {
-      return product.images[0].src
-    }
-
-    return null
-  } catch {
-    return null
+  if (error) {
+    throw error
   }
+
+  return (orders ?? []).map((o) => o.id)
 }
 
 /**
- * POST handler to update images for order items
- * Can be called with specific order_id or without to update all items without images
+ * POST handler to update missing images for the authenticated user's order items.
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json()
-    const { orderId } = body
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
 
-    // Build query to get order items without images
-    let query = supabase
-      .from('order_items')
-      .select('id, product_id, variant_id, image_url')
-      .is('image_url', null)
-
-    // If orderId provided, only update that order's items
-    if (orderId) {
-      query = query.eq('order_id', orderId)
+    if (authError || !user) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { data: orderItems, error: fetchError } = await query
+    const body = await request.json().catch(() => ({}))
+    const orderId = typeof body?.orderId === 'string' ? body.orderId : undefined
 
-    if (fetchError) {
-      throw fetchError
+    const userOrderIds = await getAuthenticatedUserOrderIds(user.id)
+
+    if (orderId && !userOrderIds.includes(orderId)) {
+      return NextResponse.json({ success: false, error: 'Forbidden' }, { status: 403 })
     }
 
-    if (!orderItems || orderItems.length === 0) {
+    const { updated, total } = await updateOrderItemImages({
+      orderId,
+      allowedOrderIds: userOrderIds,
+    })
+
+    if (total === 0) {
       return NextResponse.json({
         success: true,
         message: 'No items to update',
-        updated: 0
+        updated: 0,
       })
     }
 
-    // Fetch images for each item and update
-    let updatedCount = 0
-    const updatePromises = orderItems.map(async (item) => {
-      if (!item.product_id) return
-
-      // Fetch image from Shopify
-      const imageUrl = await fetchProductImage(item.product_id)
-
-      if (imageUrl) {
-        // Update the order item with image URL
-        const { error: updateError } = await supabase
-          .from('order_items')
-          .update({ image_url: imageUrl })
-          .eq('id', item.id)
-
-        if (!updateError) {
-          updatedCount++
-        }
-      }
-    })
-
-    await Promise.all(updatePromises)
-
     return NextResponse.json({
       success: true,
-      message: `Updated ${updatedCount} order items with images`,
-      updated: updatedCount,
-      total: orderItems.length
+      message: `Updated ${updated} order items with images`,
+      updated,
+      total,
     })
-
   } catch (error) {
+    console.error('[/api/orders/update-images] Error:', error)
     return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Unknown error'
-      },
+      { success: false, error: 'Failed to update order images' },
       { status: 500 }
     )
   }
 }
 
 /**
- * GET handler to check status of images
+ * GET handler to check image status for the authenticated user's order items.
  */
 export async function GET() {
   try {
-    // Count total order items
-    const { count: totalCount } = await supabase
-      .from('order_items')
-      .select('*', { count: 'exact', head: true })
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
 
-    // Count items without images
-    const { count: withoutImagesCount } = await supabase
-      .from('order_items')
-      .select('*', { count: 'exact', head: true })
-      .is('image_url', null)
+    if (authError || !user) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 })
+    }
 
-    // Count items with images
-    const { count: withImagesCount } = await supabase
-      .from('order_items')
-      .select('*', { count: 'exact', head: true })
-      .not('image_url', 'is', null)
+    const userOrderIds = await getAuthenticatedUserOrderIds(user.id)
+    if (userOrderIds.length === 0) {
+      return NextResponse.json({
+        success: true,
+        stats: { total: 0, withImages: 0, withoutImages: 0, percentage: 0 },
+      })
+    }
+
+    const supabaseAdmin = await getServerSupabaseClient()
+
+    const [{ count: totalCount }, { count: withoutImagesCount }, { count: withImagesCount }] =
+      await Promise.all([
+        supabaseAdmin
+          .from('order_items')
+          .select('*', { count: 'exact', head: true })
+          .in('order_id', userOrderIds),
+        supabaseAdmin
+          .from('order_items')
+          .select('*', { count: 'exact', head: true })
+          .in('order_id', userOrderIds)
+          .is('image_url', null),
+        supabaseAdmin
+          .from('order_items')
+          .select('*', { count: 'exact', head: true })
+          .in('order_id', userOrderIds)
+          .not('image_url', 'is', null),
+      ])
+
+    const total = totalCount || 0
+    const withImages = withImagesCount || 0
 
     return NextResponse.json({
       success: true,
       stats: {
-        total: totalCount || 0,
-        withImages: withImagesCount || 0,
+        total,
+        withImages,
         withoutImages: withoutImagesCount || 0,
-        percentage: totalCount ? Math.round(((withImagesCount || 0) / totalCount) * 100) : 0
-      }
-    })
-
-  } catch (error) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        percentage: total ? Math.round((withImages / total) * 100) : 0,
       },
+    })
+  } catch (error) {
+    console.error('[/api/orders/update-images] GET error:', error)
+    return NextResponse.json(
+      { success: false, error: 'Failed to load order image stats' },
       { status: 500 }
     )
   }

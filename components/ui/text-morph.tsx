@@ -4,10 +4,6 @@ import React from 'react'
 import { TextMorph as TorphTextMorph, type TextMorphProps } from 'torph/react'
 import { cn } from '@/lib/utils'
 
-export interface SmoothTextMorphProps extends TextMorphProps {
-  spring?: boolean
-}
-
 /**
  * Standardized animated text & number morphing component for ThreadHome.
  * Powered by torph (Lochie Axon) with spring physics tuned to Emil Kowalski's guidelines.
@@ -33,6 +29,5 @@ export function TextMorph({
   )
 }
 
-export { useTextMorph } from 'torph/react'
 export default TextMorph
 

@@ -7,6 +7,8 @@
 export const getAllProductsQuery = `
   *[_type == "productContent" && isActive == true] | order(publishedAt desc, _createdAt desc) {
     _id,
+    _createdAt,
+    publishedAt,
     "title": coalesce(customTitle, shopifyProduct->store.title),
     slug,
     shortDescription,
@@ -58,92 +60,87 @@ export const getAllProductsQuery = `
   }
 `
 
-/**
- * Get single product content by slug with all details
- */
-export const getProductBySlugQuery = (slug: string) => `
-  *[_type == "productContent" && slug.current == "${slug}" && isActive == true][0] {
+const productDetailFields = `
+  _id,
+  "title": coalesce(customTitle, shopifyProduct->store.title),
+  slug,
+  shortDescription,
+  brand->{
     _id,
-    "title": coalesce(customTitle, shopifyProduct->store.title),
+    name,
     slug,
-    shortDescription,
-    brand->{
-      _id,
-      name,
-      slug,
-      logo,
-      description,
-      website
+    logo,
+    description,
+    website
+  },
+  category->{
+    _id,
+    name,
+    slug,
+    image
+  },
+  tags,
+  isFeatured,
+  isNewArrival,
+  averageRating,
+  totalReviews,
+  keyFeatures,
+  features[]{
+    title,
+    description,
+    icon,
+    image
+  },
+  specifications[]{
+    category,
+    specs[]{
+      label,
+      value
     },
-    category->{
-      _id,
-      name,
-      slug,
-      image
-    },
-    tags,
-    isFeatured,
-    isNewArrival,
-    averageRating,
-    totalReviews,
-    keyFeatures,
-    features[]{
+    image
+  },
+  faqs[]{
+    question,
+    answer
+  },
+  warrantyInfo,
+  deliveryInfo,
+  supportInfo,
+  "catalogUrl": productCatalog.asset->url,
+  seoTitle,
+  seoDescription,
+  publishedAt,
+  shopifyProduct->{
+    _id,
+    store {
+      id,
+      gid,
       title,
-      description,
-      icon,
-      image
-    },
-    specifications[]{
-      category,
-      specs[]{
-        label,
-        value
+      status,
+      vendor,
+      productType,
+      tags,
+      descriptionHtml,
+      previewImageUrl,
+      priceRange {
+        minVariantPrice,
+        maxVariantPrice
       },
-      image
-    },
-    faqs[]{
-      question,
-      answer
-    },
-    warrantyInfo,
-    deliveryInfo,
-    supportInfo,
-    "catalogUrl": productCatalog.asset->url,
-    seoTitle,
-    seoDescription,
-    publishedAt,
-    shopifyProduct->{
-      _id,
-      store {
-        id,
-        gid,
-        title,
-        status,
-        vendor,
-        productType,
-        tags,
-        descriptionHtml,
-        previewImageUrl,
-        priceRange {
-          minVariantPrice,
-          maxVariantPrice
-        },
-        slug {
-          current
-        },
-        variants[]->{
-          store {
-            id,
-            gid,
-            title,
-            sku,
-            price,
-            compareAtPrice,
-            inventory {
-              isAvailable,
-              management,
-              policy
-            }
+      slug {
+        current
+      },
+      variants[]->{
+        store {
+          id,
+          gid,
+          title,
+          sku,
+          price,
+          compareAtPrice,
+          inventory {
+            isAvailable,
+            management,
+            policy
           }
         }
       }
@@ -152,122 +149,20 @@ export const getProductBySlugQuery = (slug: string) => `
 `
 
 /**
- * Get products by brand slug
+ * Get single product content by slug ($slug) with all details.
  */
-export const getProductsByBrandQuery = (brandSlug: string) => `
-  *[_type == "productContent" && brand->slug.current == "${brandSlug}" && isActive == true] | order(publishedAt desc) {
-    _id,
-    "title": coalesce(customTitle, shopifyProduct->title),
-    slug,
-    brand->{
-      name,
-      slug,
-      logo
-    },
-    category->{
-      name,
-      slug
-    },
-    averageRating,
-    totalReviews,
-    tags,
-    shopifyProduct->{
-      "mainImage": images[0]{
-        src,
-        altText
-      },
-      "defaultVariant": variants[0]{
-        price,
-        compareAtPrice,
-        availableForSale
-      },
-      availableForSale
-    }
+export const getProductBySlugQuery = `
+  *[_type == "productContent" && slug.current == $slug && isActive == true][0] {
+    ${productDetailFields}
   }
 `
 
 /**
- * Get products by category slug
+ * Resolve canonical slug by Sanity productContent document _id ($id).
  */
-export const getProductsByCategoryQuery = (categorySlug: string) => `
-  *[_type == "productContent" && category->slug.current == "${categorySlug}" && isActive == true] | order(publishedAt desc) {
-    _id,
-    "title": coalesce(customTitle, shopifyProduct->title),
-    slug,
-    brand->{
-      name,
-      slug,
-      logo
-    },
-    category->{
-      name,
-      slug
-    },
-    averageRating,
-    totalReviews,
-    tags,
-    shopifyProduct->{
-      "mainImage": images[0]{
-        src,
-        altText
-      },
-      "defaultVariant": variants[0]{
-        price,
-        compareAtPrice,
-        availableForSale
-      },
-      availableForSale
-    }
-  }
-`
-
-/**
- * Get featured products
- */
-export const getFeaturedProductsQuery = `
-  *[_type == "productContent" && isFeatured == true && isActive == true] | order(publishedAt desc) [0...8] {
-    _id,
-    "title": coalesce(customTitle, shopifyProduct->title),
-    slug,
-    brand->{
-      name
-    },
-    tags,
-    shopifyProduct->{
-      "mainImage": images[0]{
-        src,
-        altText
-      },
-      "defaultVariant": variants[0]{
-        price,
-        compareAtPrice
-      }
-    }
-  }
-`
-
-/**
- * Get new arrival products
- */
-export const getNewArrivalProductsQuery = `
-  *[_type == "productContent" && isNewArrival == true && isActive == true] | order(publishedAt desc) [0...8] {
-    _id,
-    "title": coalesce(customTitle, shopifyProduct->title),
-    slug,
-    brand->{
-      name
-    },
-    tags,
-    shopifyProduct->{
-      "mainImage": images[0]{
-        src,
-        altText
-      },
-      "defaultVariant": variants[0]{
-        price,
-        compareAtPrice
-      }
-    }
+export const getProductSlugByIdQuery = `
+  *[_type == "productContent" && _id == $id && isActive == true][0] {
+    "slug": slug.current
   }
 `
 
@@ -276,21 +171,6 @@ export const getNewArrivalProductsQuery = `
  */
 export const getAllBrandsQuery = `
   *[_type == "brand"] | order(name asc) {
-    _id,
-    name,
-    slug,
-    logo,
-    description,
-    website,
-    isFeatured
-  }
-`
-
-/**
- * Get single brand by slug
- */
-export const getBrandBySlugQuery = (slug: string) => `
-  *[_type == "brand" && slug.current == "${slug}"][0] {
     _id,
     name,
     slug,
@@ -321,29 +201,11 @@ export const getAllCategoriesQuery = `
 `
 
 /**
- * Get single category by slug
+ * Server-only: Get reviews for a product ($productId).
+ * Caller must strip userEmail before passing review data to Client Components.
  */
-export const getCategoryBySlugQuery = (slug: string) => `
-  *[_type == "category" && slug.current == "${slug}"][0] {
-    _id,
-    name,
-    slug,
-    image,
-    parent->{
-      _id,
-      name,
-      slug
-    },
-    displayOrder,
-    isFeatured
-  }
-`
-
-/**
- * Get reviews for a product
- */
-export const getProductReviewsQuery = (productId: string) => `
-  *[_type == "review" && productContent._ref == "${productId}"] | order(reviewDate desc) {
+export const getProductReviewsQuery = `
+  *[_type == "review" && productContent._ref == $productId] | order(reviewDate desc) {
     _id,
     userName,
     userEmail,
@@ -354,82 +216,6 @@ export const getProductReviewsQuery = (productId: string) => `
     isVerifiedPurchase,
     helpfulCount,
     reviewDate
-  }
-`
-
-/**
- * Get all active coupons
- */
-export const getActiveCouponsQuery = `
-  *[_type == "coupon" && isActive == true && validUntil > now()] | order(createdAt desc) {
-    _id,
-    code,
-    description,
-    discountType,
-    discountValue,
-    minOrderValue,
-    maxDiscount,
-    validUntil,
-    usageLimit,
-    usageCount
-  }
-`
-
-/**
- * Get FAQ by product ID
- */
-export const getFAQByProductQuery = (productId: string) => `
-  *[_type == "faq" && product._ref == "${productId}"] | order(displayOrder asc) {
-    _id,
-    question,
-    answer,
-    displayOrder
-  }
-`
-
-/**
- * Get all FAQ
- */
-export const getAllFAQQuery = `
-  *[_type == "faq"] | order(displayOrder asc) {
-    _id,
-    question,
-    answer,
-    product->{
-      _id,
-      title
-    },
-    displayOrder
-  }
-`
-
-/**
- * Search products by query
- */
-export const searchProductsQuery = (searchTerm: string) => `
-  *[_type == "productContent" && isActive == true && (
-    customTitle match "${searchTerm}*" ||
-    shopifyProduct->title match "${searchTerm}*" ||
-    shopifyProduct->vendor match "${searchTerm}*" ||
-    shopifyProduct->productType match "${searchTerm}*" ||
-    tags[] match "${searchTerm}*"
-  )] | order(_score desc) [0...20] {
-    _id,
-    "title": coalesce(customTitle, shopifyProduct->title),
-    slug,
-    brand->{
-      name
-    },
-    shopifyProduct->{
-      "mainImage": images[0]{
-        src,
-        altText
-      },
-      "defaultVariant": variants[0]{
-        price,
-        compareAtPrice
-      }
-    }
   }
 `
 

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidatePath } from 'next/cache'
 import { createClient as createSanityClient } from '@sanity/client'
 import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
 
@@ -72,11 +73,13 @@ export async function DELETE(request: NextRequest) {
       _id: string
       userEmail: string
       productContent: { _ref: string }
+      productSlug?: string | null
     } | null>(
       `*[_type == "review" && _id == $reviewId][0]{
         _id,
         userEmail,
-        productContent { _ref }
+        productContent { _ref },
+        "productSlug": productContent->slug.current
       }`,
       { reviewId }
     )
@@ -89,7 +92,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     // ─── Step 4: Authorisation check ─────────────────────────────────────────
-    if (review.userEmail !== verifiedEmail) {
+    if (review.userEmail?.toLowerCase() !== verifiedEmail.toLowerCase()) {
       return NextResponse.json(
         { error: 'You are not authorised to delete this review' },
         { status: 403 }
@@ -101,10 +104,12 @@ export async function DELETE(request: NextRequest) {
     // ─── Step 5: Delete the review ────────────────────────────────────────────
     await sanityWriteClient.delete(reviewId)
 
-    // ─── Step 6: Sync averageRating + totalReviews to productContent ──────────
-    // After deletion the counts change. We patch them immediately so product
-    // cards on /products and category/brand pages reflect the new stats.
+    // ─── Step 6: Sync averageRating + totalReviews & revalidate routes ────────
     await syncProductRatingStats(productContentId)
+    revalidatePath('/products')
+    if (review.productSlug) {
+      revalidatePath(`/products/${review.productSlug}`)
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {

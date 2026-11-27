@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "next-sanity";
+import { apiVersion, dataset, projectId } from "@/sanity/env";
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -12,16 +14,96 @@ interface ProductContext {
   price?: number;
   compareAtPrice?: number | null;
   url?: string;
+  productSlug?: string;
   deliveryInfo?: string;
   supportInfo?: string;
   specifications?: Array<{ category?: string; specs: Array<{ label: string; value: string }> }>;
   features?: Array<{ title: string; description: string }>;
 }
 
+const sanityClient = createClient({
+  projectId,
+  dataset,
+  apiVersion,
+  useCdn: true,
+  perspective: "published",
+});
+
+// Simple sliding-window per-IP rate limiter (20 requests per 60 seconds)
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const requestTimestampsByIp = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  const timestamps = (requestTimestampsByIp.get(ip) ?? []).filter(
+    (t) => t > windowStart
+  );
+
+  if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
+    requestTimestampsByIp.set(ip, timestamps);
+    return true;
+  }
+
+  timestamps.push(now);
+  requestTimestampsByIp.set(ip, timestamps);
+
+  // Prune old IPs periodically
+  if (requestTimestampsByIp.size > 1000) {
+    for (const [key, list] of requestTimestampsByIp.entries()) {
+      if (list.every((t) => t <= windowStart)) {
+        requestTimestampsByIp.delete(key);
+      }
+    }
+  }
+
+  return false;
+}
+
+function extractProductSlug(ctx?: ProductContext): string | null {
+  if (!ctx) return null;
+  if (typeof ctx.productSlug === "string" && ctx.productSlug.trim()) {
+    return ctx.productSlug.trim();
+  }
+  if (typeof ctx.url === "string") {
+    const match = ctx.url.match(/\/products\/([^/?#]+)/);
+    if (match?.[1]) {
+      try {
+        return decodeURIComponent(match[1]);
+      } catch {
+        return match[1];
+      }
+    }
+  }
+  return null;
+}
+
+const sanitizeText = (value: unknown, maxLen: number) =>
+  typeof value === "string"
+    ? value.replace(/[\r\n]+/g, " ").trim().slice(0, maxLen)
+    : "";
+
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
   try {
+    const forwardedFor = req.headers.get("x-forwarded-for");
+    const clientIp =
+      forwardedFor?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "anonymous";
+
+    if (isRateLimited(clientIp)) {
+      return NextResponse.json(
+        {
+          error:
+            "You're sending messages too quickly. Please wait a minute before asking Hob again.",
+        },
+        { status: 429 }
+      );
+    }
+
     let apiKey = (process.env.OPENROUTER_API_KEY || "").trim();
     if (
       (apiKey.startsWith('"') && apiKey.endsWith('"')) ||
@@ -49,7 +131,51 @@ export async function POST(req: NextRequest) {
     }
 
     const rawMessages: ChatMessage[] = body.messages;
-    const productContext: ProductContext | undefined = body.productContext;
+    const rawContext: ProductContext | undefined =
+      body.productContext && typeof body.productContext === "object"
+        ? body.productContext
+        : undefined;
+
+    // Fetch authoritative product details from Sanity instead of trusting client prices/specs
+    let verifiedProduct: ProductContext | undefined;
+    const productSlug = extractProductSlug(rawContext);
+    if (productSlug) {
+      try {
+        const doc = await sanityClient.fetch<{
+          title?: string;
+          brand?: string;
+          category?: string;
+          price?: number;
+          compareAtPrice?: number | null;
+          specifications?: ProductContext["specifications"];
+          features?: ProductContext["features"];
+        } | null>(
+          `*[_type == "productContent" && slug.current == $slug && isActive == true][0]{
+            "title": coalesce(customTitle, shopifyProduct->store.title),
+            "brand": brand->name,
+            "category": category->name,
+            "price": shopifyProduct->store.variants[0]->store.price,
+            "compareAtPrice": shopifyProduct->store.variants[0]->store.compareAtPrice,
+            specifications[]{ category, specs[]{ label, value } },
+            features[]{ title, description }
+          }`,
+          { slug: productSlug }
+        );
+        if (doc?.title) {
+          verifiedProduct = doc;
+        }
+      } catch {
+        verifiedProduct = undefined;
+      }
+    }
+
+    const productContext: ProductContext | undefined = verifiedProduct ?? (rawContext?.title
+      ? {
+          title: sanitizeText(rawContext.title, 120),
+          brand: sanitizeText(rawContext.brand, 60) || undefined,
+          category: sanitizeText(rawContext.category, 60) || undefined,
+        }
+      : undefined);
 
     // Sanitize and limit to the last 6 messages to keep context lean and fast for LFM 1.7B
     const sanitizedMessages = rawMessages

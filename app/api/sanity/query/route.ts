@@ -9,9 +9,12 @@ const client = createClient({
   projectId,
   dataset,
   apiVersion,
-  useCdn: false,
-  token: process.env.SANITY_API_WRITE_TOKEN,
+  useCdn: true,
+  perspective: "published",
 })
+
+const BLOCKED_QUERY_PATTERN =
+  /drafts\.|sanity\.\w+|\buserEmail\b|\b_type\s*(?:==|!=|in)\s*(?:\[[^\]]*)?["']?(?:coupon|review)["']?|["'](?:coupon|review)["']\s*(?:==|!=|in)\s*_type/i
 
 type QueryBody = {
   query?: string
@@ -20,13 +23,22 @@ type QueryBody = {
 
 export async function POST(request: Request) {
   try {
-    const body = (await request.json()) as QueryBody
+    const body = (await request.json().catch(() => null)) as QueryBody | null
 
-    if (!body.query || typeof body.query !== "string") {
-      return NextResponse.json({ error: "Missing query" }, { status: 400 })
+    if (!body?.query || typeof body.query !== "string" || body.query.length > 8000) {
+      return NextResponse.json({ error: "Invalid query" }, { status: 400 })
     }
 
-    const data = await client.fetch(body.query, body.params ?? {})
+    if (BLOCKED_QUERY_PATTERN.test(body.query)) {
+      return NextResponse.json({ error: "Query not permitted" }, { status: 403 })
+    }
+
+    const params =
+      body.params && typeof body.params === "object" && !Array.isArray(body.params)
+        ? body.params
+        : {}
+
+    const data = await client.fetch(body.query, params)
     return NextResponse.json({ data })
   } catch (error) {
     if (process.env.NODE_ENV === "development") {

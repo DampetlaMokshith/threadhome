@@ -222,6 +222,11 @@ export default function ProductCard({
     e.preventDefault()
     e.stopPropagation()
 
+    if (!isAvailable) {
+      toast.error('This product is currently out of stock')
+      return
+    }
+
     // Check if user is logged in
     const supabase = createClient()
     const { data: { user } } = await supabase.auth.getUser()

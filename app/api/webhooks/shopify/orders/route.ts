@@ -1,36 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import crypto from 'crypto'
+import { verifyShopifyWebhook } from '@/lib/shopify'
+import { updateOrderItemImages } from '@/lib/orders/update-order-images'
 
 // Initialize Supabase client with service role for server-side operations
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!
 const supabase = createClient(supabaseUrl, supabaseServiceKey)
 
-// Shopify webhook secret for verification
 const SHOPIFY_WEBHOOK_SECRET = process.env.SHOPIFY_WEBHOOK_SECRET || ''
-
-/**
- * Verify Shopify webhook signature
- */
-function verifyShopifyWebhook(body: string, hmacHeader: string): boolean {
-  // TEMPORARY: Skip verification for testing
-  // TODO: Remove this and add proper secret before production!
-  if (!SHOPIFY_WEBHOOK_SECRET || SHOPIFY_WEBHOOK_SECRET === 'YOUR_WEBHOOK_SIGNING_SECRET_HERE') {
-    return true
-  }
-
-  if (!hmacHeader) {
-    return false
-  }
-
-  const hash = crypto
-    .createHmac('sha256', SHOPIFY_WEBHOOK_SECRET)
-    .update(body, 'utf8')
-    .digest('base64')
-
-  return hash === hmacHeader
-}
 
 /**
  * Map Shopify order to Supabase format
@@ -108,68 +86,58 @@ interface ShopifyOrder {
  * Find or create user by email in Supabase
  */
 async function findOrCreateUser(email: string) {
-  // First, check if user exists in auth.users
-  const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers()
-  
-  if (authError) {
-    // Continue anyway, will create user record if needed
-  }
-  
-  const authUser = authUsers?.users.find(u => u.email === email)
-  
-  if (authUser) {
-    // Check if user exists in public.users
-    const { data: publicUser, error: publicError } = await supabase
-      .from('users')
-      .select('id')
-      .eq('id', authUser.id)
-      .single()
-    
-    if (publicError && publicError.code !== 'PGRST116') {
-      // Error checking public user
-    }
-    
-    if (!publicUser) {
-      // Create public user record
-      const { error: insertError } = await supabase
-        .from('users')
-        .insert({
-          id: authUser.id,
-          email: email
-        })
-      
-      if (insertError) {
-        // Error creating public user
-      }
-    }
-    
-    return authUser.id
-  }
-  
-  // If no auth user exists, check if we have a public user with this email
+  const normalizedEmail = email.trim().toLowerCase()
+
+  // Fast indexed lookup in public.users first
   const { data: existingPublicUser } = await supabase
     .from('users')
     .select('id')
-    .eq('email', email)
-    .single()
-  
+    .ilike('email', normalizedEmail)
+    .maybeSingle()
+
   if (existingPublicUser) {
     return existingPublicUser.id
   }
-  
+
+  // Paginated lookup in auth.users when no public.users row exists yet
+  let authUser: { id: string; email?: string } | undefined
+  for (let page = 1; ; page++) {
+    const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers({
+      page,
+      perPage: 1000,
+    })
+    if (authError || !authUsers?.users?.length) break
+
+    authUser = authUsers.users.find(
+      (u) => u.email?.toLowerCase() === normalizedEmail
+    )
+    if (authUser || authUsers.users.length < 1000) break
+  }
+
+  if (authUser) {
+    await supabase
+      .from('users')
+      .insert({
+        id: authUser.id,
+        email: normalizedEmail,
+      })
+
+    return authUser.id
+  }
+
   // Create a new user in public.users (guest checkout user)
   const { data: newUser, error: createError } = await supabase
     .from('users')
     .insert({
-      email: email
+      email: normalizedEmail,
     })
     .select()
     .single()
-  
+
   if (createError) {
     throw new Error(`Failed to create user: ${createError.message}`)
   }
-  
+
   return newUser.id
 }
 
@@ -320,21 +288,9 @@ async function processOrder(shopifyOrder: ShopifyOrder) {
       }
     }
 
-    // Immediately trigger image fetching (with timeout to not block too long)
-    // Use Promise.race to ensure webhook responds within reasonable time
-    const imageUpdatePromise = fetch(
-      `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/orders/update-images`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ orderId })
-      }
-    )
-    
+    // Immediately trigger image fetching directly in-process with a short timeout
     const timeoutPromise = new Promise(resolve => setTimeout(resolve, 2000))
-    
-    // Wait for images or 2 second timeout, whichever comes first
-    await Promise.race([imageUpdatePromise, timeoutPromise]).catch(() => {
+    await Promise.race([updateOrderItemImages({ orderId }), timeoutPromise]).catch(() => {
       // Continue even if image fetch fails
     })
 
@@ -351,7 +307,6 @@ export async function POST(request: NextRequest) {
   try {
     // Get raw body for signature verification
     const body = await request.text()
-    
     const hmacHeader = request.headers.get('x-shopify-hmac-sha256') || ''
 
     // Verify webhook signature
@@ -367,7 +322,10 @@ export async function POST(request: NextRequest) {
     try {
       shopifyOrder = JSON.parse(body)
     } catch {
-      throw new Error('Invalid JSON in webhook body')
+      return NextResponse.json(
+        { success: false, error: 'Invalid JSON in webhook body' },
+        { status: 400 }
+      )
     }
 
     // Process the order
@@ -380,11 +338,11 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
+    console.error('[Shopify Orders Webhook] Error:', error)
     return NextResponse.json(
       {
         success: false,
         error: error instanceof Error ? error.message : 'Unknown error',
-        details: error instanceof Error ? error.stack : undefined
       },
       { status: 500 }
     )

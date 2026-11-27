@@ -297,7 +297,15 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                   </div>
                   <div>
                     <p className="type-small-body font-medium text-foreground">
-                      {paymentStatus.label === 'Paid' ? 'Payment Completed' : 'Payment Pending'}
+                      {paymentStatus.label === 'Paid'
+                        ? 'Payment Completed'
+                        : paymentStatus.label === 'Refunded'
+                        ? 'Payment Refunded'
+                        : paymentStatus.label === 'Voided'
+                        ? 'Payment Voided'
+                        : paymentStatus.label === 'Partially Refunded'
+                        ? 'Partially Refunded'
+                        : `Payment ${paymentStatus.label}`}
                     </p>
                     <p className="type-body-12 text-muted-foreground">Status: {paymentStatus.label}</p>
                   </div>

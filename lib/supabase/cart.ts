@@ -32,24 +32,31 @@ export async function addToCart(item: Omit<CartItem, 'id' | 'user_id' | 'created
     throw new Error('You must be logged in to add items to cart')
   }
 
-  // Check if item already exists in cart
-  const { data: existingItem, error: checkError } = await supabase
+  const normalizedQuantity = Math.max(1, Math.min(99, Math.floor(item.quantity || 1)))
+
+  // Match duplicate item by (user_id, product_id, variant_id) when variant_id is present
+  let checkQuery = supabase
     .from('cart_items')
     .select('*')
     .eq('user_id', user.id)
     .eq('product_id', item.product_id)
-    .single()
 
-  if (checkError && checkError.code !== 'PGRST116') {
+  if (item.variant_id) {
+    checkQuery = checkQuery.eq('variant_id', item.variant_id)
+  }
+
+  const { data: existingItem, error: checkError } = await checkQuery.maybeSingle()
+
+  if (checkError) {
     throw new Error(`Database error: ${checkError.message}`)
   }
 
   if (existingItem) {
-    // Update quantity if item exists
+    // Update quantity if matching variant exists
     const { data, error } = await supabase
       .from('cart_items')
-      .update({ 
-        quantity: existingItem.quantity + item.quantity,
+      .update({
+        quantity: Math.min(99, existingItem.quantity + normalizedQuantity),
         updated_at: new Date().toISOString()
       })
       .eq('id', existingItem.id)
@@ -71,7 +78,7 @@ export async function addToCart(item: Omit<CartItem, 'id' | 'user_id' | 'created
         title: item.title,
         price: item.price,
         compare_at_price: item.compare_at_price,
-        quantity: item.quantity,
+        quantity: normalizedQuantity,
         image: item.image,
         brand: item.brand
       })
@@ -110,7 +117,11 @@ export async function getCartItems(): Promise<CartItem[]> {
 /**
  * Update cart item quantity
  */
-export async function updateCartItemQuantity(productId: string, quantity: number) {
+export async function updateCartItemQuantity(
+  productId: string,
+  quantity: number,
+  variantId?: string
+) {
   const supabase = createClient()
   
   const { data: { user }, error: userError } = await supabase.auth.getUser()
@@ -119,15 +130,22 @@ export async function updateCartItemQuantity(productId: string, quantity: number
     throw new Error('You must be logged in')
   }
 
-  const { data, error } = await supabase
+  const normalizedQuantity = Math.max(1, Math.min(99, Math.floor(quantity || 1)))
+
+  let updateQuery = supabase
     .from('cart_items')
-    .update({ 
-      quantity,
+    .update({
+      quantity: normalizedQuantity,
       updated_at: new Date().toISOString()
     })
     .eq('user_id', user.id)
     .eq('product_id', productId)
-    .select()
+
+  if (variantId) {
+    updateQuery = updateQuery.eq('variant_id', variantId)
+  }
+
+  const { data, error } = await updateQuery.select()
 
   if (error) throw error
   return data?.[0]
@@ -136,7 +154,7 @@ export async function updateCartItemQuantity(productId: string, quantity: number
 /**
  * Remove item from cart
  */
-export async function removeFromCart(productId: string) {
+export async function removeFromCart(productId: string, variantId?: string) {
   const supabase = createClient()
   
   const { data: { user }, error: userError } = await supabase.auth.getUser()
@@ -145,11 +163,17 @@ export async function removeFromCart(productId: string) {
     throw new Error('You must be logged in')
   }
 
-  const { error } = await supabase
+  let deleteQuery = supabase
     .from('cart_items')
     .delete()
     .eq('user_id', user.id)
     .eq('product_id', productId)
+
+  if (variantId) {
+    deleteQuery = deleteQuery.eq('variant_id', variantId)
+  }
+
+  const { error } = await deleteQuery
 
   if (error) throw error
 }

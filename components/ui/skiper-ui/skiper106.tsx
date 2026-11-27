@@ -38,14 +38,6 @@ type SmoothInputProps = InputFieldProps & {
   caretClassName?: string;
 };
 
-const Input = ({ className, wrapperClassName, ...props }: InputFieldProps) => {
-  return (
-    <div className={cn(inputWrapperClassName, wrapperClassName)}>
-      <input className={cn(inputClassName, className)} {...props} />
-    </div>
-  );
-};
-
 const PASSWORD_CHAR =
   typeof navigator !== "undefined" && navigator.userAgent?.match(/firefox|fxios/i)
     ? "\u25CF"
@@ -386,25 +378,4 @@ const SmoothInput = ({
   );
 };
 
-const Skiper106 = () => {
-  return (
-    <div className="bg-muted text-foreground flex h-full w-full flex-col items-center justify-center">
-      <div className="-mt-10 mb-20 grid content-start justify-items-center gap-6 text-center">
-        <span className="after:bg-linear-to-b after:to-foreground relative max-w-[12ch] text-xs uppercase leading-tight opacity-40 after:absolute after:left-1/2 after:top-full after:h-16 after:w-px after:from-transparent after:content-['']">
-          Try typing below
-        </span>
-      </div>
-      <div className="flex w-full flex-col items-center space-y-4">
-        <SmoothInput aria-label="Smooth caret input" />
-        <Input
-          placeholder="normal input"
-          className="caret-primary text-2xl"
-          wrapperClassName="max-w-[420px] p-4"
-          aria-label="Normal input"
-        />
-      </div>
-    </div>
-  );
-};
-
-export { Input, Skiper106, SmoothInput };
+export { SmoothInput };

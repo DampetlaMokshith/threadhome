@@ -4,6 +4,8 @@
  */
 export interface Product {
   _id: string
+  _createdAt?: string
+  publishedAt?: string
   title: string
   slug: {
     current: string

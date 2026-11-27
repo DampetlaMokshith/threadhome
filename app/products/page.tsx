@@ -57,9 +57,9 @@ export default function ProductsPage() {
     switch (sortBy) {
       case 'newest':
         sorted.sort((a, b) => {
-          const idA = parseInt(a._id) || 0
-          const idB = parseInt(b._id) || 0
-          return idB - idA
+          const dateA = Date.parse(a.publishedAt || a._createdAt || '') || 0
+          const dateB = Date.parse(b.publishedAt || b._createdAt || '') || 0
+          return dateB - dateA
         })
         break
       case 'price-low':
