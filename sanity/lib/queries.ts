@@ -226,3 +226,136 @@ export const getTotalProductCountQuery = `
   count(*[_type == "productContent" && isActive == true])
 `
 
+const catalogCardFields = `
+  _id,
+  _createdAt,
+  publishedAt,
+  "title": coalesce(customTitle, shopifyProduct->store.title),
+  slug,
+  shortDescription,
+  brand->{
+    _id,
+    name,
+    slug,
+    logo
+  },
+  category->{
+    _id,
+    name,
+    slug
+  },
+  tags,
+  isFeatured,
+  isNewArrival,
+  averageRating,
+  totalReviews,
+  shopifyProduct->{
+    _id,
+    store {
+      id,
+      gid,
+      title,
+      status,
+      vendor,
+      tags,
+      previewImageUrl,
+      priceRange {
+        minVariantPrice,
+        maxVariantPrice
+      },
+      variants[0...1]->{
+        store {
+          id,
+          gid,
+          title,
+          price,
+          compareAtPrice,
+          inventory {
+            isAvailable
+          }
+        }
+      }
+    }
+  }
+`
+
+export const getBrandBySlugQuery = `
+  *[_type == "brand" && slug.current == $slug][0] {
+    _id,
+    name,
+    slug,
+    logo,
+    description,
+    website
+  }
+`
+
+export const getProductsByBrandQuery = `
+  *[_type == "productContent" && brand->slug.current == $slug && isActive == true] | order(publishedAt desc, _createdAt desc) {
+    ${catalogCardFields}
+  }
+`
+
+export const getCategoryBySlugQuery = `
+  *[_type == "category" && slug.current == $slug][0] {
+    _id,
+    name,
+    slug,
+    image,
+    description
+  }
+`
+
+export const getProductsByCategoryQuery = `
+  *[_type == "productContent" && category->slug.current == $slug && isActive == true] | order(publishedAt desc, _createdAt desc) {
+    ${catalogCardFields}
+  }
+`
+
+export const searchProductsQuery = `
+  *[_type == "productContent" && isActive == true && (
+    title match $searchPattern ||
+    customTitle match $searchPattern ||
+    shortDescription match $searchPattern ||
+    shopifyProduct->store.title match $searchPattern ||
+    brand->name match $searchPattern ||
+    category->name match $searchPattern ||
+    tags[] match $searchPattern
+  )] | order(isFeatured desc, publishedAt desc, _createdAt desc) {
+    ${catalogCardFields}
+  }
+`
+
+export const getHomePromoCategoriesQuery = `
+  *[_type == "category"] | order(displayOrder asc, name asc) [0...4] {
+    _id,
+    name,
+    "slug": slug.current
+  }
+`
+
+export const getActiveCouponQuery = `
+  *[_type == "coupon" && isActive == true] | order(_updatedAt desc)[0] {
+    code,
+    discountType,
+    discountValue,
+    endDate,
+    minimumOrderValue
+  }
+`
+
+export const getSitemapDataQuery = `{
+  "products": *[_type == "productContent" && isActive == true && defined(slug.current)] {
+    "slug": slug.current,
+    _updatedAt
+  },
+  "brands": *[_type == "brand" && defined(slug.current)] {
+    "slug": slug.current,
+    _updatedAt
+  },
+  "categories": *[_type == "category" && defined(slug.current)] {
+    "slug": slug.current,
+    _updatedAt
+  }
+}`
+

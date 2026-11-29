@@ -321,28 +321,21 @@ export function VibrantDropdown({
 
         {/* Interactive Layer */}
         <div className="absolute inset-0">
-          {/* Trigger Click Area */}
-          <div
-            className="pointer-events-auto absolute top-0 cursor-pointer"
+          {/* Native Button Trigger Area */}
+          <button
+            type="button"
+            className="pointer-events-auto absolute top-0 cursor-pointer flex items-center justify-center bg-transparent border-0 p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 rounded-full"
             style={{
               [align === 'end' ? 'right' : 'left']: 0,
               width: buttonWidth,
               height: buttonHeight,
             }}
             onClick={() => setOpen(!isOpen)}
-            role="button"
-            tabIndex={0}
             aria-haspopup="menu"
             aria-expanded={isOpen}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault()
-                setOpen(!isOpen)
-              }
-            }}
           >
             {trigger}
-          </div>
+          </button>
 
           {/* Menu Panel Content */}
           <div

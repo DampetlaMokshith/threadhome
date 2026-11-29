@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { addToCart } from '@/lib/supabase/cart'
+import { getLoginUrl } from '@/lib/auth-redirect'
 import { createClient } from '@/lib/supabase/client'
 
 interface StickyHeaderProps {
@@ -42,11 +43,11 @@ export function StickyHeader({
       const { data: { user } } = await supabase.auth.getUser()
 
       if (!user) {
-        toast.error('Please sign in', {
+        toast.error('Please log in', {
           description: 'You need to be logged in to add items to cart',
           action: {
-            label: 'Sign In',
-            onClick: () => window.dispatchEvent(new Event('openSignIn')),
+            label: 'Login',
+            onClick: () => router.push(getLoginUrl()),
           },
         })
         return

@@ -44,6 +44,7 @@ import Link from 'next/link'
 import { toast } from 'sonner'
 import { getCartItems, updateCartItemQuantity, removeFromCart, addToCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
+import { getLoginUrl } from '@/lib/auth-redirect'
 import { fetchSanity } from '@/sanity/lib/fetch'
 
 interface CartItem {
@@ -564,11 +565,8 @@ export default function CartPage() {
               <p className="text-sm text-neutral-500 mb-6 max-w-sm mx-auto">
                 Sign in to manage your shopping cart and complete your purchases.
               </p>
-              <Button 
-                onClick={() => window.dispatchEvent(new Event('openSignIn'))}
-                className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-6 py-2.5 font-medium active:scale-[0.99] transition-all cursor-pointer"
-              >
-                Sign In
+              <Button asChild className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-6 py-2.5 font-medium active:scale-[0.99] transition-all cursor-pointer">
+                <Link href={getLoginUrl('/cart')}>Login</Link>
               </Button>
             </motion.div>
           ) : cartItems.length === 0 ? (

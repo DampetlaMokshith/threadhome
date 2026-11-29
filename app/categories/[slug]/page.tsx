@@ -1,166 +1,84 @@
-'use client'
-
-import { useEffect, useState } from 'react'
-import { use } from 'react'
+import { cache } from 'react'
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import Image from 'next/image'
+import { notFound } from 'next/navigation'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft01Icon, PackageIcon } from '@hugeicons/core-free-icons'
+import { client } from '@/sanity/lib/client'
+import { getCategoryBySlugQuery, getProductsByCategoryQuery } from '@/sanity/lib/queries'
+import { getSanityImageUrl } from '@/lib/sanity-image-helper'
+import { Button } from '@/components/ui/button'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
-import Link from 'next/link'
-import Image from 'next/image'
-import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft01Icon, PackageIcon } from '@hugeicons/core-free-icons'
-import { Button } from '@/components/ui/button'
-import { fetchSanity } from '@/sanity/lib/fetch'
-import { getSanityImageUrl } from '@/lib/sanity-image-helper'
-import { Product } from '@/types/product'
-
-const categoryBySlugQuery = `
-  *[_type == "category" && slug.current == $slug][0] {
-    _id,
-    name,
-    slug,
-    image,
-    description
-  }
-`
-
-const productsByCategoryQuery = `
-  *[_type == "productContent" && category->slug.current == $slug && isActive == true] | order(publishedAt desc) {
-    _id,
-    "title": coalesce(customTitle, shopifyProduct->store.title),
-    slug,
-    shortDescription,
-    brand->{
-      _id,
-      name,
-      slug,
-      logo
-    },
-    category->{
-      _id,
-      name,
-      slug
-    },
-    tags,
-    isFeatured,
-    isNewArrival,
-    averageRating,
-    totalReviews,
-    shopifyProduct->{
-      _id,
-      store {
-        id,
-        gid,
-        title,
-        status,
-        vendor,
-        previewImageUrl,
-        priceRange {
-          minVariantPrice,
-          maxVariantPrice
-        },
-        variants[0...1]->{
-          store {
-            id,
-            gid,
-            price,
-            compareAtPrice,
-            inventory {
-              isAvailable
-            }
-          }
-        }
-      }
-    }
-  }
-`
+import type { Product } from '@/types/product'
 
 interface Category {
   _id: string
   name: string
   slug: { current: string }
-  image: {
+  image?: {
     _type: 'image'
     asset: { _ref: string }
   }
   description?: string
 }
 
-export default function CategoryDetailPage({ params }: { params: Promise<{ slug: string }> }) {
-  const resolvedParams = use(params)
-  const [category, setCategory] = useState<Category | null>(null)
-  const [products, setProducts] = useState<Product[]>([])
-  const [isLoading, setIsLoading] = useState(true)
+export const revalidate = 60
 
-  useEffect(() => {
-    const fetchCategoryAndProducts = async () => {
-      try {
-        const [categoryData, productsData] = await Promise.all([
-          fetchSanity<Category | null>(categoryBySlugQuery, { slug: resolvedParams.slug }),
-          fetchSanity<Product[]>(productsByCategoryQuery, { slug: resolvedParams.slug }),
-        ])
-        
-        setCategory(categoryData)
-        setProducts(productsData || [])
-      } catch (error) {
-        console.error('Error fetching category data:', error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
+const getCategory = cache(async (slug: string) => {
+  return client
+    .fetch<Category | null>(getCategoryBySlugQuery, { slug })
+    .catch(() => null)
+})
 
-    fetchCategoryAndProducts()
-  }, [resolvedParams.slug])
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <div className="pt-[140px] pb-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="animate-pulse">
-              <div className="h-10 bg-gray-200 rounded-[10px] w-48 mb-8"></div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="h-96 bg-gray-200 rounded-[10px]"></div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
-  }
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
+  const { slug } = await params
+  const category = await getCategory(slug)
 
   if (!category) {
-    return (
-      <div className="min-h-screen bg-white">
-        <Navbar />
-        <div className="pt-[140px] pb-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center py-16">
-              <HugeiconsIcon icon={PackageIcon} className="mx-auto h-24 w-24 text-gray-300 mb-6" />
-              <h2 className="text-2xl font-medium text-gray-800 mb-2">
-                Category not found
-              </h2>
-              <Link href="/categories">
-                <Button variant="outline" className="mt-6">
-                  <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
-                  Back to Categories
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
+    notFound()
   }
+
+  const name = category.name.trim()
+  return {
+    title: name,
+    description:
+      category.description || `Shop flagship ${name} home appliances at ThreadHome.`,
+    alternates: {
+      canonical: `/categories/${encodeURIComponent(slug)}`,
+    },
+  }
+}
+
+export default async function CategoryDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  const { slug } = await params
+
+  const [category, products] = await Promise.all([
+    getCategory(slug),
+    client.fetch<Product[]>(getProductsByCategoryQuery, { slug }).catch(() => []),
+  ])
+
+  if (!category) {
+    notFound()
+  }
+
+  const displayName = category.name.trim()
 
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
-      
-      <main className="pt-[140px] pb-12">
+
+      <main className="pt-8 sm:pt-10 pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Back Button */}
           <div className="mb-8">
@@ -180,7 +98,7 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
                 <div className="relative w-full md:w-48 h-32 md:h-32 bg-gray-50 border border-gray-200 rounded-[10px] overflow-hidden flex-shrink-0">
                   <Image
                     src={getSanityImageUrl(category.image, { width: 400, height: 300, fit: 'crop', quality: 85 })}
-                    alt={category.name}
+                    alt={displayName}
                     fill
                     className="object-cover"
                     sizes="192px"
@@ -190,9 +108,9 @@ export default function CategoryDetailPage({ params }: { params: Promise<{ slug:
 
               {/* Category Info */}
               <div className="flex-1">
-                <div className="flex items-center justify-between gap-4 mb-3">
-                  <h1 className="text-3xl md:text-4xl font-medium text-black">
-                    {category.name}
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
+                  <h1 className="text-3xl md:text-4xl font-medium text-black capitalize">
+                    {displayName}
                   </h1>
                   <Link href="/products">
                     <Button variant="outline" className="whitespace-nowrap">

@@ -172,8 +172,8 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                     },
                   }}
                   transition={{ duration: 0.3, ease: 'easeOut' }}
-                  className={`relative shrink-0 h-full overflow-hidden border-2 ${
-                    i === index ? 'border-gray' : 'border-transparent'
+                  className={`relative shrink-0 h-full overflow-hidden border-2 transition-colors ${
+                    i === index ? 'border-neutral-900' : 'border-transparent hover:border-gray-300'
                   }`}
                 >
                   <Image

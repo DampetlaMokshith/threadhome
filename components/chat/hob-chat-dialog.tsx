@@ -40,45 +40,74 @@ interface HobChatDialogProps {
   product?: ProductChatContext
 }
 
-function renderFormattedText(text: string) {
-  // Parse simple markdown: **bold**, *italic*, bullet lines with 14px size
-  const lines = text.split('\n')
-  return lines.map((line, lineIndex) => {
-    const isBullet = line.trim().startsWith('- ') || line.trim().startsWith('* ') || line.trim().startsWith('• ')
-    const content = isBullet ? line.trim().replace(/^[-*•]\s*/, '') : line
-
-    // Parse bold segments
-    const parts = content.split(/(\*\*.*?\*\*)/g)
-
-    const renderedLine = parts.map((part, partIndex) => {
-      if (part.startsWith('**') && part.endsWith('**')) {
-        return (
-          <strong key={partIndex} className="font-semibold text-neutral-950">
-            {part.slice(2, -2)}
-          </strong>
-        )
-      }
-      return <span key={partIndex}>{part}</span>
-    })
-
-    if (isBullet) {
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+?\*\*|\*[^*\n]+?\*)/g)
+  return parts.map((part, partIndex) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
       return (
-        <li key={lineIndex} className="ml-4 list-disc pl-1 my-0.5 text-[14px] leading-relaxed">
-          {renderedLine}
-        </li>
+        <strong key={partIndex} className="font-semibold text-neutral-950">
+          {part.slice(2, -2)}
+        </strong>
       )
     }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return (
+        <em key={partIndex} className="italic text-neutral-700">
+          {part.slice(1, -1)}
+        </em>
+      )
+    }
+    return <span key={partIndex}>{part}</span>
+  })
+}
 
-    if (!line.trim()) {
-      return <div key={lineIndex} className="h-1.5" />
+function renderFormattedText(text: string) {
+  const lines = text.split('\n')
+  const blocks: React.ReactNode[] = []
+  let listItems: React.ReactNode[] = []
+
+  const flushList = (keySuffix: number) => {
+    if (listItems.length > 0) {
+      blocks.push(
+        <ul key={`ul-${keySuffix}`} className="my-1 ml-4 list-disc space-y-1 pl-1">
+          {listItems}
+        </ul>
+      )
+      listItems = []
+    }
+  }
+
+  lines.forEach((line, lineIndex) => {
+    const trimmed = line.trim()
+    const isBullet =
+      trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.startsWith('• ')
+
+    if (isBullet) {
+      const content = trimmed.replace(/^[-*•]\s*/, '')
+      listItems.push(
+        <li key={`li-${lineIndex}`} className="text-[14px] leading-relaxed">
+          {renderInlineMarkdown(content)}
+        </li>
+      )
+      return
     }
 
-    return (
-      <p key={lineIndex} className="my-1 text-[14px] leading-relaxed">
-        {renderedLine}
+    flushList(lineIndex)
+
+    if (!trimmed) {
+      blocks.push(<div key={`gap-${lineIndex}`} className="h-1.5" />)
+      return
+    }
+
+    blocks.push(
+      <p key={`p-${lineIndex}`} className="my-1 text-[14px] leading-relaxed">
+        {renderInlineMarkdown(line)}
       </p>
     )
   })
+
+  flushList(lines.length)
+  return blocks
 }
 
 export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProps) {
@@ -87,14 +116,16 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
   const [isStreaming, setIsStreaming] = useState(false)
   const [apiKeyMissing, setApiKeyMissing] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
 
   // Initialize conversation with contextual welcome when opening
   useEffect(() => {
     if (open) {
       if (messages.length === 0) {
         const welcomeText = product?.title
-          ? `Hello! I'm **Hob**, your home appliance specialist at ThreadHome. 🏠\n\nI can help you with specifications, energy efficiency, delivery, or warranty coverage for the **${product.title}**.\n\nWhat can I answer for you today?`
-          : `Hello! I'm **Hob**, your home appliance specialist at ThreadHome. 🏠\n\nI can assist you with product specifications, model comparisons, dimensions, and shopping on ThreadHome. How can I help you today?`
+          ? `Hello! I'm **Hob**, your home appliance specialist at ThreadHome.\n\nI can help you with specifications, energy efficiency, delivery, or warranty coverage for the **${product.title}**.\n\nWhat can I answer for you today?`
+          : `Hello! I'm **Hob**, your home appliance specialist at ThreadHome.\n\nI can assist you with product specifications, model comparisons, dimensions, and shopping on ThreadHome. How can I help you today?`
 
         setMessages([
           {
@@ -108,22 +139,62 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
     }
   }, [open, product?.title, messages.length])
 
-  // Auto-scroll to bottom
+  // Auto-scroll to bottom honoring prefers-reduced-motion
   useEffect(() => {
     if (open) {
-      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+      const prefersReduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+      messagesEndRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+      })
     }
   }, [messages, isStreaming, open])
 
-  // Close on Escape key
+  // Focus management: focus composer on open, trap Tab inside dialog, restore opener focus on close
   useEffect(() => {
+    if (!open) return
+
+    previousFocusRef.current = document.activeElement as HTMLElement | null
+
+    const focusTimer = setTimeout(() => {
+      const inputEl = dialogRef.current?.querySelector('input')
+      inputEl?.focus({ preventScroll: true })
+    }, 50)
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
+      if (e.key === 'Escape') {
         onOpenChange(false)
+        return
+      }
+
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusables = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        ).filter((el) => el.offsetParent !== null)
+
+        if (focusables.length === 0) return
+        const first = focusables[0]
+        const last = focusables[focusables.length - 1]
+
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first.focus()
+        }
       }
     }
+
     window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
+    return () => {
+      clearTimeout(focusTimer)
+      window.removeEventListener('keydown', handleKeyDown)
+      previousFocusRef.current?.focus?.()
+    }
   }, [open, onOpenChange])
 
   const handleReset = () => {
@@ -300,10 +371,11 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
 
       {/* Hob Chatbot Floating Panel */}
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Chat with Hob - Appliance Expert"
-        className="fixed inset-x-2 bottom-2 top-16 sm:top-auto sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[420px] sm:h-[620px] max-h-[92vh] flex flex-col bg-white rounded-3xl shadow-xl border border-neutral-200/90 overflow-hidden font-switzer animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-right-4 duration-300"
+        className="fixed inset-x-2 bottom-2 top-16 sm:top-auto sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[420px] sm:h-[620px] max-h-[92vh] flex flex-col bg-white rounded-3xl shadow-lg border border-neutral-200/90 overflow-hidden font-switzer animate-in fade-in slide-in-from-bottom-4 sm:slide-in-from-right-4 duration-300"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 bg-neutral-50/70">
@@ -354,7 +426,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                   src={product.productImage}
                   alt={product.title}
                   fill
-                  sizes="40px"
+                  sizes="48px"
                   className="object-contain p-0.5"
                 />
               </div>
@@ -432,9 +504,9 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
           {/* Quick Suggestion Chips - 14px text */}
           {messages.length <= 2 && !isStreaming && (
             <div className="pt-2">
-              <p className="text-[11px] uppercase tracking-wider text-neutral-400 font-semibold mb-2 flex items-center gap-1.5">
+              <p className="text-[11px] uppercase tracking-wider font-semibold mb-2 flex items-center gap-1.5 text-neutral-500">
                 <HugeiconsIcon icon={AiSparklesIcon} className="size-3 text-neutral-500" />
-                Suggested Questions
+                <span className="shimmer-text">Suggested Questions</span>
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {promptSuggestions.map((suggestion, idx) => (
@@ -472,7 +544,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                     ? `Ask Hob about ${product.brand}...`
                     : 'Ask about specifications, dimensions, features...'
                 }
-                disabled={isStreaming}
+                aria-label="Ask Hob about appliances"
                 wrapperClassName="w-full text-[14px] py-2 px-3 rounded-xl bg-neutral-50 has-[:focus-visible]:outline-neutral-900 border border-neutral-200/80"
                 className="text-[14px] text-neutral-900 placeholder:text-neutral-400"
                 fontSize={14}

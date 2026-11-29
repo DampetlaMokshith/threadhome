@@ -1,6 +1,5 @@
 "use client";
 
-import { useDialKit } from "dialkit";
 import {
   motion,
   useMotionValue,
@@ -16,10 +15,12 @@ import React, {
 
 import { cn } from "@/lib/utils";
 
-const INPUT_TYPE_OPTIONS = [
-  { value: "text", label: "Text" },
-  { value: "password", label: "Password" },
-];
+const SMOOTH_INPUT_SPRING = {
+  type: "spring" as const,
+  stiffness: 500,
+  damping: 30,
+  mass: 0.5,
+};
 
 const inputWrapperClassName = cn(
   "bg-muted2 has-[:focus-visible]:outline-muted3 relative w-full max-w-[420px] rounded-2xl p-4",
@@ -67,56 +68,17 @@ const SmoothInput = ({
 
   const isControlled = value !== undefined;
 
-  const params = useDialKit(
-    "Smooth Input",
-    {
-      inputType: {
-        type: "select",
-        options: INPUT_TYPE_OPTIONS,
-        default: type,
-      },
-      placeholder: {
-        type: "text",
-        default: placeholder ?? "smooth input",
-        placeholder: "Empty state text…",
-      },
-      fontSize: [24, 12, 48, 2],
-      spring: {
-        type: "spring",
-        stiffness: 500,
-        damping: 30,
-        mass: 0.5,
-      },
-      clear: { type: "action", label: "Clear value" },
-    },
-    {
-      onAction: (path) => {
-        if (path !== "clear") return;
-
-        if (!isControlled) {
-          setInternalValue("");
-        }
-
-        onChange?.({
-          target: { value: "" },
-          currentTarget: { value: "" },
-        } as React.ChangeEvent<HTMLInputElement>);
-        caretOpacity.set(0);
-      },
-    },
-  );
-
   const springCaretX = useSpring(
     caretX,
     prefersReducedMotion
       ? { stiffness: 10000, damping: 100, mass: 0.1 }
-      : params.spring,
+      : SMOOTH_INPUT_SPRING,
   );
 
   const inputValue = isControlled ? String(value) : internalValue;
-  const activeType = type || (params.inputType as string) || "text";
-  const displayPlaceholder = placeholder ?? params.placeholder ?? "smooth input";
-  const effectiveFontSize = fontSize ?? params.fontSize;
+  const activeType = type || "text";
+  const displayPlaceholder = placeholder ?? "smooth input";
+  const effectiveFontSize = fontSize ?? 24;
 
   const syncMeasureSpan = () => {
     const input = inputRef.current;
@@ -259,7 +221,7 @@ const SmoothInput = ({
     if (input && document.activeElement === input) {
       updateCaretRef.current(input);
     }
-  }, [activeType, params.fontSize]);
+  }, [activeType, effectiveFontSize]);
 
   useEffect(() => {
     const input = inputRef.current;

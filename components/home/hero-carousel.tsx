@@ -263,20 +263,20 @@ export function HeroCarousel() {
           {[...Array(3)].map((_, i) => (
             <div key={i} className="flex items-center gap-8 mx-8">
               <span className="text-white/80 text-sm flex items-center gap-2">
-                <span className="text-yellow-400">★</span>
-                FREE WORLDWIDE SHIPPING
+                <span className="text-yellow-400" aria-hidden="true">★</span>
+                FREE INSURED DELIVERY ACROSS INDIA
               </span>
               <span className="text-white/80 text-sm flex items-center gap-2">
-                <span className="text-yellow-400">★</span>
-                NEW COLLECTION DROP 002
+                <span className="text-yellow-400" aria-hidden="true">★</span>
+                COMPLIMENTARY 2-YEAR WARRANTY
               </span>
               <span className="text-white/80 text-sm flex items-center gap-2">
-                <span className="text-yellow-400">★</span>
-                30 DAYS RETURN
+                <span className="text-yellow-400" aria-hidden="true">★</span>
+                7-DAY EASY RETURNS
               </span>
               <span className="text-white/80 text-sm flex items-center gap-2">
-                <span className="text-yellow-400">★</span>
-                FREE WORLDWIDE SHIPPING
+                <span className="text-yellow-400" aria-hidden="true">★</span>
+                AUTHENTIC FLAGSHIP APPLIANCES
               </span>
             </div>
           ))}

@@ -1,3 +1,5 @@
+import { cache } from 'react'
+import type { Metadata } from 'next'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { client } from '@/sanity/lib/client'
 import {
@@ -7,6 +9,7 @@ import {
 } from '@/sanity/lib/queries'
 import { getProductMediaByHandle } from '@/lib/shopify-storefront'
 import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
+import { getSiteUrl, serializeJsonLd } from '@/lib/seo'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { ProductImageCarousel } from '@/components/product/product-image-carousel'
@@ -60,13 +63,58 @@ interface RawReview {
   reviewDate: string
 }
 
-// Get product data from Sanity using parameterized GROQ
-async function getProductData(slug: string) {
+// Get product data from Sanity using parameterized GROQ (deduplicated per request)
+const getProductData = cache(async (slug: string) => {
   try {
     return await client.fetch(getProductBySlugQuery, { slug })
   } catch (error) {
     console.error('Error fetching product:', error)
     return null
+  }
+})
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params
+  const product = await getProductData(slug)
+
+  if (!product) {
+    const idLookup = await client
+      .fetch<{ slug?: string } | null>(getProductSlugByIdQuery, { id: slug })
+      .catch(() => null)
+
+    if (idLookup?.slug) {
+      permanentRedirect(`/products/${idLookup.slug}`)
+    }
+
+    notFound()
+  }
+
+  const title = product.seoTitle || product.title
+  const description =
+    product.seoDescription ||
+    product.shortDescription ||
+    `Shop ${product.title} at ThreadHome with free insured delivery across India and a 2-year warranty.`
+  const previewImage = product.shopifyProduct?.store?.previewImageUrl
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: `/products/${encodeURIComponent(slug)}`,
+    },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      url: `/products/${encodeURIComponent(slug)}`,
+      ...(previewImage ? { images: [{ url: previewImage, alt: product.title }] } : {}),
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      ...(previewImage ? { images: [previewImage] } : {}),
+    },
   }
 }
 
@@ -193,10 +241,78 @@ export default async function ProductPage({ params }: ProductPageProps) {
     totalReviews,
   }
 
-  const productUrl = `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/products/${slug}`
+  const siteUrl = getSiteUrl()
+  const productUrl = `${siteUrl}/products/${slug}`
+
+  const breadcrumbItems: Array<{
+    '@type': 'ListItem'
+    position: number
+    name: string
+    item: string
+  }> = [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
+    { '@type': 'ListItem', position: 2, name: 'Products', item: `${siteUrl}/products` },
+  ]
+
+  if (product.category?.name && product.category?.slug?.current) {
+    breadcrumbItems.push({
+      '@type': 'ListItem',
+      position: breadcrumbItems.length + 1,
+      name: product.category.name.trim(),
+      item: `${siteUrl}/categories/${encodeURIComponent(product.category.slug.current)}`,
+    })
+  }
+
+  breadcrumbItems.push({
+    '@type': 'ListItem',
+    position: breadcrumbItems.length + 1,
+    name: product.title,
+    item: productUrl,
+  })
+
+  const structuredData = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: product.title,
+      description: product.seoDescription || product.shortDescription || product.title,
+      image: images.map((img) => img.url),
+      ...(product.brand?.name
+        ? { brand: { '@type': 'Brand', name: product.brand.name } }
+        : {}),
+      offers: {
+        '@type': 'Offer',
+        url: productUrl,
+        priceCurrency: 'INR',
+        price,
+        availability: isAvailable
+          ? 'https://schema.org/InStock'
+          : 'https://schema.org/OutOfStock',
+        itemCondition: 'https://schema.org/NewCondition',
+      },
+      ...(totalReviews > 0
+        ? {
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: Number(averageRating.toFixed(1)),
+              reviewCount: totalReviews,
+            },
+          }
+        : {}),
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumbItems,
+    },
+  ]
 
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
+      />
       <Navbar />
       
       {/* Sticky Header */}

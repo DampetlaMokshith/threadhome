@@ -410,6 +410,27 @@
   animation: shimmer 1.5s infinite;
 }
 
+.shimmer-text {
+  background: linear-gradient(90deg, #9ca3af 0%, #3f3f46 48%, #9ca3af 100%);
+  background-size: 200% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  .animate-shimmer,
+  .shimmer-text {
+    animation: none;
+    background: none;
+    color: #737373;
+  }
+}
+
 /* Hide scrollbar utility */
 .scrollbar-hide::-webkit-scrollbar,
 .scrollbar-none::-webkit-scrollbar {

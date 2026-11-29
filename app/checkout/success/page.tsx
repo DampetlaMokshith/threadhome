@@ -45,7 +45,7 @@ export default function CheckoutSuccessPage() {
     <div className="min-h-screen bg-white">
       <Navbar />
       
-      <div className="pt-[140px] pb-12">
+      <div className="pt-8 sm:pt-10 pb-12">
         <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}

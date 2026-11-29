@@ -1,66 +1,70 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { verifyShopifyWebhook } from '@/lib/shopify'
 import { getServerSupabaseClient } from '@/lib/supabase/server'
-import type { ShopifyOrderUpdateWebhook } from '@/types/shopify'
+import {
+  deriveOrderStatus,
+  processShopifyOrderWebhook,
+  verifyWebhookRequest,
+  type ShopifyWebhookOrderPayload,
+} from '@/lib/shopify/order-webhook'
 
 export async function POST(request: NextRequest) {
   try {
-    // Get raw body for HMAC verification
-    const body = await request.text()
-    const hmacHeader = request.headers.get('x-shopify-hmac-sha256')
-
-    if (!hmacHeader) {
-      return NextResponse.json(
-        { success: false, error: 'Missing HMAC header' },
-        { status: 401 }
-      )
+    const verified = await verifyWebhookRequest<ShopifyWebhookOrderPayload>(request)
+    if (!verified.ok) {
+      return verified.response
     }
 
-    // Verify webhook authenticity
-    const isValid = verifyShopifyWebhook(body, hmacHeader)
-
-    if (!isValid) {
-      return NextResponse.json(
-        { success: false, error: 'Invalid HMAC signature' },
-        { status: 401 }
-      )
-    }
-
-    // Parse the order data
-    const orderData: ShopifyOrderUpdateWebhook = JSON.parse(body)
-
-    // Get server Supabase client
+    const orderData = verified.payload
     const supabase = await getServerSupabaseClient()
+    const shopifyOrderId = orderData.id.toString()
 
-    // Update order in Supabase
+    const { data: existingOrder, error: findError } = await supabase
+      .from('orders')
+      .select('id')
+      .eq('shopify_order_id', shopifyOrderId)
+      .maybeSingle()
+
+    if (findError) {
+      throw new Error(`Failed to look up order: ${findError.message}`)
+    }
+
+    if (!existingOrder) {
+      const created = await processShopifyOrderWebhook(orderData)
+      return NextResponse.json({
+        success: true,
+        message: 'Order updated successfully',
+        data: { orderId: created.orderId },
+      })
+    }
+
+    const now = new Date().toISOString()
     const { data: order, error: orderError } = await supabase
       .from('orders')
       .update({
-        status: orderData.fulfillment_status || 'pending',
-        payment_status: orderData.financial_status,
-        updated_at: orderData.updated_at,
+        status: deriveOrderStatus(orderData),
+        fulfillment_status: orderData.fulfillment_status || 'unfulfilled',
+        financial_status: orderData.financial_status || 'pending',
+        payment_status: orderData.financial_status || 'pending',
+        cancelled_at: orderData.cancelled_at ?? null,
+        cancel_reason: orderData.cancel_reason ?? null,
+        shopify_updated_at: orderData.updated_at || now,
+        updated_at: now,
       })
-      .eq('shopify_order_id', orderData.id.toString())
-      .select()
+      .eq('id', existingOrder.id)
+      .select('id')
       .single()
 
-    if (orderError) {
-      console.error('Error updating order:', orderError)
-      return NextResponse.json(
-        { success: false, error: 'Failed to update order' },
-        { status: 500 }
-      )
+    if (orderError || !order) {
+      throw new Error(`Failed to update order: ${orderError?.message || 'Unknown error'}`)
     }
-
-    console.log('Order updated successfully:', order?.id)
 
     return NextResponse.json({
       success: true,
       message: 'Order updated successfully',
-      data: { orderId: order?.id },
+      data: { orderId: order.id },
     })
   } catch (error) {
-    console.error('Webhook error:', error)
+    console.error('[Shopify Orders/Updated Webhook] Error:', error)
     return NextResponse.json(
       {
         success: false,

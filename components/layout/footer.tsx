@@ -43,11 +43,9 @@ const DEFAULT_PRODUCTS = [
 ]
 
 const DEFAULT_CATEGORIES = [
-  { name: 'Televisions', slug: 'televisions' },
-  { name: 'Refrigerators', slug: 'refrigerators' },
-  { name: 'Washing Machines', slug: 'washing-machines' },
-  { name: 'Air Conditioners', slug: 'air-conditioners' },
-  { name: 'Audio & Sound', slug: 'audio' },
+  { name: 'Television', slug: 'television' },
+  { name: 'Refrigerator', slug: 'refrigerator' },
+  { name: 'Washing Machine', slug: 'washing-machine' },
 ]
 
 const DEFAULT_BRANDS = [
@@ -61,6 +59,7 @@ const DEFAULT_BRANDS = [
 export default function Footer({ showProductCatalog = false }: FooterProps) {
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState<string | null>(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [brands, setBrands] = useState<Brand[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
@@ -96,8 +95,10 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
     fetchData()
   }, [])
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isSubmitting) return
+
     const trimmed = email.trim()
     if (!trimmed) {
       setEmailError('Please fill out this field.')
@@ -108,15 +109,52 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
       setEmailError('Please enter a valid email address.')
       return
     }
+
     setEmailError(null)
-    toast.success('Thank you for subscribing!', {
-      description: 'Exclusive home appliance deals and updates are headed your way.',
-      action: {
-        label: 'Browse Products',
-        onClick: () => { window.location.href = '/products' },
-      },
-    })
-    setEmail('')
+    setIsSubmitting(true)
+
+    try {
+      const response = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: trimmed }),
+      })
+
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        const message = typeof data?.error === 'string'
+          ? data.error
+          : 'Unable to subscribe right now. Please try again.'
+        if (response.status === 400) {
+          setEmailError(message)
+        } else {
+          toast.error('Subscription failed', { description: message })
+        }
+        return
+      }
+
+      if (data?.alreadySubscribed) {
+        toast.info("You're already subscribed!", {
+          description: 'We already have your email on the ThreadHome deals list.',
+        })
+      } else {
+        toast.success('Thank you for subscribing!', {
+          description: 'Exclusive home appliance deals and updates are headed your way.',
+          action: {
+            label: 'Browse Products',
+            onClick: () => { window.location.href = '/products' },
+          },
+        })
+      }
+      setEmail('')
+    } catch {
+      toast.error('Subscription failed', {
+        description: 'Network error. Please check your connection and try again.',
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const getSlugString = (slug: string | { current: string }) => {
@@ -165,9 +203,11 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                           if (emailError) setEmailError(null)
                         }}
                         placeholder="Enter your email"
+                        aria-label="Email address"
+                        disabled={isSubmitting}
                         fontSize={15}
                         type="email"
-                        className="w-full bg-transparent text-[15px] font-normal text-black placeholder:text-neutral-400 outline-none caret-transparent"
+                        className="w-full bg-transparent text-[15px] font-normal text-black placeholder:text-neutral-400 outline-none caret-transparent disabled:opacity-60"
                         wrapperClassName="w-full bg-transparent p-0 max-w-none border-0 has-[:focus-visible]:outline-none"
                         caretClassName="bg-black w-[1.5px] h-[18px] rounded-none"
                       />
@@ -184,8 +224,8 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                   <span>{emailError}</span>
                 </TooltipContent>
               </Tooltip>
-              <ButtonWithIconDemo type="submit" className="shrink-0">
-                Subscribe
+              <ButtonWithIconDemo type="submit" disabled={isSubmitting} className="shrink-0">
+                {isSubmitting ? 'Subscribing...' : 'Subscribe'}
               </ButtonWithIconDemo>
             </form>
           </div>

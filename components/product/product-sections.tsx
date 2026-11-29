@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { getLoginUrl } from '@/lib/auth-redirect'
 import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Delete02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
@@ -151,11 +152,11 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
   const handleWriteReview = () => {
     if (!user) {
-      toast.error('Please sign in to write a review', {
+      toast.error('Please log in to write a review', {
         description: 'You need to be logged in to submit a review.',
         action: {
-          label: 'Sign In',
-          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          label: 'Login',
+          onClick: () => router.push(getLoginUrl()),
         },
       })
       return
@@ -176,10 +177,10 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
   const handleDeleteReviewClick = (reviewId: string) => {
     if (!user) {
-      toast.error('Please sign in to delete reviews', {
+      toast.error('Please log in to delete reviews', {
         action: {
-          label: 'Sign In',
-          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          label: 'Login',
+          onClick: () => router.push(getLoginUrl()),
         },
       })
       return
@@ -576,7 +577,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
               </div>
 
               {/* Individual Reviews */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5 md:-ml-20">
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5">
                 {product.reviews.map((review) => (
                   <div
                     key={review._id}
@@ -817,8 +818,10 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         <DialogContent className="max-w-5xl max-h-[90vh] p-0 overflow-hidden bg-black border-none" showCloseButton={false}>
           <DialogTitle className="sr-only">Review Image Preview</DialogTitle>
           <button
+            type="button"
             onClick={() => setPreviewImage(null)}
-            className="absolute top-2 right-2 z-50 bg-white/90 p-2 text-black hover:bg-white transition-colors shadow-lg"
+            aria-label="Close image preview"
+            className="absolute top-2 right-2 z-50 bg-white/90 p-2 text-black hover:bg-white transition-colors shadow-lg cursor-pointer rounded-md"
           >
             <HugeiconsIcon icon={Cancel01Icon} className="h-5 w-5" />
           </button>

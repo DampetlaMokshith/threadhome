@@ -23,6 +23,7 @@ import {
 import HoldButton from '@/components/HoldButton'
 import { toast } from 'sonner'
 import { getWishlistItems, removeFromWishlist, addToWishlist } from '@/lib/supabase/wishlist'
+import { getLoginUrl } from '@/lib/auth-redirect'
 import { createClient } from '@/lib/supabase/client'
 import { fetchSanity } from '@/sanity/lib/fetch'
 
@@ -287,10 +288,10 @@ export default function WishlistPage() {
                 Sign in to save and sync your favorite products across all devices.
               </p>
               <Button
-                onClick={() => window.dispatchEvent(new Event('openSignIn'))}
+                asChild
                 className="rounded-xl bg-black text-white hover:bg-neutral-800 px-6 py-2.5 font-medium cursor-pointer transition-all active:scale-[0.99]"
               >
-                Sign In
+                <Link href={getLoginUrl('/wishlist')}>Login</Link>
               </Button>
             </motion.div>
           ) : wishlistItems.length === 0 ? (

@@ -61,6 +61,8 @@ export interface VibrantBrandLogoProps {
   variant?: 'pill' | 'standalone'
   iconSize?: number
   showLabel?: boolean
+  label?: string
+  labelClassName?: string
 }
 
 export function VibrantBrandLogo({
@@ -69,6 +71,8 @@ export function VibrantBrandLogo({
   variant = 'pill',
   iconSize,
   showLabel = variant !== 'standalone',
+  label = 'Home',
+  labelClassName,
 }: VibrantBrandLogoProps) {
   const isStandalone = variant === 'standalone'
   const iconDimension = iconSize || (isStandalone ? 32 : 24)
@@ -165,9 +169,10 @@ export function VibrantBrandLogo({
           size={iconDimension}
           className={
             isStandalone
-              ? 'size-8 text-black shrink-0'
+              ? 'text-black shrink-0'
               : 'size-6 sm:size-[26px] text-black shrink-0 translate-y-[-0.5px]'
           }
+          style={isStandalone ? { width: iconDimension, height: iconDimension } : undefined}
           color="currentColor"
           doorColor="#939393"
         />
@@ -176,13 +181,18 @@ export function VibrantBrandLogo({
       {/* Pill Divider & Layer 2: Text Label (Only when showLabel is true) */}
       {showLabel && (
         <>
-          <div className="h-4 w-px bg-black/[0.08] relative z-10" />
+          {!isStandalone && <div className="h-4 w-px bg-black/[0.08] relative z-10" />}
+          {isStandalone && <div className="w-1.5 shrink-0" aria-hidden="true" />}
           <span
             {...registerLayer('text')}
             onPointerEnter={() => updateActiveLayer('text')}
-            className="text-xs sm:text-sm font-medium tracking-tight relative z-10 cursor-pointer"
+            className={cn(
+              'font-medium tracking-tight relative z-10 cursor-pointer',
+              isStandalone ? 'text-sm' : 'text-xs sm:text-sm',
+              labelClassName
+            )}
           >
-            Home
+            {label}
           </span>
         </>
       )}
@@ -213,9 +223,10 @@ export function VibrantBrandLogo({
                 size={iconDimension}
                 className={
                   isStandalone
-                    ? 'size-8 shrink-0'
+                    ? 'shrink-0'
                     : 'size-6 sm:size-[26px] shrink-0 translate-y-[-0.5px]'
                 }
+                style={isStandalone ? { width: iconDimension, height: iconDimension } : undefined}
                 color="#ffffff"
                 doorColor="#ffffff"
                 handleColor="#000000"

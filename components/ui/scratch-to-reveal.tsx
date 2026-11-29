@@ -160,7 +160,7 @@ const ScratchToReveal: React.FC<ScratchToRevealProps> = ({
         ref={canvasRef}
         width={width}
         height={height}
-        className="absolute left-0 top-0"
+        className={cn("absolute left-0 top-0", isComplete && "pointer-events-none")}
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
       ></canvas>

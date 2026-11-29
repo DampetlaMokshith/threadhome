@@ -262,6 +262,12 @@ export async function POST(req: NextRequest) {
 
     // Call OpenRouter with liquid/lfm-3-1.7b
     // max_tokens: 850 ensures the model has ample room for internal reasoning + full response
+    const requestOrigin =
+      req.headers.get("origin") ||
+      process.env.NEXT_PUBLIC_SITE_URL ||
+      new URL(req.url).origin ||
+      "http://localhost:3000";
+
     const openRouterResponse = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
       {
@@ -269,8 +275,7 @@ export async function POST(req: NextRequest) {
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer":
-            process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+          "HTTP-Referer": requestOrigin,
           "X-Title": "ThreadHome Appliance Expert (Hob)",
         },
         body: JSON.stringify({

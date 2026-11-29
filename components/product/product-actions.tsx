@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   FavouriteIcon,
@@ -23,6 +24,7 @@ import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } 
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
+import { getLoginUrl } from '@/lib/auth-redirect'
 import { AppTooltip } from '@/components/ui/tooltip'
 
 interface ProductVariantOption {
@@ -80,6 +82,7 @@ export function ProductActions({
   features,
 }: ProductActionsProps) {
   const { triggerFlight } = useWishlistFlight()
+  const router = useRouter()
   const [selectedVariantId, setSelectedVariantId] = useState(variantId || variants[0]?.gid || '')
   const [quantity, setQuantity] = useState(1)
   const [isInCart, setIsInCart] = useState(false)
@@ -190,11 +193,11 @@ export function ProductActions({
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) {
-      toast.error('Please sign in', {
+      toast.error('Please log in', {
         description: 'You need to be logged in to add items to cart',
         action: {
-          label: 'Sign In',
-          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          label: 'Login',
+          onClick: () => router.push(getLoginUrl()),
         },
       })
       return
@@ -262,11 +265,11 @@ export function ProductActions({
     const { data: { user } } = await supabase.auth.getUser()
 
     if (!user) {
-      toast.error('Please sign in', {
+      toast.error('Please log in', {
         description: 'You need to be logged in to add items to your wishlist',
         action: {
-          label: 'Sign In',
-          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          label: 'Login',
+          onClick: () => router.push(getLoginUrl()),
         },
       })
       return

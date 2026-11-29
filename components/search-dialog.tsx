@@ -40,28 +40,35 @@ interface SearchDialogProps {
   onOpenChange: (open: boolean) => void
 }
 
-// Browse categories matching user specification
-const browseCategories = [
-  { name: 'TVs & Audio', slug: 'televisions', query: 'tv' },
-  { name: 'Washing Machines', slug: 'washing-machines', query: 'washing machine' },
-  { name: 'Refrigerators', slug: 'refrigerators', query: 'refrigerator' },
-  { name: 'Air Conditioners', slug: 'air-conditioners', query: 'air conditioner' },
-  { name: 'Kitchen Appliances', slug: 'kitchen-appliances', query: 'kitchen' },
-  { name: 'Vacuum Cleaners', slug: 'vacuum-cleaners', query: 'vacuum' },
+// Fallback browse items aligned to real Sanity category slugs & /search queries
+const DEFAULT_BROWSE_ITEMS = [
+  { name: 'TVs & Audio', slug: 'television', query: 'tv' },
+  { name: 'Washing Machines', slug: 'washing-machine', query: 'washing machine' },
+  { name: 'Refrigerators', slug: 'refrigerator', query: 'refrigerator' },
+  { name: 'Air Conditioners', slug: '', query: 'air conditioner' },
+  { name: 'Kitchen Appliances', slug: '', query: 'kitchen' },
   { name: 'All Products', slug: '', query: '' },
 ]
+
+interface BrowseItem {
+  name: string
+  slug: string
+  query: string
+}
 
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<SearchProduct[]>([])
   const [newestProducts, setNewestProducts] = useState<SearchProduct[]>([])
+  const [browseItems, setBrowseItems] = useState<BrowseItem[]>(DEFAULT_BROWSE_ITEMS)
   const [isLoadingNewest, setIsLoadingNewest] = useState(true)
   const [isSearching, setIsSearching] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const router = useRouter()
   const panelRef = useRef<HTMLDivElement>(null)
+  const resultRefs = useRef<Array<HTMLButtonElement | null>>([])
 
-  // Fetch newest live products from Sanity on first mount or open
+  // Fetch newest live products & real categories from Sanity on first open
   useEffect(() => {
     if (!open) return
     if (newestProducts.length > 0) return
@@ -69,7 +76,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     const loadNewest = async () => {
       setIsLoadingNewest(true)
       try {
-        const query = `
+        const productsQuery = `
           *[_type == "productContent" && isActive == true] | order(publishedAt desc, _createdAt desc)[0...4] {
             _id,
             "title": coalesce(customTitle, shopifyProduct->store.title, shopifyProduct->title, title),
@@ -86,9 +93,26 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
             }
           }
         `
-        const liveProducts = await fetchSanity<SearchProduct[]>(query)
+        const categoriesQuery = `
+          *[_type == "category"] | order(displayOrder asc, name asc)[0...8] {
+            name,
+            "slug": slug.current
+          }
+        `
+        const [liveProducts, liveCategories] = await Promise.all([
+          fetchSanity<SearchProduct[]>(productsQuery),
+          fetchSanity<Array<{ name: string; slug?: string }>>(categoriesQuery).catch(() => []),
+        ])
         if (liveProducts && liveProducts.length > 0) {
           setNewestProducts(liveProducts)
+        }
+        if (liveCategories && liveCategories.length > 0) {
+          const validCats: BrowseItem[] = liveCategories
+            .filter((c) => c.name && c.slug)
+            .map((c) => ({ name: c.name.trim(), slug: c.slug!, query: '' }))
+          if (validCats.length > 0) {
+            setBrowseItems([...validCats, { name: 'All Products', slug: '', query: '' }])
+          }
         }
       } catch (err) {
         if (process.env.NODE_ENV === 'development') console.error('Failed to load newest products:', err)
@@ -140,8 +164,10 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
         searchPattern: `*${trimmed}*`,
       })
       setSearchResults(results || [])
+      setSelectedIndex(0)
     } catch {
       setSearchResults([])
+      setSelectedIndex(0)
     } finally {
       setIsSearching(false)
     }
@@ -151,6 +177,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   useEffect(() => {
     if (!searchQuery.trim()) {
       setSearchResults([])
+      setSelectedIndex(0)
       setIsSearching(false)
       return
     }
@@ -162,18 +189,76 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     return () => clearTimeout(timer)
   }, [searchQuery, performSearch])
 
-  // Handle ESC key and backdrop click
+  const trimmedQuery = searchQuery.trim()
+  const hasSearchQuery = trimmedQuery.length > 0
+  // Results + 1 trailing "View all search results" option when query is active
+  const totalSelectable = hasSearchQuery ? searchResults.length + 1 : 0
+
+  const handleProductClick = useCallback((slug?: { current: string }) => {
+    if (!slug?.current) return
+    onOpenChange(false)
+    router.push(`/products/${slug.current}`)
+  }, [onOpenChange, router])
+
+  const handleViewAllSearch = useCallback(() => {
+    if (!trimmedQuery) return
+    onOpenChange(false)
+    router.push(`/search?q=${encodeURIComponent(trimmedQuery)}`)
+  }, [onOpenChange, router, trimmedQuery])
+
+  // Keyboard navigation: Escape, ArrowDown, ArrowUp, Enter
   useEffect(() => {
+    if (!open) return
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) {
+      if (e.key === 'Escape') {
         e.preventDefault()
         onOpenChange(false)
+        return
+      }
+
+      if (!hasSearchQuery || totalSelectable === 0) return
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        setSelectedIndex((prev) => {
+          const next = (prev + 1) % totalSelectable
+          resultRefs.current[next]?.scrollIntoView({ block: 'nearest' })
+          return next
+        })
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        setSelectedIndex((prev) => {
+          const next = (prev - 1 + totalSelectable) % totalSelectable
+          resultRefs.current[next]?.scrollIntoView({ block: 'nearest' })
+          return next
+        })
+      } else if (e.key === 'Enter') {
+        // Only intercept Enter when search input is focused or inside panel
+        if (panelRef.current?.contains(document.activeElement)) {
+          e.preventDefault()
+          const targetProduct = searchResults[selectedIndex]
+          if (targetProduct?.slug?.current) {
+            handleProductClick(targetProduct.slug)
+          } else {
+            handleViewAllSearch()
+          }
+        }
       }
     }
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [open, onOpenChange])
+  }, [
+    open,
+    onOpenChange,
+    hasSearchQuery,
+    totalSelectable,
+    searchResults,
+    selectedIndex,
+    handleProductClick,
+    handleViewAllSearch,
+  ])
 
   // Reset state on close after exit animation completes to prevent content jump
   useEffect(() => {
@@ -187,20 +272,17 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     }
   }, [open])
 
-  const handleProductClick = (slug?: { current: string }) => {
-    if (!slug?.current) return
+  const handleCategoryClick = (cat: BrowseItem) => {
     onOpenChange(false)
-    router.push(`/products/${slug.current}`)
-  }
-
-  const handleCategoryClick = (cat: typeof browseCategories[0]) => {
-    if (!cat.slug) {
-      onOpenChange(false)
-      router.push('/products')
+    if (cat.slug) {
+      router.push(`/categories/${encodeURIComponent(cat.slug)}`)
       return
     }
-    onOpenChange(false)
-    router.push(`/categories/${cat.slug}`)
+    if (cat.query) {
+      router.push(`/search?q=${encodeURIComponent(cat.query)}`)
+      return
+    }
+    router.push('/products')
   }
 
   const getProductImage = (product: SearchProduct) => {
@@ -213,7 +295,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
 
   const getProductPrice = (product: SearchProduct) => {
     const price = product.shopifyProduct?.store?.priceRange?.minVariantPrice
-    return price ? `₹${price.toLocaleString()}` : null
+    return price ? `₹${price.toLocaleString('en-IN')}` : null
   }
 
   return (
@@ -405,7 +487,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                           'linear-gradient(90deg, transparent 0%, #000 3%, #000 93%, transparent 100%)',
                       }}
                     >
-                      {browseCategories.map((cat) => (
+                      {browseItems.map((cat) => (
                         <button
                           key={cat.name}
                           type="button"
@@ -436,7 +518,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                   </p>
                   {/* Category Pills Suggestion */}
                   <div className="flex flex-wrap justify-center gap-1.5 max-w-sm">
-                    {browseCategories.slice(0, 5).map((cat) => (
+                    {browseItems.slice(0, 5).map((cat) => (
                       <button
                         key={cat.name}
                         type="button"
@@ -450,7 +532,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                 </div>
               ) : (
                 /* STATE 3: Search Results List (.sv-row) */
-                <div className="flex flex-col gap-1 px-1">
+                <div role="listbox" aria-label="Search results" className="flex flex-col gap-1 px-1">
                   {searchResults.map((product, idx) => {
                     const image = getProductImage(product)
                     const price = getProductPrice(product)
@@ -459,7 +541,12 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                     return (
                       <button
                         key={product._id}
+                        ref={(el) => {
+                          resultRefs.current[idx] = el
+                        }}
                         type="button"
+                        role="option"
+                        aria-selected={isSelected}
                         onClick={() => handleProductClick(product.slug)}
                         onMouseEnter={() => setSelectedIndex(idx)}
                         className={`w-full flex items-center gap-3 p-2 rounded-[14px] text-left transition-colors cursor-pointer ${
@@ -507,6 +594,27 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                       </button>
                     )
                   })}
+
+                  <button
+                    ref={(el) => {
+                      resultRefs.current[searchResults.length] = el
+                    }}
+                    type="button"
+                    role="option"
+                    aria-selected={selectedIndex === searchResults.length}
+                    onClick={handleViewAllSearch}
+                    onMouseEnter={() => setSelectedIndex(searchResults.length)}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 mt-1 border-t border-neutral-100 rounded-[12px] text-left text-xs font-medium transition-colors cursor-pointer ${
+                      selectedIndex === searchResults.length
+                        ? 'bg-neutral-100/80 text-neutral-900'
+                        : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-900'
+                    }`}
+                  >
+                    <span className="truncate">
+                      See all results for &quot;{trimmedQuery}&quot;
+                    </span>
+                    <HugeiconsIcon icon={ArrowRight01Icon} size={14} className="shrink-0 text-neutral-400" />
+                  </button>
                 </div>
               )}
             </div>

@@ -7,7 +7,7 @@ export default function ProductsLoading() {
       {/* Navbar without explicit props - it will handle auth state internally */}
       <Navbar />
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-[140px] pb-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12">
         {/* Page Header Skeleton */}
         <div className="mb-8 sm:mb-12 space-y-3">
           <div className="h-10 w-64 bg-gray-200 rounded-[10px] animate-pulse" />
@@ -23,3 +23,4 @@ export default function ProductsLoading() {
     </div>
   )
 }
+

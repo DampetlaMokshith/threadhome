@@ -88,11 +88,12 @@ export function ShareProductDialog({ productTitle, productImage, productUrl }: S
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Left Side - Product Image */}
-            <div className="aspect-full relative bg-white overflow-hidden">
+            <div className="aspect-square relative bg-white overflow-hidden rounded-lg">
               <Image
                 src={productImage}
                 alt={productTitle}
                 fill
+                sizes="(max-width: 768px) 100vw, 320px"
                 className="object-cover"
               />
             </div>

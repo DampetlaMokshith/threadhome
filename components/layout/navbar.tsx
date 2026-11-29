@@ -18,8 +18,6 @@ import {
   VibrantDropdownItem,
   VibrantDropdownSeparator,
 } from '@/components/ui/vibrant-dropdown'
-import { SignInModal } from '@/components/auth/sign-in-modal'
-import { SignUpModal } from '@/components/auth/sign-up-modal'
 import { SignOutDialog } from '@/components/auth/sign-out-dialog'
 import { SearchDialog } from '@/components/search-dialog'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
@@ -28,6 +26,7 @@ import { Trolley01DuotoneIcon } from '@/components/icons/trolley-01-icon'
 import { TextMorph } from '@/components/ui/text-morph'
 import PulseHeart from '@/components/PulseHeart'
 import { createClient } from '@/lib/supabase/client'
+import { getLoginUrl } from '@/lib/auth-redirect'
 import { toast } from 'sonner'
 import { getWishlistCount } from '@/lib/supabase/wishlist'
 import { getCartCount } from '@/lib/supabase/cart'
@@ -45,8 +44,6 @@ const navigationLinks = [
 export default function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
-  const [signInOpen, setSignInOpen] = useState(false)
-  const [signUpOpen, setSignUpOpen] = useState(false)
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -70,25 +67,37 @@ export default function Navbar() {
     }
   }, [])
 
-  // Check for user session
+  // Check for user session (fast local session first, then verified getUser)
   useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      setUser(user)
+    let active = true
+
+    const initAuth = async () => {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!active) return
+      setUser(session?.user ?? null)
       setLoading(false)
+
+      const { data: { user: verifiedUser } } = await supabase.auth.getUser()
+      if (active) {
+        setUser(verifiedUser)
+      }
     }
 
-    getUser()
+    initAuth()
 
     // Listen for auth changes
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null)
+      if (active) {
+        setUser(session?.user ?? null)
+        setLoading(false)
+      }
     })
 
     return () => {
+      active = false
       subscription.unsubscribe()
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Keyboard shortcut for search (Ctrl+K or Cmd+K)
@@ -134,7 +143,6 @@ export default function Navbar() {
 
     const handleWishlistUpdate = () => loadCounts()
     const handleCartUpdate = () => loadCounts()
-    const handleOpenSignIn = () => setSignInOpen(true)
     const handleWishlistParticleLanded = () => {
       setWishlistImpact(true)
       setImpactKey((k) => k + 1)
@@ -150,14 +158,12 @@ export default function Navbar() {
 
     window.addEventListener('wishlistUpdated', handleWishlistUpdate)
     window.addEventListener('cartUpdated', handleCartUpdate)
-    window.addEventListener('openSignIn', handleOpenSignIn)
     window.addEventListener('wishlistParticleLanded', handleWishlistParticleLanded)
     window.addEventListener('cartParticleLanded', handleCartParticleLanded)
 
     return () => {
       window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
       window.removeEventListener('cartUpdated', handleCartUpdate)
-      window.removeEventListener('openSignIn', handleOpenSignIn)
       window.removeEventListener('wishlistParticleLanded', handleWishlistParticleLanded)
       window.removeEventListener('cartParticleLanded', handleCartParticleLanded)
     }
@@ -257,11 +263,11 @@ export default function Navbar() {
                 textColor="#17181a"
                 onClick={() => {
                   if (!user) {
-                    toast.error('Please sign in', {
+                    toast.error('Please log in', {
                       description: 'You need to be logged in to view your wishlist',
                       action: {
-                        label: 'Sign In',
-                        onClick: () => window.dispatchEvent(new Event('openSignIn')),
+                        label: 'Login',
+                        onClick: () => router.push(getLoginUrl()),
                       },
                     })
                   } else {
@@ -321,11 +327,11 @@ export default function Navbar() {
                 onClick={(e) => {
                   if (!user) {
                     e.preventDefault()
-                    toast.error('Please sign in', {
+                    toast.error('Please log in', {
                       description: 'You need to be logged in to view your cart',
                       action: {
-                        label: 'Sign In',
-                        onClick: () => window.dispatchEvent(new Event('openSignIn')),
+                        label: 'Login',
+                        onClick: () => router.push(getLoginUrl()),
                       },
                     })
                   }
@@ -352,9 +358,8 @@ export default function Navbar() {
 
         {/* Right Side - Unified Navigation & Action Pill (Adaptive roundness: 10px on left, curvy 20px semi-circle on right when logged in on desktop; uniform 10px otherwise) */}
         <div
-          className={`bg-[#f5f3f0] flex items-center gap-1 p-1 h-10 shadow-xs border border-black/[0.03] z-20 transition-all rounded-[10px] shrink-0 ${
-            user ? 'lg:rounded-r-[20px]' : ''
-          }`}
+          className={`bg-[#f5f3f0] flex items-center gap-1 p-1 h-10 shadow-xs border border-black/[0.03] z-20 transition-all rounded-[10px] shrink-0 ${user ? 'lg:rounded-r-[20px]' : ''
+            }`}
         >
           {/* Desktop Navigation Links */}
           <nav className="hidden lg:flex items-center gap-1">
@@ -364,11 +369,10 @@ export default function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`h-8 flex items-center px-3 text-sm font-medium transition-all rounded-[6px] ${
-                    isActive
-                      ? 'bg-white text-black shadow-xs'
-                      : 'text-neutral-600 hover:text-black hover:bg-white/50'
-                  }`}
+                  className={`h-8 flex items-center px-3 text-sm font-medium transition-all rounded-[6px] ${isActive
+                    ? 'bg-white text-black shadow-xs'
+                    : 'text-neutral-600 hover:text-black hover:bg-white/50'
+                    }`}
                 >
                   {link.label}
                 </Link>
@@ -379,25 +383,17 @@ export default function Navbar() {
           {/* Desktop Divider between navigation links and actions */}
           <div className="hidden lg:block h-4 w-px bg-black/[0.08] mx-0.5" />
 
-          {/* Auth: Sign In & Sign Up buttons directly on the navbar when signed out, Profile Dropdown when signed in */}
+          {/* Auth: Single Login button when signed out, Profile Dropdown when signed in */}
           {loading ? (
             <div className="size-8 rounded-full bg-neutral-200 animate-pulse ml-0.5" />
           ) : !user ? (
-            <div className="flex items-center gap-1 pl-0.5">
-              <button
-                type="button"
-                onClick={() => setSignInOpen(true)}
-                className="h-8 px-2.5 sm:px-3.5 flex items-center text-xs sm:text-sm font-medium text-neutral-700 text-black bg-white/70  hover:bg-white/50 rounded-[6px] transition-colors cursor-pointer shrink-0"
+            <div className="flex items-center pl-0.5">
+              <Link
+                href={getLoginUrl(pathname)}
+                className="h-8 px-3 sm:px-3.5 flex items-center text-xs sm:text-sm font-medium text-white bg-black hover:bg-neutral-800 rounded-[6px] shadow-xs transition-colors shrink-0 whitespace-nowrap"
               >
-                Sign In
-              </button>
-              <button
-                type="button"
-                onClick={() => setSignUpOpen(true)}
-                className="h-8 px-2.5 sm:px-3.5 flex items-center text-xs sm:text-sm font-medium text-white bg-black hover:bg-neutral-800 rounded-[6px] shadow-xs transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-              >
-                Sign Up
-              </button>
+                Login
+              </Link>
             </div>
           ) : (
             <>
@@ -429,12 +425,12 @@ export default function Navbar() {
                 layerZIndex={60}
                 className="lg:ml-1.5"
                 trigger={
-                  <div
+                  <span
                     className="relative size-8 rounded-full cursor-pointer hover:opacity-90 transition-all active:scale-95 flex items-center justify-center shrink-0"
                     aria-label="User account and menu"
                   >
                     {/* Standalone circular profile avatar (no white background wrapper) */}
-                    <div className="size-8 rounded-full overflow-hidden shadow-xs border border-black/[0.06] bg-white flex items-center justify-center">
+                    <span className="size-8 rounded-full overflow-hidden shadow-xs border border-black/[0.06] bg-white flex items-center justify-center">
                       {getUserAvatar() ? (
                         <Image
                           src={getUserAvatar()!}
@@ -445,17 +441,17 @@ export default function Navbar() {
                           unoptimized
                         />
                       ) : (
-                        <div className="size-full rounded-full bg-black text-white flex items-center justify-center text-sm font-medium">
+                        <span className="size-full rounded-full bg-black text-white flex items-center justify-center text-sm font-medium">
                           <TextMorph>{getUserInitial()}</TextMorph>
-                        </div>
+                        </span>
                       )}
-                    </div>
+                    </span>
 
                     {/* Desktop Only: Menu09DuotoneIcon layered at bottom-left of circle */}
                     <span className="hidden lg:block absolute -left-2 -bottom-1 z-10 pointer-events-none">
                       <Menu09DuotoneIcon size={20} strokeWidth={2} />
                     </span>
-                  </div>
+                  </span>
                 }
               >
                 <VibrantDropdownHeader
@@ -513,11 +509,10 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-                    isActive
-                      ? 'bg-white text-black shadow-xs'
-                      : 'text-neutral-700 hover:bg-white/60 hover:text-black'
-                  }`}
+                  className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${isActive
+                    ? 'bg-white text-black shadow-xs'
+                    : 'text-neutral-700 hover:bg-white/60 hover:text-black'
+                    }`}
                 >
                   {link.label}
                 </Link>
@@ -527,25 +522,9 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Auth Modals */}
-      <SignInModal 
-        open={signInOpen} 
-        onOpenChange={setSignInOpen}
-        onSwitchToSignUp={() => {
-          setSignInOpen(false)
-          setTimeout(() => setSignUpOpen(true), 100)
-        }}
-      />
-      <SignUpModal 
-        open={signUpOpen} 
-        onOpenChange={setSignUpOpen}
-        onSwitchToSignIn={() => {
-          setSignUpOpen(false)
-          setTimeout(() => setSignInOpen(true), 100)
-        }}
-      />
+      {/* Sign Out Dialog */}
       <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} onConfirm={handleSignOut} />
-      
+
       {/* Search Dialog */}
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </header>

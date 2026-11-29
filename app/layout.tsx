@@ -4,6 +4,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 import { PageTransition } from "@/components/page-transition"
+import { WishlistProvider } from "@/components/wishlist/wishlist-context"
 import { WishlistFlightProvider } from "@/components/wishlist/wishlist-flight-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
@@ -24,8 +25,15 @@ const switzer = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "ThreadHome - Home Appliances & Furniture",
-  description: "Shop the best home appliances, furniture, and electronics at ThreadHome. Quality products with great deals.",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://threadhome.vercel.app"
+  ),
+  title: {
+    default: "ThreadHome — Home Appliances & Consumer Electronics",
+    template: "%s | ThreadHome",
+  },
+  description:
+    "Shop flagship refrigerators, 4K smart TVs, and washing machines with free insured delivery across India and a 2-year warranty.",
   icons: {
     icon: [
       { url: '/icon.svg', type: 'image/svg+xml' },
@@ -53,15 +61,17 @@ export default function RootLayout({
             enableSystem={false}
             disableTransitionOnChange
           >
-            <WishlistFlightProvider>
-              <TooltipProvider delayDuration={200} skipDelayDuration={300}>
-                {/* Top flash sale banner temporarily removed per user request */}
-                <PageTransition>
-                  {children}
-                </PageTransition>
-                <Toaster position="bottom-center" />
-              </TooltipProvider>
-            </WishlistFlightProvider>
+            <WishlistProvider>
+              <WishlistFlightProvider>
+                <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+                  {/* Top flash sale banner temporarily removed per user request */}
+                  <PageTransition>
+                    {children}
+                  </PageTransition>
+                  <Toaster position="bottom-center" />
+                </TooltipProvider>
+              </WishlistFlightProvider>
+            </WishlistProvider>
         </ThemeProvider>
       </body>
     </html>

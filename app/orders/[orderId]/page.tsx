@@ -16,7 +16,10 @@ import {
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { CreditCardGlass } from '@/components/ui/credit-card-glass'
 import { cn } from '@/lib/utils'
+import { createClient } from '@/lib/supabase/client'
+import type { User } from '@supabase/supabase-js'
 import {
   getOrderById,
   formatOrderStatus,
@@ -26,6 +29,54 @@ import {
   getEstimatedDeliveryDate,
   type Order
 } from '@/lib/supabase/orders'
+
+/** Resolves a clean customer display name for the payment card from order & profile metadata. */
+function resolveCardholderName(order: Order, user: User | null): string {
+  const candidates = [
+    order.billing_address?.name,
+    order.shipping_address?.name,
+    order.customer_name,
+    typeof user?.user_metadata?.full_name === 'string' ? user.user_metadata.full_name : '',
+    typeof user?.user_metadata?.name === 'string' ? user.user_metadata.name : '',
+    [user?.user_metadata?.first_name, user?.user_metadata?.last_name]
+      .filter((part): part is string => typeof part === 'string' && part.trim().length > 0)
+      .join(' '),
+  ]
+
+  for (const raw of candidates) {
+    const normalized = (raw || '').replace(/\s+/g, ' ').trim()
+    if (normalized && normalized.toLowerCase() !== 'customer') {
+      return normalized
+    }
+  }
+
+  const emailSource = order.customer_email || user?.email || ''
+  const emailPrefix = emailSource.split('@')[0]?.replace(/[._-]+/g, ' ').trim()
+  return emailPrefix || 'ThreadHome Member'
+}
+
+/** Generates deterministic masked proxy card digits & expiry from order metadata (non-sensitive display). */
+function deriveProxyCardDetails(order: Order): { cardNumber: string; expiryDate: string } {
+  const seed = order.shopify_order_id || order.order_number || order.id
+  let hash = 0
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0
+  }
+  const last4 = String(1000 + (hash % 9000))
+
+  const parsedDate = new Date(order.order_date)
+  const month = Number.isNaN(parsedDate.getTime())
+    ? '09'
+    : String(parsedDate.getUTCMonth() + 1).padStart(2, '0')
+  const expYear = Number.isNaN(parsedDate.getTime())
+    ? '29'
+    : String((parsedDate.getUTCFullYear() + 3) % 100).padStart(2, '0')
+
+  return {
+    cardNumber: `4532 •••• •••• ${last4}`,
+    expiryDate: `${month}/${expYear}`,
+  }
+}
 
 const statusColorStyles: Record<string, { bg: string; text: string; border: string; dot: string }> = {
   green: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200/60', dot: 'bg-emerald-500' },
@@ -39,13 +90,19 @@ const statusColorStyles: Record<string, { bg: string; text: string; border: stri
 export default function OrderDetailPage({ params }: { params: Promise<{ orderId: string }> }) {
   const resolvedParams = use(params)
   const [order, setOrder] = useState<Order | null>(null)
+  const [currentUser, setCurrentUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     const loadOrder = async () => {
       try {
-        const orderData = await getOrderById(resolvedParams.orderId)
+        const supabase = createClient()
+        const [orderData, authResult] = await Promise.all([
+          getOrderById(resolvedParams.orderId),
+          supabase.auth.getUser(),
+        ])
         setOrder(orderData)
+        setCurrentUser(authResult.data?.user ?? null)
       } catch (error) {
         console.error('Error loading order:', error)
       } finally {
@@ -60,16 +117,19 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
     return (
       <div className="min-h-screen bg-white font-switzer">
         <Navbar />
-        <div className="pt-[140px] pb-12">
+        <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="animate-pulse">
               <div className="h-8 bg-gray-200 rounded-[10px] w-1/3 mb-8"></div>
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-2 space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_390px] gap-6 xl:gap-8">
+                <div className="space-y-4">
                   <div className="h-64 bg-gray-100 rounded-[10px]"></div>
                   <div className="h-48 bg-gray-100 rounded-[10px]"></div>
                 </div>
-                <div className="h-96 bg-gray-100 rounded-[10px]"></div>
+                <div className="space-y-6">
+                  <div className="h-64 bg-gray-100 rounded-[10px]"></div>
+                  <div className="h-64 bg-gray-100 rounded-[10px]"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -82,7 +142,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
     return (
       <div className="min-h-screen bg-white font-switzer">
         <Navbar />
-        <div className="pt-[140px] pb-12">
+        <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center py-20 bg-neutral-50/50 rounded-2xl border border-gray-100">
               <HugeiconsIcon icon={PackageIcon} className="mx-auto h-20 w-20 text-gray-300 mb-5 stroke-[1.5]" />
@@ -110,6 +170,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
   const estimatedDelivery = getEstimatedDeliveryDate(order.order_date)
   const payStyle = statusColorStyles[paymentStatus.color] || statusColorStyles.gray
   const fulfillStyle = statusColorStyles[fulfillmentStatus.color] || statusColorStyles.gray
+  const cardholderName = resolveCardholderName(order, currentUser)
+  const proxyCard = deriveProxyCardDetails(order)
 
   return (
     <div className="min-h-screen bg-white font-switzer">
@@ -119,7 +181,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="pt-[130px] sm:pt-[140px] pb-16"
+        className="pt-8 sm:pt-10 pb-16"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
@@ -167,13 +229,13 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_390px] gap-6 xl:gap-8 items-start">
             {/* Left Side - Order Details */}
             <motion.div
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
-              className="lg:col-span-2 bg-neutral-50/70 border border-gray-200/80 rounded-2xl overflow-hidden shadow-xs"
+              className="min-w-0 bg-neutral-50/70 border border-gray-200/80 rounded-2xl overflow-hidden shadow-xs"
             >
               {/* Delivery Estimate */}
               <div className="p-6 bg-white border-b border-gray-100">
@@ -284,34 +346,6 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 )}
               </div>
 
-              <Separator />
-
-              {/* Payment Method */}
-              <div className="p-6 bg-white">
-                <div className="flex items-center gap-2 mb-3">
-                  <h3 className="type-small-body font-medium text-foreground tracking-tight">Payment Method</h3>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-7 bg-neutral-100 rounded-md border border-neutral-200 flex items-center justify-center">
-                    <HugeiconsIcon icon={CreditCardIcon} className="h-4 w-4 text-neutral-600" />
-                  </div>
-                  <div>
-                    <p className="type-small-body font-medium text-foreground">
-                      {paymentStatus.label === 'Paid'
-                        ? 'Payment Completed'
-                        : paymentStatus.label === 'Refunded'
-                        ? 'Payment Refunded'
-                        : paymentStatus.label === 'Voided'
-                        ? 'Payment Voided'
-                        : paymentStatus.label === 'Partially Refunded'
-                        ? 'Partially Refunded'
-                        : `Payment ${paymentStatus.label}`}
-                    </p>
-                    <p className="type-body-12 text-muted-foreground">Status: {paymentStatus.label}</p>
-                  </div>
-                </div>
-              </div>
-
               {/* Order Note */}
               {order.note && (
                 <>
@@ -324,13 +358,13 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
               )}
             </motion.div>
 
-            {/* Right Side - Order Summary */}
-            <div className="lg:col-span-1">
+            {/* Right Side - Order Summary & Payment Card */}
+            <div className="min-w-0 space-y-6 lg:sticky lg:top-20 xl:top-24">
               <motion.div
                 initial={{ opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: 0.15 }}
-                className="bg-white border border-gray-200/80 rounded-2xl p-6 sticky top-28 shadow-xs"
+                className="bg-white border border-gray-200/80 rounded-2xl p-5 xl:p-6 shadow-xs"
               >
                 <h2 className="type-large-body font-medium text-foreground tracking-tight mb-5">Order Summary</h2>
 
@@ -384,6 +418,42 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                     <span>Secure Checkout via Shopify</span>
                   </div>
                 </div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, x: 15 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.3, delay: 0.22 }}
+                className="bg-white border border-gray-200/80 rounded-2xl p-5 xl:p-6 shadow-xs"
+              >
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <h2 className="type-large-body font-medium text-foreground tracking-tight">
+                    Payment Card
+                  </h2>
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border shrink-0",
+                      payStyle.bg,
+                      payStyle.text,
+                      payStyle.border
+                    )}
+                  >
+                    <span className={cn("size-1.5 rounded-full", payStyle.dot)} />
+                    {paymentStatus.label}
+                  </span>
+                </div>
+
+                <CreditCardGlass
+                  className="mx-auto"
+                  holderName={cardholderName}
+                  cardNumber={proxyCard.cardNumber}
+                  expiryDate={proxyCard.expiryDate}
+                  tier="Platinum"
+                />
+
+                <p className="mt-3.5 text-center type-body-12 text-muted-foreground">
+                  Proxy card reference for Order {order.order_number}
+                </p>
               </motion.div>
             </div>
           </div>

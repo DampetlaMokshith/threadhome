@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -20,10 +20,12 @@ import {
 } from '@/components/ui/alert-dialog'
 import HoldButton from '@/components/HoldButton'
 import { toast } from 'sonner'
-import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
+import { addToWishlist, removeFromWishlist } from '@/lib/supabase/wishlist'
 import { addToCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
+import { useWishlist } from '@/components/wishlist/wishlist-context'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
+import { getLoginUrl } from '@/lib/auth-redirect'
 import { AppTooltip } from '@/components/ui/tooltip'
 
 interface ProductCardProps {
@@ -41,42 +43,13 @@ export default function ProductCard({
 }: ProductCardProps) {
   const pathname = usePathname()
   const router = useRouter()
+  const { user, isLoaded, isInWishlist: isInContextWishlist, setWishlisted } = useWishlist()
   const { triggerFlight } = useWishlistFlight()
   const imageContainerRef = useRef<HTMLDivElement>(null)
-  const [isWishlisted, setIsWishlisted] = useState(isInWishlist)
   const [imageLoading, setImageLoading] = useState(true)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
 
-  // Sync with prop changes
-  useEffect(() => {
-    setIsWishlisted(isInWishlist)
-  }, [isInWishlist])
-
-  // Load wishlist state from Supabase on mount and synchronize with global updates
-  useEffect(() => {
-    const checkWishlistStatus = async () => {
-      if (!onToggleWishlist) {
-        const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
-        if (user) {
-          const inWishlist = await checkIsInWishlist(product._id)
-          setIsWishlisted(inWishlist)
-        } else {
-          setIsWishlisted(false)
-        }
-      }
-    }
-    checkWishlistStatus()
-
-    const handleWishlistUpdate = () => {
-      checkWishlistStatus()
-    }
-    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
-
-    return () => {
-      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
-    }
-  }, [onToggleWishlist, product._id, isInWishlist])
+  const isWishlisted = onToggleWishlist ? isInWishlist : isInContextWishlist(product._id)
 
   // Safely handle missing data
   if (!product.slug?.current || !product.shopifyProduct?.store) {
@@ -116,16 +89,20 @@ export default function ProductCard({
       return
     }
 
-    // Check if user is logged in
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    // Check if user is logged in (reuse shared context user when loaded)
+    let activeUser = user
+    if (!activeUser && !isLoaded) {
+      const supabase = createClient()
+      const { data } = await supabase.auth.getUser()
+      activeUser = data.user
+    }
 
-    if (!user) {
-      toast.error('Please sign in', {
+    if (!activeUser) {
+      toast.error('Please log in', {
         description: 'You need to be logged in to add items to your wishlist',
         action: {
-          label: 'Sign In',
-          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          label: 'Login',
+          onClick: () => router.push(getLoginUrl()),
         },
       })
       return
@@ -148,8 +125,8 @@ export default function ProductCard({
       })
     }
 
-    // Optimistically update card UI
-    setIsWishlisted(true)
+    // Optimistically update shared wishlist context
+    setWishlisted(product._id, true)
 
     // Add to wishlist directly in Supabase
     try {
@@ -172,7 +149,7 @@ export default function ProductCard({
       })
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('❌ Error updating wishlist:', error)
-      setIsWishlisted(false)
+      setWishlisted(product._id, false)
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       toast.error('Failed to add to wishlist', {
         description: errorMessage
@@ -182,14 +159,18 @@ export default function ProductCard({
 
   const confirmRemoveFromWishlist = async () => {
     try {
-      const supabase = createClient()
-      const { data: { user } } = await supabase.auth.getUser()
+      let activeUser = user
+      if (!activeUser && !isLoaded) {
+        const supabase = createClient()
+        const { data } = await supabase.auth.getUser()
+        activeUser = data.user
+      }
 
-      if (user) {
+      if (activeUser) {
         await removeFromWishlist(product._id)
       }
 
-      setIsWishlisted(false)
+      setWishlisted(product._id, false)
       
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('wishlistUpdated'))
@@ -227,16 +208,20 @@ export default function ProductCard({
       return
     }
 
-    // Check if user is logged in
-    const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    // Check if user is logged in (reuse shared context user when loaded)
+    let activeUser = user
+    if (!activeUser && !isLoaded) {
+      const supabase = createClient()
+      const { data } = await supabase.auth.getUser()
+      activeUser = data.user
+    }
 
-    if (!user) {
-      toast.error('Please sign in', {
+    if (!activeUser) {
+      toast.error('Please log in', {
         description: 'You need to be logged in to add items to cart',
         action: {
-          label: 'Sign In',
-          onClick: () => window.dispatchEvent(new Event('openSignIn')),
+          label: 'Login',
+          onClick: () => router.push(getLoginUrl()),
         },
       })
       return
@@ -297,56 +282,56 @@ export default function ProductCard({
     }
   }
 
+  const productUrl = `/products/${product.slug.current}`
+
   return (
     <div className="group relative">
-      <Link href={`/products/${product.slug.current}`} onClick={handleProductClick}>
-        <div className="relative bg-white rounded-[18px] overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-all duration-300">
-          {/* Image Container */}
-          <div className="relative aspect-square bg-gray-100 overflow-hidden">
-            {/* Discount Badge */}
-            {discountPercentage > 0 && (
-              <div className="absolute top-3 left-3 z-10">
+      <div className="relative bg-white rounded-[18px] overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-all duration-300">
+        {/* Image Container */}
+        <div className="relative aspect-square bg-gray-100 overflow-hidden">
+          {/* Stacked Discount & Stock Badges (prevent overlap) */}
+          {(discountPercentage > 0 || !isAvailable) && (
+            <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
+              {discountPercentage > 0 && saveAmount > 0 && (
                 <Badge className="bg-black px-2.5 py-1 rounded-[6px]">
-                  {saveAmount > 0 && (
-                    <p className="type-body-12 text-white tabular-nums">
-                      Save <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph>
-                    </p>
-                  )}
+                  <span className="type-body-12 text-white tabular-nums">
+                    Save <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph>
+                  </span>
                 </Badge>
-              </div>
-            )}
-
-            {/* Out of Stock Badge */}
-            {!isAvailable && (
-              <div className="absolute top-3 left-3 z-10">
+              )}
+              {!isAvailable && (
                 <Badge variant="destructive" className="type-body-12 px-2.5 py-1 rounded-[6px]">
                   Out of Stock
                 </Badge>
-              </div>
-            )}
+              )}
+            </div>
+          )}
 
-            {/* Wishlist Button */}
-            <AppTooltip
-              content={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-              side="left"
+          {/* Wishlist Button (sibling outside Link to avoid nested interactive elements) */}
+          <AppTooltip
+            content={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+            side="left"
+          >
+            <button
+              type="button"
+              onClick={handleWishlistClick}
+              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md hover:shadow-lg transition-all active:scale-90 cursor-pointer ${
+                isWishlisted ? 'opacity-100' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100'
+              }`}
+              aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
             >
-              <button
-                onClick={handleWishlistClick}
-                className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md hover:shadow-lg transition-all active:scale-90 cursor-pointer ${
-                  isWishlisted ? 'opacity-100' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100'
+              <HugeiconsIcon
+                icon={FavouriteIcon}
+                size={18}
+                className={`transition-all duration-200 ${
+                  isWishlisted ? 'fill-black text-black scale-105' : 'text-gray-600 hover:text-black'
                 }`}
-                aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
-              >
-                <HugeiconsIcon icon={FavouriteIcon}
-                  size={18}
-                  className={`transition-all duration-200 ${
-                    isWishlisted ? 'fill-black text-black scale-105' : 'text-gray-600 hover:text-black'
-                  }`}
-                />
-              </button>
-            </AppTooltip>
+              />
+            </button>
+          </AppTooltip>
 
-            {/* Product Image */}
+          {/* Product Image Link */}
+          <Link href={productUrl} onClick={handleProductClick} className="block w-full h-full">
             <div ref={imageContainerRef} className="relative w-full h-full">
               {imageLoading && (
                 <div className="absolute inset-0 bg-gray-200 animate-pulse" />
@@ -363,11 +348,12 @@ export default function ProductCard({
                 loading="lazy"
               />
             </div>
+          </Link>
+        </div>
 
-          </div>
-
-          {/* Product Info */}
-          <div className="p-4 space-y-2">
+        {/* Product Info */}
+        <div className="p-4 space-y-2">
+          <Link href={productUrl} onClick={handleProductClick} className="block space-y-2">
             {/* Brand and Category */}
             {(product.brand?.name || product.category?.name) && (
               <p className="type-link-12 text-gray-500 uppercase tracking-wide">
@@ -385,7 +371,8 @@ export default function ProductCard({
               <div className="flex items-center gap-1">
                 <div className="flex items-center">
                   {[...Array(5)].map((_, i) => (
-                    <HugeiconsIcon icon={StarIcon}
+                    <HugeiconsIcon
+                      icon={StarIcon}
                       key={i}
                       size={12}
                       className={`${
@@ -415,40 +402,41 @@ export default function ProductCard({
                 ))}
               </div>
             )}
+          </Link>
 
-            {/* Pricing */}
-            <div className="pt-0 space-y-1">
-              <div className="flex items-center justify-between">
-                <div className="flex items-baseline gap-2">
-                  <span className="type-large-body text-foreground tabular-nums tracking-tight">
-                    <TextMorph>₹{price.toLocaleString('en-IN')}</TextMorph>
+          {/* Pricing & Add to Cart Row (sibling button outside Link) */}
+          <div className="pt-0 space-y-1">
+            <div className="flex items-center justify-between">
+              <Link href={productUrl} onClick={handleProductClick} className="flex items-baseline gap-2">
+                <span className="type-large-body text-foreground tabular-nums tracking-tight">
+                  <TextMorph>₹{price.toLocaleString('en-IN')}</TextMorph>
+                </span>
+                {compareAtPrice && compareAtPrice > price && (
+                  <span className="type-small-body-14 text-gray-400 line-through tabular-nums">
+                    <TextMorph>₹{compareAtPrice.toLocaleString('en-IN')}</TextMorph>
                   </span>
-                  {compareAtPrice && compareAtPrice > price && (
-                    <span className="type-small-body-14 text-gray-400 line-through tabular-nums">
-                      <TextMorph>₹{compareAtPrice.toLocaleString('en-IN')}</TextMorph>
-                    </span>
-                  )}
-                </div>
-                {/* Add to Cart Icon Button */}
-                <AppTooltip
-                  content={isAvailable ? 'Add to cart' : 'Out of stock'}
-                  side="top"
+                )}
+              </Link>
+              {/* Add to Cart Icon Button */}
+              <AppTooltip
+                content={isAvailable ? 'Add to cart' : 'Out of stock'}
+                side="top"
+              >
+                <button
+                  type="button"
+                  onClick={handleAddToCart}
+                  disabled={!isAvailable}
+                  className="bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer"
+                  aria-label={`Add ${product.title} to cart`}
                 >
-                  <button
-                    onClick={handleAddToCart}
-                    disabled={!isAvailable}
-                    className="bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer"
-                    aria-label={`Add ${product.title} to cart`}
-                  >
-                    <HugeiconsIcon icon={ShoppingCart01Icon} size={16} className="text-white" />
-                  </button>
-                </AppTooltip>
-              </div>
-              <p className="type-body-12-400 text-gray-500">*Incl. of all taxes</p>
+                  <HugeiconsIcon icon={ShoppingCart01Icon} size={16} className="text-white" />
+                </button>
+              </AppTooltip>
             </div>
+            <p className="type-body-12-400 text-gray-500">*Incl. of all taxes</p>
           </div>
         </div>
-      </Link>
+      </div>
 
       {/* Confirmation Dialog for Removal */}
       <AlertDialog open={confirmDialogOpen} onOpenChange={(open) => {

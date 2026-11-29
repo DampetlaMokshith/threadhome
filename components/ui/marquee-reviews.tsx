@@ -89,10 +89,10 @@ function MarqueeRow({
 }) {
   const doubled = React.useMemo(() => [...data, ...data], [data]);
   return (
-    <div className="relative w-full mx-auto max-w-7xl overflow-hidden isolation-isolate">
+    <div className="relative w-full mx-auto max-w-7xl overflow-hidden isolate group">
       <div className="pointer-events-none absolute left-0 top-0 h-full w-24 md:w-32 z-10 bg-gradient-to-r from-white to-transparent blur-md" />
       <div
-        className={`flex transform-gpu min-w-[200%] ${
+        className={`marquee-track flex transform-gpu min-w-[200%] group-hover:[animation-play-state:paused] ${
           reverse ? "pt-5 pb-10" : "pt-10 pb-5"
         }`}
         style={{
@@ -122,6 +122,11 @@ export default function MarqueeReviews({
         @keyframes marqueeScroll {
           0% { transform: translateX(0%); }
           100% { transform: translateX(-50%); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .marquee-track {
+            animation: none !important;
+          }
         }
       `}</style>
       <div className="flex flex-col gap-6">

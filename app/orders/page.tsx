@@ -14,6 +14,7 @@ import {
   Grid02Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { getLoginUrl } from '@/lib/auth-redirect'
 import { TextMorph } from '@/components/ui/text-morph'
 import { createClient } from '@/lib/supabase/client'
 import { KanbanDialog } from '@/components/kanban-dialog'
@@ -190,10 +191,10 @@ export default function OrdersPage() {
                 Sign in to your account to review purchase history and track active orders.
               </p>
               <Button
-                onClick={() => window.dispatchEvent(new Event('openSignIn'))}
+                asChild
                 className="rounded-xl bg-black text-white hover:bg-neutral-800 px-6 py-2.5 font-medium cursor-pointer transition-all active:scale-[0.99]"
               >
-                Sign In
+                <Link href={getLoginUrl('/orders')}>Login</Link>
               </Button>
             </motion.div>
           ) : orders.length === 0 ? (
