@@ -1,0 +1,155 @@
+'use client'
+
+import React from 'react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Notification02Icon } from '@hugeicons/core-free-icons'
+import { Button } from '@/components/ui/button'
+import { toast } from 'sonner'
+import {
+  SettingsCard,
+  SettingsSectionHeader,
+  SettingSwitchRow,
+} from '@/components/settings/settings-shared'
+import type { NotificationSettings } from '@/components/settings/settings-types'
+
+interface NotificationsSectionProps {
+  notifications: NotificationSettings
+  onNotificationsChange: (next: NotificationSettings) => void
+}
+
+export function NotificationsSection({
+  notifications,
+  onNotificationsChange,
+}: NotificationsSectionProps) {
+  const handleUnsubscribePromos = () => {
+    onNotificationsChange({
+      ...notifications,
+      backInStockAlerts: false,
+      wishlistPriceDrops: false,
+      showroomInvites: false,
+      seasonalLookbooks: false,
+    })
+    toast.success('Unsubscribed from promotional updates', {
+      description: 'Operational delivery and warranty alerts remain active.',
+    })
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <SettingsSectionHeader
+        title="Notifications &amp; Concierge"
+        description="Control real-time dispatch tracking, technician WhatsApp updates, wishlist price alerts, and showroom invitations."
+        action={
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleUnsubscribePromos}
+            className="rounded-xl h-9 px-3.5 text-xs font-medium active:scale-[0.97] cursor-pointer"
+          >
+            Unsubscribe Promotions
+          </Button>
+        }
+      />
+
+      {/* Operational Logistics & Service */}
+      <SettingsCard
+        title="Orders, Dispatch &amp; Installation Updates"
+        description="Essential logistics touchpoints for your purchases"
+        headerAction={
+          <HugeiconsIcon icon={Notification02Icon} className="size-5 text-neutral-500" />
+        }
+      >
+        <SettingSwitchRow
+          id="notif-dispatch-email"
+          title="Order Confirmation, Invoice &amp; Dispatch Emails"
+          description="GST tax invoices, carrier air-waybill numbers, and 7-day return receipts sent to your inbox."
+          badge="Recommended"
+          checked={notifications.orderDispatchEmail}
+          onCheckedChange={(orderDispatchEmail) =>
+            onNotificationsChange({ ...notifications, orderDispatchEmail })
+          }
+        />
+
+        <SettingSwitchRow
+          id="notif-dispatch-sms"
+          title="SMS Delivery Window &amp; Handover OTP"
+          description="Live 2-hour arrival ETA alerts and secure verification codes before unloading."
+          checked={notifications.orderDispatchSms}
+          onCheckedChange={(orderDispatchSms) =>
+            onNotificationsChange({ ...notifications, orderDispatchSms })
+          }
+        />
+
+        <SettingSwitchRow
+          id="notif-tech-wa"
+          title="WhatsApp Technician &amp; Installation Coordination"
+          description="Instant scheduling messages and technician live location links for TV mounting and plumbing setup."
+          checked={notifications.technicianWhatsapp}
+          onCheckedChange={(technicianWhatsapp) =>
+            onNotificationsChange({ ...notifications, technicianWhatsapp })
+          }
+        />
+      </SettingsCard>
+
+      {/* Catalog & Editorial */}
+      <SettingsCard
+        title="Curated Catalog &amp; Editorial"
+        description="Quiet notifications matched to your wishlist and saved room aesthetics"
+        footer={
+          <>
+            <span className="type-body-12-400 text-muted-foreground">
+              We cap editorial emails to at most two curated dispatches per month.
+            </span>
+            <Button
+              type="button"
+              onClick={() => toast.success('Notification channels updated')}
+              className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+            >
+              Save Notifications
+            </Button>
+          </>
+        }
+      >
+        <SettingSwitchRow
+          id="notif-restock"
+          title="Back-in-Stock &amp; Limited Finish Alerts"
+          description="Get notified when out-of-stock timber finishes or flagship QLED panels return."
+          checked={notifications.backInStockAlerts}
+          onCheckedChange={(backInStockAlerts) =>
+            onNotificationsChange({ ...notifications, backInStockAlerts })
+          }
+        />
+
+        <SettingSwitchRow
+          id="notif-price-drop"
+          title="Wishlist Price Drop &amp; Bank EMI Offers"
+          description="Alerts when an item saved in your wishlist receives seasonal pricing or No-Cost EMI."
+          checked={notifications.wishlistPriceDrops}
+          onCheckedChange={(wishlistPriceDrops) =>
+            onNotificationsChange({ ...notifications, wishlistPriceDrops })
+          }
+        />
+
+        <SettingSwitchRow
+          id="notif-showroom"
+          title="Indiranagar Showroom Previews"
+          description="Invitations to private weekend material viewings and new collection showcases in Bengaluru."
+          checked={notifications.showroomInvites}
+          onCheckedChange={(showroomInvites) =>
+            onNotificationsChange({ ...notifications, showroomInvites })
+          }
+        />
+
+        <SettingSwitchRow
+          id="notif-lookbook"
+          title="Seasonal Home &amp; Appliance Digest"
+          description="Thoughtful architectural lookbooks, energy guides, and maintenance checklists."
+          checked={notifications.seasonalLookbooks}
+          onCheckedChange={(seasonalLookbooks) =>
+            onNotificationsChange({ ...notifications, seasonalLookbooks })
+          }
+        />
+      </SettingsCard>
+    </div>
+  )
+}

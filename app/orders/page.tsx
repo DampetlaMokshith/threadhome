@@ -5,7 +5,6 @@ import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import Link from 'next/link'
-import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowLeft01Icon,
@@ -18,6 +17,7 @@ import { getLoginUrl } from '@/lib/auth-redirect'
 import { TextMorph } from '@/components/ui/text-morph'
 import { createClient } from '@/lib/supabase/client'
 import { KanbanDialog } from '@/components/kanban-dialog'
+import { OrderItemsThumbnails } from '@/components/orders/order-items-thumbnails'
 import { cn } from '@/lib/utils'
 import {
   getUserOrders,
@@ -225,13 +225,15 @@ export default function OrdersPage() {
               {/* Desktop Table View - Hidden on Mobile */}
               <div className="hidden md:block bg-white border border-gray-200/80 rounded-2xl overflow-hidden shadow-xs">
                 {/* Table Header: 12-Column Grid Matching Rows */}
-                <div className="bg-neutral-50/80 border-b border-gray-200/80 px-6 py-3.5">
-                  <div className="grid grid-cols-12 gap-4 items-center text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                    <div className="col-span-5 text-left">Product & Order ID</div>
+                <div className="bg-neutral-50/90 border-b border-gray-200/80 px-6 py-3.5">
+                  <div className="grid grid-cols-12 gap-4 items-center text-[11px] font-semibold text-neutral-500 uppercase tracking-wider">
+                    <div className="col-span-5 text-left">Product &amp; Order ID</div>
                     <div className="col-span-2 text-left">Date</div>
                     <div className="col-span-2 text-left">Status</div>
                     <div className="col-span-2 text-left">Total</div>
-                    <div className="col-span-1" />
+                    <div className="col-span-1 text-right">
+                      <span className="sr-only">View details</span>
+                    </div>
                   </div>
                 </div>
 
@@ -242,6 +244,8 @@ export default function OrdersPage() {
                     const style = statusColorStyles[paymentStatus.color] || statusColorStyles.gray
                     const firstItem = order.items?.[0]
                     const itemCount = order.items?.length || 0
+                    const totalQuantity =
+                      order.items?.reduce((sum, item) => sum + (item.quantity || 1), 0) || itemCount
 
                     return (
                       <motion.div
@@ -251,119 +255,31 @@ export default function OrdersPage() {
                         transition={{ duration: 0.2, delay: index * 0.03 }}
                       >
                         <Link href={`/orders/${order.id}`} className="block">
-                          <div className="group px-6 py-4 hover:bg-neutral-50/60 transition-colors cursor-pointer">
+                          <div className="group px-6 py-4 hover:bg-neutral-50/80 transition-colors cursor-pointer">
                             <div className="grid grid-cols-12 gap-4 items-center">
                               {/* Product & Order ID (Col 5) */}
                               <div className="col-span-5">
                                 <div className="flex items-center gap-3.5">
-                                  {/* Product Images Collage */}
-                                  {itemCount > 0 && order.items && order.items.length > 0 ? (
-                                    <div className="w-14 h-14 bg-gray-50 rounded-lg border border-gray-100 flex-shrink-0 overflow-hidden relative">
-                                      {itemCount === 1 ? (
-                                        order.items[0].image_url ? (
-                                          <Image
-                                            src={order.items[0].image_url}
-                                            alt={order.items[0].product_title}
-                                            fill
-                                            className="object-cover"
-                                          />
-                                        ) : (
-                                          <div className="w-full h-full flex items-center justify-center">
-                                            <HugeiconsIcon icon={PackageIcon} className="h-5 w-5 text-gray-300" />
-                                          </div>
-                                        )
-                                      ) : itemCount === 2 ? (
-                                        <div className="grid grid-cols-2 h-full w-full">
-                                          {order.items.slice(0, 2).map((item, idx) => (
-                                            <div key={idx} className="relative w-full h-full">
-                                              {item.image_url ? (
-                                                <Image
-                                                  src={item.image_url}
-                                                  alt={item.product_title}
-                                                  fill
-                                                  className="object-cover"
-                                                />
-                                              ) : (
-                                                <div className="w-full h-full flex items-center justify-center bg-gray-50">
-                                                  <HugeiconsIcon icon={PackageIcon} className="h-3 w-3 text-gray-300" />
-                                                </div>
-                                              )}
-                                            </div>
-                                          ))}
-                                        </div>
-                                      ) : itemCount === 3 ? (
-                                        <div className="grid grid-rows-2 h-full w-full gap-px">
-                                          <div className="grid grid-cols-2 gap-px">
-                                            {order.items.slice(0, 2).map((item, idx) => (
-                                              <div key={idx} className="relative w-full h-full">
-                                                {item.image_url ? (
-                                                  <Image
-                                                    src={item.image_url}
-                                                    alt={item.product_title}
-                                                    fill
-                                                    className="object-cover"
-                                                  />
-                                                ) : (
-                                                  <div className="w-full h-full flex items-center justify-center bg-gray-50">
-                                                    <HugeiconsIcon icon={PackageIcon} className="h-2 w-2 text-gray-300" />
-                                                  </div>
-                                                )}
-                                              </div>
-                                            ))}
-                                          </div>
-                                          <div className="relative w-full h-full">
-                                            {order.items[2]?.image_url ? (
-                                              <Image
-                                                src={order.items[2].image_url}
-                                                alt={order.items[2].product_title}
-                                                fill
-                                                className="object-cover"
-                                              />
-                                            ) : (
-                                              <div className="w-full h-full flex items-center justify-center bg-gray-50">
-                                                <HugeiconsIcon icon={PackageIcon} className="h-2 w-2 text-gray-300" />
-                                              </div>
-                                            )}
-                                          </div>
-                                        </div>
-                                      ) : (
-                                        <div className="grid grid-cols-2 grid-rows-2 h-full w-full gap-px">
-                                          {order.items.slice(0, 4).map((item, idx) => (
-                                            <div key={idx} className="relative w-full h-full">
-                                              {item.image_url ? (
-                                                <Image
-                                                  src={item.image_url}
-                                                  alt={item.product_title}
-                                                  fill
-                                                  className="object-cover"
-                                                />
-                                              ) : (
-                                                <div className="w-full h-full flex items-center justify-center bg-gray-50">
-                                                  <HugeiconsIcon icon={PackageIcon} className="h-2 w-2 text-gray-300" />
-                                                </div>
-                                              )}
-                                            </div>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <div className="w-14 h-14 bg-gray-50 rounded-lg border border-gray-100 flex-shrink-0 flex items-center justify-center">
-                                      <HugeiconsIcon icon={PackageIcon} className="h-5 w-5 text-gray-300" />
-                                    </div>
-                                  )}
+                                  <OrderItemsThumbnails items={order.items} size="md" />
                                   <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1">
-                                      <p className="type-small-body font-medium text-foreground tracking-tight">
+                                      <p className="type-small-body font-medium text-foreground tracking-tight group-hover:text-black transition-colors">
                                         {order.order_number}
                                       </p>
                                       <span className="type-body-12-400 text-muted-foreground font-normal px-2 py-0.5 bg-neutral-100 rounded-md">
-                                        <TextMorph>{itemCount}</TextMorph> {itemCount !== 1 ? 'items' : 'item'}
+                                        <TextMorph>{totalQuantity}</TextMorph> {totalQuantity !== 1 ? 'items' : 'item'}
                                       </span>
                                     </div>
-                                    <p className="type-small-body-14 text-muted-foreground truncate">
-                                      {firstItem?.product_title || 'Order'}
-                                    </p>
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      <p className="type-small-body-14 text-muted-foreground truncate">
+                                        {firstItem?.product_title || 'Order'}
+                                      </p>
+                                      {itemCount > 1 && (
+                                        <span className="shrink-0 text-xs font-medium text-neutral-400">
+                                          +{itemCount - 1} more
+                                        </span>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               </div>
@@ -417,6 +333,8 @@ export default function OrdersPage() {
                   const style = statusColorStyles[paymentStatus.color] || statusColorStyles.gray
                   const firstItem = order.items?.[0]
                   const itemCount = order.items?.length || 0
+                  const totalQuantity =
+                    order.items?.reduce((sum, item) => sum + (item.quantity || 1), 0) || itemCount
 
                   return (
                     <motion.div
@@ -428,48 +346,7 @@ export default function OrdersPage() {
                       <Link href={`/orders/${order.id}`}>
                         <div className="bg-white border border-gray-200/80 rounded-xl p-4 shadow-xs hover:border-gray-300 transition-colors">
                           <div className="flex gap-3 mb-3.5">
-                            {/* Product Images Collage */}
-                            {itemCount > 0 && order.items && order.items.length > 0 ? (
-                              <div className="w-18 h-18 bg-gray-50 rounded-lg border border-gray-100 flex-shrink-0 overflow-hidden relative">
-                                {itemCount === 1 ? (
-                                  order.items[0].image_url ? (
-                                    <Image
-                                      src={order.items[0].image_url}
-                                      alt={order.items[0].product_title}
-                                      fill
-                                      className="object-cover"
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full flex items-center justify-center">
-                                      <HugeiconsIcon icon={PackageIcon} className="h-6 w-6 text-gray-300" />
-                                    </div>
-                                  )
-                                ) : (
-                                  <div className="grid grid-cols-2 grid-rows-2 h-full w-full gap-px">
-                                    {order.items.slice(0, 4).map((item, idx) => (
-                                      <div key={idx} className="relative w-full h-full">
-                                        {item.image_url ? (
-                                          <Image
-                                            src={item.image_url}
-                                            alt={item.product_title}
-                                            fill
-                                            className="object-cover"
-                                          />
-                                        ) : (
-                                          <div className="w-full h-full flex items-center justify-center bg-gray-50">
-                                            <HugeiconsIcon icon={PackageIcon} className="h-2.5 w-2.5 text-gray-300" />
-                                          </div>
-                                        )}
-                                      </div>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="w-18 h-18 bg-gray-50 rounded-lg border border-gray-100 flex-shrink-0 flex items-center justify-center">
-                                <HugeiconsIcon icon={PackageIcon} className="h-6 w-6 text-gray-300" />
-                              </div>
-                            )}
+                            <OrderItemsThumbnails items={order.items} size="lg" />
 
                             {/* Order Info */}
                             <div className="flex-1 min-w-0">
@@ -478,12 +355,19 @@ export default function OrdersPage() {
                                   {order.order_number}
                                 </p>
                                 <span className="type-body-12-400 text-muted-foreground font-normal px-2 py-0.5 bg-neutral-100 rounded-md">
-                                  <TextMorph>{itemCount}</TextMorph> {itemCount !== 1 ? 'items' : 'item'}
+                                  <TextMorph>{totalQuantity}</TextMorph> {totalQuantity !== 1 ? 'items' : 'item'}
                                 </span>
                               </div>
-                              <p className="type-small-body-14 text-muted-foreground truncate mb-2">
-                                {firstItem?.product_title || 'Order'}
-                              </p>
+                              <div className="flex items-center gap-1.5 min-w-0 mb-2">
+                                <p className="type-small-body-14 text-muted-foreground truncate">
+                                  {firstItem?.product_title || 'Order'}
+                                </p>
+                                {itemCount > 1 && (
+                                  <span className="shrink-0 text-xs font-medium text-neutral-400">
+                                    +{itemCount - 1} more
+                                  </span>
+                                )}
+                              </div>
                               <div>
                                 <span
                                   className={cn(

@@ -451,9 +451,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                   tier="Platinum"
                 />
 
-                <p className="mt-3.5 text-center type-body-12 text-muted-foreground">
-                  Proxy card reference for Order {order.order_number}
-                </p>
+                
               </motion.div>
             </div>
           </div>

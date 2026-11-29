@@ -465,6 +465,13 @@ export default function Navbar() {
                 >
                   My Orders
                 </VibrantDropdownItem>
+                <VibrantDropdownItem
+                  href="/settings"
+                  active={pathname === '/settings' || pathname?.startsWith('/settings/')}
+                  onClick={() => setDropdownOpen(false)}
+                >
+                  Settings
+                </VibrantDropdownItem>
                 <VibrantDropdownSeparator />
                 <VibrantDropdownItem
                   variant="destructive"
