@@ -388,10 +388,10 @@ export function VibrantDropdownHeader({
         className
       )}
     >
-      <span className="text-[11px] uppercase tracking-wider text-neutral-400 font-medium block">
+      <span className="text-[11px] uppercase tracking-wider text-neutral-400 font-normal block">
         {label}
       </span>
-      <span className="text-[13px] font-medium text-foreground truncate block mt-0.5">
+      <span className="text-[13px] font-normal text-foreground truncate block mt-0.5">
         {value}
       </span>
     </div>

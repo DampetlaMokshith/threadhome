@@ -4,6 +4,7 @@ import React from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Notification02Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { TextMorph } from '@/components/ui/text-morph'
 import { toast } from 'sonner'
 import {
   SettingsCard,
@@ -34,6 +35,19 @@ export function NotificationsSection({
     })
   }
 
+  const opsActiveCount = [
+    notifications.orderDispatchEmail,
+    notifications.orderDispatchSms,
+    notifications.technicianWhatsapp,
+  ].filter(Boolean).length
+
+  const promoActiveCount = [
+    notifications.backInStockAlerts,
+    notifications.wishlistPriceDrops,
+    notifications.showroomInvites,
+    notifications.seasonalLookbooks,
+  ].filter(Boolean).length
+
   return (
     <div className="flex flex-col gap-6">
       <SettingsSectionHeader
@@ -56,7 +70,13 @@ export function NotificationsSection({
         title="Orders, Dispatch &amp; Installation Updates"
         description="Essential logistics touchpoints for your purchases"
         headerAction={
-          <HugeiconsIcon icon={Notification02Icon} className="size-5 text-neutral-500" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+            <HugeiconsIcon icon={Notification02Icon} className="size-3.5 text-neutral-600" />
+            <span className="inline-flex items-center gap-1">
+              <TextMorph>{opsActiveCount}</TextMorph>
+              <span>/3 active</span>
+            </span>
+          </span>
         }
       >
         <SettingSwitchRow
@@ -95,6 +115,12 @@ export function NotificationsSection({
       <SettingsCard
         title="Curated Catalog &amp; Editorial"
         description="Quiet notifications matched to your wishlist and saved room aesthetics"
+        headerAction={
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+            <TextMorph>{promoActiveCount}</TextMorph>
+            <span>/4 active</span>
+          </span>
+        }
         footer={
           <>
             <span className="type-body-12-400 text-muted-foreground">

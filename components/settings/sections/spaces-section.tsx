@@ -11,6 +11,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TextMorph } from '@/components/ui/text-morph'
 import {
   Dialog,
   DialogContent,
@@ -87,6 +88,12 @@ export function SpacesSection({
     toast.success('Room dimensions added', { description: created.name })
   }
 
+  const activeHobCount = [
+    spaces.hobUseRoomDims,
+    spaces.hobPrioritizeBee5Star,
+    spaces.hobSuggestComplements,
+  ].filter(Boolean).length
+
   return (
     <div className="flex flex-col gap-6">
       <SettingsSectionHeader
@@ -108,6 +115,12 @@ export function SpacesSection({
       <SettingsCard
         title="Saved Room Specs &amp; Clearance"
         description="Reference measurements for TV screen distances, washer alcoves, and sofa footprints"
+        headerAction={
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+            <TextMorph>{rooms.length}</TextMorph>
+            <span>{rooms.length === 1 ? 'room' : 'rooms'}</span>
+          </span>
+        }
       >
         <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
           {rooms.map((room) => (
@@ -118,8 +131,8 @@ export function SpacesSection({
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="size-8 rounded-lg bg-[#f5f3f0] border border-black/[0.04] flex items-center justify-center shrink-0">
-                      <HugeiconsIcon icon={Sofa01Icon} className="size-4 text-neutral-900" />
+                    <div className="size-8  flex items-center justify-center shrink-0">
+                      <HugeiconsIcon icon={Sofa01Icon} className="size-6 text-neutral-700" />
                     </div>
                     <div>
                       <p className="type-small-body font-medium text-foreground">{room.name}</p>
@@ -173,8 +186,11 @@ export function SpacesSection({
         description="Highlight compatible finishes across ThreadHome home furniture and appliance collections"
         footer={
           <>
-            <span className="type-body-12-400 text-muted-foreground">
-              {spaces.styles.length} styles and {spaces.materials.length} materials selected
+            <span className="type-body-12-400 text-muted-foreground inline-flex items-center flex-wrap gap-x-1">
+              <TextMorph className="font-medium text-foreground">{spaces.styles.length}</TextMorph>
+              <span>styles and</span>
+              <TextMorph className="font-medium text-foreground">{spaces.materials.length}</TextMorph>
+              <span>materials selected</span>
             </span>
             <Button
               type="button"
@@ -254,7 +270,12 @@ export function SpacesSection({
         headerAction={
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
             <HugeiconsIcon icon={SparklesIcon} className="size-3.5" />
-            Hob AI
+            <span>Hob AI</span>
+            <span aria-hidden="true" className="text-neutral-300">•</span>
+            <span className="inline-flex items-center">
+              <TextMorph>{activeHobCount}</TextMorph>
+              <span>/3</span>
+            </span>
           </span>
         }
       >

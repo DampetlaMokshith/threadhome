@@ -6,7 +6,6 @@ import {
   Download01Icon,
   LaptopIcon,
   LockIcon,
-  SecurityCheckIcon,
   Shield01Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
@@ -20,6 +19,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import HoldButton from '@/components/HoldButton'
+import { TextMorph } from '@/components/ui/text-morph'
 import { toast } from 'sonner'
 import {
   SettingsCard,
@@ -81,16 +81,15 @@ export function SecuritySection({
         title="Authentication &amp; Two-Factor Verification"
         description="Keep your order history, vaulted cards, and address book protected"
         headerAction={
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-            <HugeiconsIcon icon={SecurityCheckIcon} className="size-3.5" />
-            Protected
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+            <TextMorph>{security.twoFactorEnabled ? '2FA Enabled' : 'Standard Auth'}</TextMorph>
           </span>
         }
       >
         <div className="px-5 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="size-9 rounded-lg bg-[#f5f3f0] border border-black/[0.04] flex items-center justify-center shrink-0">
-              <HugeiconsIcon icon={LockIcon} className="size-4 text-neutral-900" />
+            <div className="size-9 flex items-center justify-center shrink-0">
+              <HugeiconsIcon icon={LockIcon} className="size-6 text-neutral-700" />
             </div>
             <div>
               <p className="type-small-body font-medium text-foreground">
@@ -153,17 +152,23 @@ export function SecuritySection({
         title="Active Device Sessions"
         description="Browsers and devices currently authorized to access your ThreadHome account"
         headerAction={
-          sessions.some((s) => !s.isCurrent) ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleRevokeOtherSessions}
-              className="h-8 text-xs rounded-lg active:scale-[0.97] cursor-pointer"
-            >
-              Sign Out Other Devices
-            </Button>
-          ) : undefined
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+              <TextMorph>{sessions.length}</TextMorph>
+              <span>{sessions.length === 1 ? 'session' : 'sessions'}</span>
+            </span>
+            {sessions.some((s) => !s.isCurrent) && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleRevokeOtherSessions}
+                className="h-8 text-xs rounded-lg active:scale-[0.97] cursor-pointer"
+              >
+                Sign Out Other Devices
+              </Button>
+            )}
+          </div>
         }
       >
         {sessions.map((session) => (
@@ -172,8 +177,8 @@ export function SecuritySection({
             className="px-5 py-4 sm:px-6 flex items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="size-9 rounded-lg bg-neutral-100 flex items-center justify-center shrink-0">
-                <HugeiconsIcon icon={LaptopIcon} className="size-4 text-neutral-700" />
+              <div className="size-9  bg-white flex items-center justify-center shrink-0">
+                <HugeiconsIcon icon={LaptopIcon} className="size-6 text-neutral-700" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">

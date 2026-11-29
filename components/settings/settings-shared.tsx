@@ -1,7 +1,10 @@
 'use client'
 
 import React from 'react'
+import Image from 'next/image'
+import { VerifiedIcon } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
+import { TextMorph } from '@/components/ui/text-morph'
 import { cn } from '@/lib/utils'
 
 interface SettingsSectionHeaderProps {
@@ -174,10 +177,10 @@ export function SegmentedSelector<T extends string>({
             aria-checked={isActive}
             onClick={() => onChange(option)}
             className={cn(
-              'px-3 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium transition-colors duration-150 cursor-pointer active:scale-[0.97]',
+              'px-3 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium border transition-colors duration-150 cursor-pointer active:scale-[0.97]',
               isActive
-                ? 'bg-white text-neutral-950 shadow-xs border border-black/[0.05]'
-                : 'text-neutral-600 hover:text-neutral-950 hover:bg-white/50'
+                ? 'bg-neutral-950 text-white border-neutral-950 shadow-xs'
+                : 'border-transparent text-neutral-600 hover:text-neutral-950 hover:bg-white/60'
             )}
           >
             {option}
@@ -187,3 +190,56 @@ export function SegmentedSelector<T extends string>({
     </div>
   )
 }
+
+interface MemberAvatarProps {
+  avatarUrl: string | null
+  alt: string
+  initials: string
+  size?: 'md' | 'lg'
+}
+
+export function MemberAvatar({
+  avatarUrl,
+  alt,
+  initials,
+  size = 'md',
+}: MemberAvatarProps) {
+  const isLarge = size === 'lg'
+
+  return (
+    <div className={cn('relative shrink-0', isLarge ? 'size-16' : 'size-10')}>
+      <div
+        className={cn(
+          'relative size-full rounded-full overflow-hidden flex items-center justify-center',
+          avatarUrl ? 'bg-transparent' : 'bg-neutral-950 text-white'
+        )}
+      >
+        {avatarUrl ? (
+          <Image
+            src={avatarUrl}
+            alt={alt}
+            fill
+            sizes={isLarge ? '64px' : '40px'}
+            className="object-cover"
+            unoptimized
+          />
+        ) : (
+          <span className={cn('font-medium', isLarge ? 'text-xl' : 'text-sm')}>
+            <TextMorph>{initials}</TextMorph>
+          </span>
+        )}
+      </div>
+
+      <span
+        aria-label="Verified account"
+        className={cn(
+          'absolute flex items-center justify-center rounded-full bg-background',
+          isLarge ? 'right-0.5 bottom-0.5 size-4' : 'right-0 bottom-0 size-3.5'
+        )}
+      >
+        <VerifiedIcon className="size-full fill-blue-500 text-white" />
+      </span>
+    </div>
+  )
+}
+

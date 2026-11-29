@@ -1,15 +1,16 @@
 'use client'
 
 import React from 'react'
-import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CheckmarkCircle02Icon, Home01Icon, Mail01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TextMorph } from '@/components/ui/text-morph'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import {
+  MemberAvatar,
   SegmentedSelector,
   SettingsCard,
   SettingsSectionHeader,
@@ -74,36 +75,23 @@ export function ProfileSection({
       <SettingsCard
         title="Account Identity"
         description="Synced with your ThreadHome member profile"
-        headerAction={
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            Verified Member
-          </span>
-        }
       >
         <div className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="relative size-16 rounded-full overflow-hidden border border-black/[0.08] bg-neutral-950 text-white flex items-center justify-center shrink-0 shadow-xs">
-              {avatarUrl ? (
-                <Image
-                  src={avatarUrl}
-                  alt={fullName || 'Member avatar'}
-                  fill
-                  sizes="64px"
-                  className="object-cover"
-                  unoptimized
-                />
-              ) : (
-                <span className="text-xl font-medium">{initials}</span>
-              )}
-            </div>
+            <MemberAvatar
+              avatarUrl={avatarUrl}
+              alt={fullName || 'Member avatar'}
+              initials={initials}
+              size="lg"
+            />
             <div className="flex flex-col gap-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <p className="type-large-body font-medium text-foreground tracking-tight truncate">
-                  {fullName || 'ThreadHome Member'}
+                  <TextMorph>{fullName || 'ThreadHome Member'}</TextMorph>
                 </p>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#f5f3f0] text-neutral-700 border border-black/[0.04]">
-                  Since {memberSince}
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f5f3f0] text-neutral-700 border border-black/[0.04]">
+                  <span>Since</span>
+                  <TextMorph>{memberSince}</TextMorph>
                 </span>
               </div>
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground truncate">
@@ -113,18 +101,18 @@ export function ProfileSection({
             </div>
           </div>
 
-          <div className="flex items-center gap-6 sm:gap-8 border-t sm:border-t-0 sm:border-l border-gray-100 pt-4 sm:pt-0 sm:pl-6 shrink-0">
+          <div className="flex items-center gap-6 sm:gap-8 border-t sm:border-t-0 sm:border-l border-gray-300 pt-4 sm:pt-0 sm:pl-6 shrink-0">
             <div className="flex flex-col">
               <span className="type-title font-medium text-foreground tabular-nums">
-                {ordersCount}
+                <TextMorph>{ordersCount}</TextMorph>
               </span>
               <span className="type-body-12-400 text-muted-foreground">Orders</span>
             </div>
             <div className="flex flex-col">
               <span className="type-title font-medium text-foreground tabular-nums">
-                {wishlistCount}
+                <TextMorph>{wishlistCount}</TextMorph>
               </span>
-              <span className="type-body-12-400 text-muted-foreground">Saved Items</span>
+              <span className="type-body-12-400 text-muted-foreground">Wished Items</span>
             </div>
           </div>
         </div>
@@ -135,10 +123,18 @@ export function ProfileSection({
         <SettingsCard
           title="Personal Details"
           description="Used on GST tax invoices and technician arrival slips"
+          headerAction={
+            <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+              <TextMorph>{profile.residenceType}</TextMorph>
+            </span>
+          }
           footer={
             <>
-              <span className="type-body-12-400 text-muted-foreground">
-                Delivery partners see only your first name and primary contact number.
+              <span className="type-body-12-400 text-muted-foreground inline-flex items-center flex-wrap gap-x-1">
+                <span>Preferences:</span>
+                <TextMorph className="font-medium text-foreground">{profile.language}</TextMorph>
+                <span>•</span>
+                <TextMorph className="font-medium text-foreground">{profile.unitSystem}</TextMorph>
               </span>
               <Button
                 type="submit"

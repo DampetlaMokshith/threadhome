@@ -703,6 +703,121 @@ body[data-scroll-locked] {
   pointer-events: none;
 }
 
+/* Progressive Blur Edges for Scrollable Containers */
+.progressive-blur-scroll-top,
+.progressive-blur-scroll-bottom {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 1rem;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.progressive-blur-scroll-top {
+  top: 0;
+  height: 3.25rem;
+}
+
+.progressive-blur-scroll-bottom {
+  bottom: 0;
+  height: 3.75rem;
+}
+
+.progressive-blur-scroll-top > div,
+.progressive-blur-scroll-bottom > div {
+  position: absolute;
+  inset: 0;
+}
+
+.progressive-blur-scroll-top > div:first-child {
+  backdrop-filter: blur(0.5px);
+  -webkit-backdrop-filter: blur(0.5px);
+  mask-image: linear-gradient(to bottom, #000 0%, #0000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 100%);
+}
+.progressive-blur-scroll-top > div:nth-child(2) {
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to bottom, #000 0%, #0000 80%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 80%);
+}
+.progressive-blur-scroll-top > div:nth-child(3) {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to bottom, #000 0%, #0000 60%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 60%);
+}
+.progressive-blur-scroll-top > div:nth-child(4) {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, #000 0%, #0000 42%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 42%);
+}
+.progressive-blur-scroll-top > div:nth-child(5) {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, #000 0%, #0000 25%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 25%);
+}
+.progressive-blur-scroll-top > div:nth-child(6) {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, #000 0%, #0000 14%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 14%);
+}
+.progressive-blur-scroll-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.45) 48%, transparent 100%);
+  pointer-events: none;
+}
+
+.progressive-blur-scroll-bottom > div:first-child {
+  backdrop-filter: blur(0.5px);
+  -webkit-backdrop-filter: blur(0.5px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 100%);
+}
+.progressive-blur-scroll-bottom > div:nth-child(2) {
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 80%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 80%);
+}
+.progressive-blur-scroll-bottom > div:nth-child(3) {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 60%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 60%);
+}
+.progressive-blur-scroll-bottom > div:nth-child(4) {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 42%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 42%);
+}
+.progressive-blur-scroll-bottom > div:nth-child(5) {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 25%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 25%);
+}
+.progressive-blur-scroll-bottom > div:nth-child(6) {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 14%);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 14%);
+}
+.progressive-blur-scroll-bottom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.45) 48%, transparent 100%);
+  pointer-events: none;
+}
+
 @keyframes swipe-button-text {
   0% {
     background-position: 0 0;

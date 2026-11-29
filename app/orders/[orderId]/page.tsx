@@ -17,6 +17,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { CreditCardGlass } from '@/components/ui/credit-card-glass'
+import { OrderStatusTimeline } from '@/components/orders/order-status-timeline'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 import type { User } from '@supabase/supabase-js'
@@ -172,6 +173,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
   const fulfillStyle = statusColorStyles[fulfillmentStatus.color] || statusColorStyles.gray
   const cardholderName = resolveCardholderName(order, currentUser)
   const proxyCard = deriveProxyCardDetails(order)
+  const isCancelled = Boolean(order.cancelled_at) || (order.financial_status || '').toLowerCase() === 'voided'
 
   return (
     <div className="min-h-screen bg-white font-switzer">
@@ -235,23 +237,62 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
               initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
-              className="min-w-0 bg-neutral-50/70 border border-gray-200/80 rounded-2xl overflow-hidden shadow-xs"
+              className="min-w-0 bg-neutral-50/70 border border-gray-200/80 rounded-[10px] overflow-hidden shadow-xs"
             >
-              {/* Delivery Estimate */}
-              <div className="p-6 bg-white border-b border-gray-100">
-                <p className="type-body-12 text-muted-foreground uppercase tracking-wider mb-1">Delivery Estimate</p>
-                <p className="type-title font-medium text-foreground tracking-tight">{estimatedDelivery}</p>
-              </div>
+              {/* Delivery Estimate & Order Status Timeline */}
+              <div className="grid grid-cols-1 md:grid-cols-12 divide-y md:divide-y-0 md:divide-x divide-gray-100 bg-white border-b border-gray-100">
+                <div className="md:col-span-5 p-6 flex flex-col justify-between gap-5">
+                  <div>
+                    <p className="type-body-12 text-muted-foreground uppercase tracking-wider mb-1">
+                      Delivery Estimate
+                    </p>
+                    <p className="type-title font-medium text-foreground tracking-tight tabular-nums">
+                      {isCancelled ? 'Cancelled' : estimatedDelivery}
+                    </p>
+                    {!isCancelled && (
+                      <p className="text-xs text-muted-foreground mt-1.5">
+                        Complimentary insured dispatch across India
+                      </p>
+                    )}
+                  </div>
 
-              {/* Status Notice */}
-              {order.fulfillment_status === 'unfulfilled' && (
-                <div className="p-6 bg-amber-50/60 border-b border-amber-100/80">
-                  <h3 className="type-small-body font-medium text-amber-900 mb-1">Processing Order</h3>
-                  <p className="type-small-body-14 text-amber-800/90">
-                    Your order is currently being prepared and packed by our warehouse team. You will receive an automated tracking notification once dispatched.
-                  </p>
+                  {isCancelled ? (
+                    <div className="rounded-md bg-rose-50/70 border border-rose-200/60 p-4">
+                      <h3 className="type-small-body font-medium text-rose-950 mb-1">Order Cancelled</h3>
+                      <p className="type-small-body-14 text-rose-800/90">
+                        {order.cancel_reason || 'This order was cancelled and will not be dispatched.'}
+                      </p>
+                    </div>
+                  ) : order.fulfillment_status === 'unfulfilled' ? (
+                    <div className="rounded-md bg-amber-50/70 border border-amber-200/60 p-4">
+                      <h3 className="type-small-body font-medium text-amber-950 mb-1">Processing Order</h3>
+                      <p className="type-small-body-14 text-amber-800/90">
+                        Your order is currently being prepared and packed by our warehouse team. You will receive an automated tracking notification once dispatched.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="rounded-md bg-emerald-50/60 border border-emerald-200/60 p-4">
+                      <h3 className="type-small-body font-medium text-emerald-950 mb-1">Dispatched</h3>
+                      <p className="type-small-body-14 text-emerald-800/90">
+                        Your shipment is on the way. OTP verification applies upon delivery handover.
+                      </p>
+                    </div>
+                  )}
                 </div>
-              )}
+
+                <div className="md:col-span-7 p-6">
+                  <div className="flex items-center justify-between gap-2 mb-5">
+                    <p className="type-body-12 text-muted-foreground uppercase tracking-wider">
+                      Order Progress
+                    </p>
+                  
+                  </div>
+                  <OrderStatusTimeline
+                    order={order}
+                    estimatedDelivery={estimatedDelivery}
+                  />
+                </div>
+              </div>
 
               {/* Items Ordered */}
               <div className="p-6 bg-white">
@@ -364,7 +405,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 initial={{ opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: 0.15 }}
-                className="bg-white border border-gray-200/80 rounded-2xl p-5 xl:p-6 shadow-xs"
+                className="bg-white border border-gray-200/80 rounded-[10px] p-5 xl:p-6 shadow-xs"
               >
                 <h2 className="type-large-body font-medium text-foreground tracking-tight mb-5">Order Summary</h2>
 
@@ -424,7 +465,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 initial={{ opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: 0.22 }}
-                className="bg-white border border-gray-200/80 rounded-2xl p-5 xl:p-6 shadow-xs"
+                className="bg-white border border-gray-200/80 rounded-[10px] p-5 xl:p-6 shadow-xs"
               >
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <h2 className="type-large-body font-medium text-foreground tracking-tight">
@@ -432,7 +473,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                   </h2>
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border shrink-0",
+                      "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] text-[11px] font-medium border shrink-0",
                       payStyle.bg,
                       payStyle.text,
                       payStyle.border

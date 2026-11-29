@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
+import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   StarIcon,
@@ -14,20 +15,12 @@ import {
   Loading03Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { ScrollArea, type ScrollEdgeState } from '@/components/ui/scroll-area'
 import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
-import { Separator } from '@/components/ui/separator'
 import { submitContactForm } from '@/lib/supabase/contact'
 import { toast } from 'sonner'
 import { createClient } from '@/lib/supabase/client'
-
-const RULED_PAPER_TEXTAREA_STYLE: React.CSSProperties = {
-  lineHeight: '30px',
-  backgroundAttachment: 'local',
-  backgroundImage: [
-    'repeating-linear-gradient(to bottom, #faf8f2 0px, #faf8f2 29px, transparent 29px, transparent 30px)',
-    'repeating-linear-gradient(to right, rgba(23, 23, 23, 0.2) 0px, rgba(23, 23, 23, 0.2) 5px, transparent 5px, transparent 9px)',
-  ].join(', '),
-}
 
 const helpCategories = [
   'Order Inquiry',
@@ -42,6 +35,10 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
   const [userEmail, setUserEmail] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null)
+  const [faqScrollEdges, setFaqScrollEdges] = useState<ScrollEdgeState>({
+    canScrollUp: false,
+    canScrollDown: false,
+  })
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -117,6 +114,14 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
       answer: 'Currently, we ship across India only with free insured express delivery (2-4 business days). We are working on expanding shipping coverage in the future.',
     },
     {
+      question: 'Do you include installation and wall-mounting?',
+      answer: 'Yes. Eligible smart TVs and washing machines include scheduled OEM technician installation and demo support within 24–48 hours of delivery.',
+    },
+    {
+      question: 'Can I request a GST tax invoice for my business?',
+      answer: 'Yes. You can configure your 15-digit GSTIN in Account Settings or share it with our support team prior to dispatch for GST Input Tax Credit invoices.',
+    },
+    {
       question: 'How can I contact support?',
       answer: 'You can reach our support team by filling out the contact form on this page, emailing us at support@threadhome.in, or calling +91 80 4123 8900 during business hours (Mon-Sat, 9am-7pm IST).',
     },
@@ -130,88 +135,109 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="pt-3 sm:pt-4 pb-12"
+        className="pt-8 sm:pt-10 pb-16 font-switzer"
       >
         {/* About ThreadHome Section */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-center"
+            transition={{ duration: 0.25 }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center"
           >
-            {/* Left Side - Info */}
-            <div>
-              <div className="mb-4 sm:mb-5">
-                <h1 className="type-h2 text-foreground mb-2 sm:mb-3">
-                  ThreadHome
-                </h1>
-                <p className="type-body sm:type-large-body text-gray-700">
-                  ThreadHome is your premier destination for quality home appliances and electronics.
-                  We curate the best products from top brands to bring comfort and innovation
-                  to your home.
-                </p>
-              </div>
-
-              {/* Stats */}
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-5">
-                <div className="bg-gray-50 p-3.5 sm:p-4 border border-gray-200 rounded-xl">
-                  <div className="type-title sm:type-h2 text-foreground mb-1 tabular-nums">{initialProductCount}+</div>
-                  <div className="text-xs sm:text-sm text-gray-600">Products Available</div>
-                </div>
-                <div className="bg-gray-50 p-3.5 sm:p-4 border border-gray-200 rounded-xl">
-                  <div className="type-title sm:type-h2 text-foreground mb-1">100%</div>
-                  <div className="text-xs sm:text-sm text-gray-600">Authentic Products</div>
-                </div>
-              </div>
-
-              {/* Ratings */}
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-6">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-16 relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/amazon.svg" alt="Amazon" className="h-6" />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <HugeiconsIcon key={i} icon={StarIcon} className="h-4 w-4 fill-black text-black" />
-                    ))}
-                    <span className="ml-2 text-sm font-medium text-gray-700 tabular-nums">4.8/5</span>
-                  </div>
-                </div>
-                <div className="flex items-center gap-0">
-                  <div className="h-6 w-10 relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/flip.svg" alt="Flipkart" className="h-6" />
-                  </div>
-                  <div className="flex items-center gap-1">
-                    {[...Array(5)].map((_, i) => (
-                      <HugeiconsIcon key={i} icon={StarIcon} className="h-4 w-4 fill-black text-black" />
-                    ))}
-                    <span className="ml-2 text-sm font-medium text-gray-700 tabular-nums">4.7/5</span>
-                  </div>
-                </div>
-              </div>
+            {/* Left Side - Brand Intro */}
+            <div className="lg:col-span-7">
+              <h1 className="type-h2 text-foreground font-medium tracking-tight mb-2.5 sm:mb-3">
+                ThreadHome
+              </h1>
+              <p className="type-body sm:type-large-body text-muted-foreground max-w-2xl leading-relaxed">
+                ThreadHome is your premier destination for quality home appliances and electronics.
+                We curate the best products from top brands to bring comfort and innovation
+                to your home.
+              </p>
             </div>
 
-            {/* Right Side - Image/Visual */}
-            <div className="relative order-first lg:order-last">
-              <div className="h-36 sm:h-48 lg:h-52 relative overflow-hidden bg-white flex items-center justify-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/threadhome.svg"
-                  alt="ThreadHome Logo"
-                  className="h-32 sm:h-44 lg:h-48 w-auto object-contain"
+            {/* Right Side - Interactive ThreadHome Logo Emblem */}
+            <div className="lg:col-span-5 order-first lg:order-last">
+              <div className="bg-white px-6 py-2 sm:px-8 sm:py-4 flex items-center justify-center">
+                <VibrantBrandLogo
+                  variant="standalone"
+                  showLabel={false}
+                  iconSize={112}
+                  className="text-neutral-950"
                 />
               </div>
             </div>
           </motion.div>
+
+          {/* Stats01-inspired 4-Column Metrics & Marketplace Ratings Grid */}
+          <div className="mt-7 sm:mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-gray-200/80 bg-gray-200/80 shadow-xs sm:grid-cols-2 lg:grid-cols-4">
+            <Card className="rounded-none border-0 bg-white py-0 shadow-none">
+              <CardContent className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 p-5 sm:p-6">
+                <span className="font-medium text-muted-foreground text-sm">
+                  Products Available
+                </span>
+                <span className="font-medium text-xs text-emerald-700 tabular-nums">
+                  In Stock
+                </span>
+                <div className="w-full flex-none font-medium text-3xl text-foreground tabular-nums tracking-tight">
+                  {initialProductCount}+
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-none border-0 bg-white py-0 shadow-none">
+              <CardContent className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 p-5 sm:p-6">
+                <span className="font-medium text-muted-foreground text-sm">
+                  Authentic Products
+                </span>
+                <span className="font-medium text-xs text-emerald-700 tabular-nums">
+                  2-Yr Warranty
+                </span>
+                <div className="w-full flex-none font-medium text-3xl text-foreground tabular-nums tracking-tight">
+                  100%
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-none border-0 bg-white py-0 shadow-none">
+              <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-5 sm:p-6">
+                <div className="h-5 flex items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/amazon.svg" alt="Amazon" className="h-5 w-auto object-contain" />
+                </div>
+                <div className="flex items-center gap-0.5" aria-label="4.8 out of 5 stars on Amazon">
+                  {[...Array(5)].map((_, i) => (
+                    <HugeiconsIcon key={i} icon={StarIcon} className="size-3.5 fill-[#f5b400] text-[#f5b400]" />
+                  ))}
+                </div>
+                <div className="w-full flex-none font-medium text-3xl text-foreground tabular-nums tracking-tight">
+                  4.8 <span className="text-base font-normal text-muted-foreground">/ 5</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-none border-0 bg-white py-0 shadow-none">
+              <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-5 sm:p-6">
+                <div className="h-5 flex items-center">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/flip.svg" alt="Flipkart" className="h-5 w-auto object-contain" />
+                </div>
+                <div className="flex items-center gap-0.5" aria-label="4.7 out of 5 stars on Flipkart">
+                  {[...Array(5)].map((_, i) => (
+                    <HugeiconsIcon key={i} icon={StarIcon} className="size-3.5 fill-[#f5b400] text-[#f5b400]" />
+                  ))}
+                </div>
+                <div className="w-full flex-none font-medium text-3xl text-foreground tabular-nums tracking-tight">
+                  4.7 <span className="text-base font-normal text-muted-foreground">/ 5</span>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
-        <Separator className="my-6 sm:my-8" />
-
         {/* Contact Us Section */}
-        <div id="contact" className="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div id="contact" className="scroll-mt-24 mt-12 sm:mt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.h2
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -236,14 +262,34 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: 0.2 }}
-              className="min-w-0"
+              className="min-w-0 relative"
             >
-              <div className="lg:max-h-[min(540px,calc(100dvh-11rem))] lg:overflow-y-auto lg:pr-4">
-                <div className="space-y-7 pb-2">
+              {/* Top Progressive Blur */}
+              <div
+                aria-hidden="true"
+                className={`hidden lg:block progressive-blur-scroll-top transition-opacity duration-200 ${
+                  faqScrollEdges.canScrollUp ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <div />
+                <div />
+                <div />
+                <div />
+                <div />
+                <div />
+              </div>
+
+              <ScrollArea
+                type="always"
+                showVerticalButtons
+                onScrollEdgeChange={setFaqScrollEdges}
+                className="lg:h-[min(500px,calc(100dvh-11rem))] lg:max-h-[min(500px,calc(100dvh-11rem))]"
+              >
+                <div className="space-y-6 pt-1 pb-6 lg:pr-5">
                   {/* Chat to us */}
                   <div>
                     <div className="flex items-center gap-3 mb-2.5">
-                      <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                      <div className="w-10 h-10 flex items-center justify-center">
                         <HugeiconsIcon icon={Mail01Icon} className="h-5 w-5 text-black" />
                       </div>
                       <h3 className="type-large-body text-foreground">Chat to us</h3>
@@ -257,7 +303,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                   {/* Visit us */}
                   <div>
                     <div className="flex items-center gap-3 mb-2.5">
-                      <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                      <div className="w-10 h-10 flex items-center justify-center">
                         <HugeiconsIcon icon={Location01Icon} className="h-5 w-5 text-black" />
                       </div>
                       <h3 className="type-large-body text-foreground">Visit us</h3>
@@ -272,7 +318,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                   {/* Call us */}
                   <div>
                     <div className="flex items-center gap-3 mb-2.5">
-                      <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                      <div className="w-10 h-10  flex items-center justify-center">
                         <HugeiconsIcon icon={Call02Icon} className="h-5 w-5 text-black" />
                       </div>
                       <h3 className="type-large-body text-foreground">Call us</h3>
@@ -311,21 +357,36 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                     </div>
                   </div>
                 </div>
+              </ScrollArea>
+
+              {/* Bottom Progressive Blur */}
+              <div
+                aria-hidden="true"
+                className={`hidden lg:block progressive-blur-scroll-bottom transition-opacity duration-200 ${
+                  faqScrollEdges.canScrollDown ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <div />
+                <div />
+                <div />
+                <div />
+                <div />
+                <div />
               </div>
             </motion.div>
 
-            {/* Right Side - 3D Paper Contact Form - Sticky */}
+            {/* Right Side - White Compact Contact Form - Sticky */}
             <motion.div
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.3, delay: 0.3 }}
-              className="bg-[#fcfbf7] p-5 sm:p-7 border border-[#e3dfd5] rounded-2xl lg:sticky lg:top-20 xl:top-24 lg:self-start shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_4px_0_-2px_#f6f4ee,0_4px_0_-1px_#dfdacf,0_8px_0_-4px_#efece3,0_8px_0_-3px_#d8d3c7,0_18px_34px_-12px_rgba(24,24,27,0.14)]"
+              className="bg-white p-5 sm:p-6 border border-gray-200/80 rounded-2xl shadow-xs lg:sticky lg:top-20 xl:top-24 lg:self-start"
             >
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
                 {/* Name Fields */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-sm font-medium text-black mb-1.5">
+                    <label className="block text-sm font-medium text-foreground mb-1.5">
                       First name
                     </label>
                     <SmoothInput
@@ -336,12 +397,12 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                       required
                       fontSize={14}
                       caretClassName="bg-black"
-                      wrapperClassName="w-full h-10 bg-[#f7f5ef]/85 focus-within:bg-white border-0 border-b-2 border-dashed border-b-neutral-300/95 focus-within:border-solid focus-within:border-b-neutral-900 rounded-t-lg px-3 flex items-center transition-all shadow-[inset_0_1px_2px_rgba(0,0,0,0.05),0_1px_0_rgba(255,255,255,0.9)]"
-                      className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
+                      wrapperClassName="w-full h-10 bg-white border border-neutral-200 focus-within:border-neutral-900 focus-within:ring-[3px] focus-within:ring-neutral-900/10 rounded-xl px-3.5 flex items-center transition-all shadow-2xs"
+                      className="w-full bg-transparent text-sm font-normal text-foreground placeholder:text-neutral-400 outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-black mb-1.5">
+                    <label className="block text-sm font-medium text-foreground mb-1.5">
                       Last name
                     </label>
                     <SmoothInput
@@ -352,15 +413,15 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                       required
                       fontSize={14}
                       caretClassName="bg-black"
-                      wrapperClassName="w-full h-10 bg-[#f7f5ef]/85 focus-within:bg-white border-0 border-b-2 border-dashed border-b-neutral-300/95 focus-within:border-solid focus-within:border-b-neutral-900 rounded-t-lg px-3 flex items-center transition-all shadow-[inset_0_1px_2px_rgba(0,0,0,0.05),0_1px_0_rgba(255,255,255,0.9)]"
-                      className="w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none"
+                      wrapperClassName="w-full h-10 bg-white border border-neutral-200 focus-within:border-neutral-900 focus-within:ring-[3px] focus-within:ring-neutral-900/10 rounded-xl px-3.5 flex items-center transition-all shadow-2xs"
+                      className="w-full bg-transparent text-sm font-normal text-foreground placeholder:text-neutral-400 outline-none"
                     />
                   </div>
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label className="block text-sm font-medium text-black mb-1.5">
+                  <label className="block text-sm font-medium text-foreground mb-1.5">
                     Email
                   </label>
                   <SmoothInput
@@ -372,32 +433,32 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                     required
                     fontSize={14}
                     caretClassName="bg-black"
-                    wrapperClassName={`w-full h-10 border-0 border-b-2 border-dashed rounded-t-lg px-3 flex items-center transition-all shadow-[inset_0_1px_2px_rgba(0,0,0,0.04),0_1px_0_rgba(255,255,255,0.9)] ${
+                    wrapperClassName={`w-full h-10 border rounded-xl px-3.5 flex items-center transition-all shadow-2xs ${
                       userEmail
-                        ? 'bg-[#f2efe6]/70 border-b-neutral-300/80 cursor-not-allowed'
-                        : 'bg-[#f7f5ef]/85 focus-within:bg-white border-b-neutral-300/95 focus-within:border-solid focus-within:border-b-neutral-900'
+                        ? 'bg-neutral-50 border-neutral-200 cursor-not-allowed'
+                        : 'bg-white border-neutral-200 focus-within:border-neutral-900 focus-within:ring-[3px] focus-within:ring-neutral-900/10'
                     }`}
-                    className={`w-full bg-transparent text-sm font-normal text-black placeholder:text-neutral-400 outline-none ${
-                      userEmail ? 'cursor-not-allowed text-neutral-600' : ''
+                    className={`w-full bg-transparent text-sm font-normal text-foreground placeholder:text-neutral-400 outline-none ${
+                      userEmail ? 'cursor-not-allowed text-neutral-500' : ''
                     }`}
                   />
                 </div>
 
                 {/* Help Category */}
                 <div>
-                  <label className="block text-sm font-medium text-black mb-2">
+                  <label className="block text-sm font-medium text-foreground mb-1.5">
                     I need help with...
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {helpCategories.map((category) => (
                       <button
                         key={category}
                         type="button"
                         onClick={() => setFormData({ ...formData, helpCategory: category })}
-                        className={`px-4 py-2.5 border rounded-xl text-sm font-medium transition-all cursor-pointer ${
+                        className={`px-3 py-2 border rounded-xl text-xs sm:text-[13px] font-medium transition-colors duration-150 cursor-pointer active:scale-[0.97] ${
                           formData.helpCategory === category
-                            ? 'bg-neutral-900 text-white border-neutral-950 border-b-[3px] shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_2px_6px_rgba(0,0,0,0.16)]'
-                            : 'bg-white text-neutral-700 border-[#dfdacf] border-b-[3px] shadow-[0_2px_4px_rgba(0,0,0,0.04),inset_0_1px_0_rgba(255,255,255,0.9)] hover:-translate-y-[1px] hover:border-neutral-400 active:translate-y-[1px]'
+                            ? 'bg-neutral-950 text-white border-neutral-950 shadow-xs'
+                            : 'bg-white text-neutral-700 border-gray-200/80 hover:border-neutral-400 hover:bg-neutral-50'
                         }`}
                       >
                         {category}
@@ -406,18 +467,17 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                   </div>
                 </div>
 
-                {/* Message - Ruled Dashed Paper Lines */}
+                {/* Message */}
                 <div>
-                  <label className="block text-sm font-medium text-black mb-1.5">
+                  <label className="block text-sm font-medium text-foreground mb-1.5">
                     Message
                   </label>
                   <textarea
                     placeholder="Tell us more about your inquiry..."
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    rows={5}
-                    style={RULED_PAPER_TEXTAREA_STYLE}
-                    className="w-full h-[154px] px-3.5 pt-[1px] pb-2 bg-[#faf8f2] border border-[#dfdacf] border-b-2 border-b-neutral-300 focus:border-neutral-900 focus:border-b-neutral-900 focus:outline-none rounded-xl shadow-[inset_0_2px_5px_rgba(0,0,0,0.05),0_1px_0_rgba(255,255,255,0.9)] text-sm text-neutral-900 placeholder:text-neutral-400 resize-none transition-colors"
+                    rows={3}
+                    className="w-full h-24 px-3.5 py-2.5 bg-white border border-neutral-200 focus:border-neutral-900 focus:ring-[3px] focus:ring-neutral-900/10 focus:outline-none rounded-xl shadow-2xs text-sm text-foreground placeholder:text-neutral-400 resize-none transition-[border-color,box-shadow]"
                     required
                   />
                 </div>
@@ -426,8 +486,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-neutral-950 text-white hover:bg-neutral-800 rounded-xl border border-black shadow-[0_3px_0_#000000,0_8px_16px_-6px_rgba(0,0,0,0.25)] active:translate-y-[2px] active:shadow-[0_1px_0_#000000] transition-all cursor-pointer"
-                  size="lg"
+                  className="w-full bg-neutral-950 text-white hover:bg-neutral-800 rounded-xl h-10 active:scale-[0.98] transition-all cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>

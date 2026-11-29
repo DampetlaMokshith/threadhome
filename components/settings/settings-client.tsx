@@ -1,12 +1,12 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { Button } from '@/components/ui/button'
+import { TextMorph } from '@/components/ui/text-morph'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import {
   ArrowLeft01Icon,
@@ -24,6 +24,7 @@ import { createClient } from '@/lib/supabase/client'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { getUserOrders } from '@/lib/supabase/orders'
 import { getWishlistCount } from '@/lib/supabase/wishlist'
+import { MemberAvatar } from '@/components/settings/settings-shared'
 import { cn } from '@/lib/utils'
 import {
   DEFAULT_DELIVERY_SETTINGS,
@@ -142,6 +143,15 @@ function parseUserNames(
 
 export function SettingsClient() {
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile')
+  const isFirstRenderRef = useRef(true)
+
+  useLayoutEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false
+      return
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [activeSection])
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const [userEmail, setUserEmail] = useState('member@threadhome.in')
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
@@ -260,6 +270,8 @@ export function SettingsClient() {
   const displayName =
     [profile.firstName, profile.lastName].filter(Boolean).join(' ') || 'ThreadHome Member'
   const initials = (profile.firstName || userEmail || 'T').charAt(0).toUpperCase()
+  const activeNav =
+    SETTINGS_NAV.find((item) => item.id === activeSection) || SETTINGS_NAV[0]
 
   return (
     <div className="min-h-screen bg-white font-switzer">
@@ -279,7 +291,13 @@ export function SettingsClient() {
                 <h1 className="type-h2 text-foreground font-medium tracking-tight mb-1">
                   Settings
                 </h1>
-              
+                <p className="type-small-body-14 text-muted-foreground flex items-center gap-1.5 flex-wrap">
+                  <span>Account &amp; home workspace</span>
+                  <span aria-hidden="true" className="text-neutral-300">/</span>
+                  <TextMorph className="font-medium text-foreground">
+                    {activeNav.label}
+                  </TextMorph>
+                </p>
               </div>
 
               <div className="flex items-center gap-2.5 flex-wrap">
@@ -358,29 +376,21 @@ export function SettingsClient() {
           {/* Desktop Split Layout: Sticky Sidebar + Section Panel */}
           <div className="grid grid-cols-1 lg:grid-cols-[256px_minmax(0,1fr)] gap-7 xl:gap-10 items-start">
             {/* Sticky Left Sidebar */}
-            <aside className="hidden lg:flex flex-col gap-4 sticky top-20">
+            <aside className="hidden lg:flex flex-col gap-3 sticky top-18">
               {/* Compact Member Card */}
-              <div className="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-xs flex items-center gap-3">
-                <div className="relative size-10 rounded-full overflow-hidden border border-black/[0.06] bg-neutral-950 text-white flex items-center justify-center shrink-0">
-                  {avatarUrl ? (
-                    <Image
-                      src={avatarUrl}
-                      alt={displayName}
-                      fill
-                      sizes="40px"
-                      className="object-cover"
-                      unoptimized
-                    />
-                  ) : (
-                    <span className="text-sm font-medium">{initials}</span>
-                  )}
-                </div>
+              <div className="bg-white border border-gray-200/80 rounded-2xl p-3.5 shadow-xs flex items-center gap-3">
+                <MemberAvatar
+                  avatarUrl={avatarUrl}
+                  alt={displayName}
+                  initials={initials}
+                  size="md"
+                />
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground truncate">
-                    {displayName}
+                    <TextMorph>{displayName}</TextMorph>
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
-                    {userEmail}
+                    <TextMorph>{userEmail}</TextMorph>
                   </p>
                 </div>
               </div>
@@ -388,7 +398,7 @@ export function SettingsClient() {
               {/* Navigation Pill Shell matching Navbar aesthetic */}
               <nav
                 aria-label="Settings sections"
-                className="bg-[#f5f3f0]/85 border border-black/[0.04] rounded-2xl p-1.5 flex flex-col gap-1 shadow-xs"
+                className="bg-[#f5f3f0]/85 border border-black/[0.04] rounded-2xl p-1.5 flex flex-col gap-0.5 shadow-xs"
               >
                 {SETTINGS_NAV.map((item) => {
                   const active = activeSection === item.id
@@ -398,7 +408,7 @@ export function SettingsClient() {
                       type="button"
                       onClick={() => setActiveSection(item.id)}
                       className={cn(
-                        'w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-150 cursor-pointer active:scale-[0.98]',
+                        'w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors duration-150 cursor-pointer active:scale-[0.98]',
                         active
                           ? 'bg-white text-black shadow-xs border border-black/[0.04]'
                           : 'text-neutral-600 hover:text-black hover:bg-white/60'
@@ -407,7 +417,7 @@ export function SettingsClient() {
                       <HugeiconsIcon
                         icon={item.icon}
                         className={cn(
-                          'size-4 shrink-0',
+                          'size-5 shrink-0',
                           active ? 'text-black' : 'text-neutral-500'
                         )}
                       />
@@ -425,9 +435,9 @@ export function SettingsClient() {
               </nav>
 
               {/* Showroom Concierge Help Box */}
-              <div className="bg-neutral-50/80 border border-gray-200/80 rounded-2xl p-4 flex flex-col gap-2">
+              <div className="bg-neutral-50/80 border border-gray-200/80 rounded-2xl p-3.5 flex flex-col gap-1.5">
                 <div className="flex items-center gap-2 text-foreground">
-                  <HugeiconsIcon icon={Mail01Icon} className="size-4" />
+                  <HugeiconsIcon icon={Mail01Icon} className="size-5" />
                   <span className="text-xs font-medium">Bengaluru Support Studio</span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -443,7 +453,14 @@ export function SettingsClient() {
             </aside>
 
             {/* Right Active Section Content */}
-            <div className="min-w-0">
+            <motion.div
+              key={activeSection}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
+              className="min-w-0"
+              style={{ overflowAnchor: 'none' }}
+            >
               {activeSection === 'profile' && (
                 <ProfileSection
                   profile={profile}
@@ -509,7 +526,7 @@ export function SettingsClient() {
                   authProvider={authProvider}
                 />
               )}
-            </div>
+            </motion.div>
           </div>
         </div>
       </motion.main>

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { CreditCardGlass } from '@/components/ui/credit-card-glass'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TextMorph } from '@/components/ui/text-morph'
 import {
   Dialog,
   DialogContent,
@@ -133,6 +134,12 @@ export function PaymentsSection({
       <SettingsCard
         title="Saved Payment Instruments"
         description="Processed securely via Shopify Checkout &amp; RBI-compliant tokenization"
+        headerAction={
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+            <TextMorph>{methods.length}</TextMorph>
+            <span>{methods.length === 1 ? 'method' : 'methods'}</span>
+          </span>
+        }
       >
         <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-6 items-center">
           <CreditCardGlass
@@ -221,12 +228,18 @@ export function PaymentsSection({
         title="EMI Plans &amp; GST Business Invoicing"
         description="Pre-select installment preferences and B2B GST Input Tax Credit details"
         headerAction={
-          <HugeiconsIcon icon={Invoice01Icon} className="size-5 text-neutral-500" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+            <HugeiconsIcon icon={Invoice01Icon} className="size-3.5 text-neutral-600" />
+            <TextMorph>
+              {paymentSettings.enableGstInvoice ? 'GSTIN Active' : 'Personal Billing'}
+            </TextMorph>
+          </span>
         }
         footer={
           <>
-            <span className="type-body-12-400 text-muted-foreground">
-              GST invoices are generated automatically upon order dispatch.
+            <span className="type-body-12-400 text-muted-foreground inline-flex items-center gap-1 flex-wrap">
+              <span>Selected plan:</span>
+              <TextMorph className="font-medium text-foreground">{paymentSettings.defaultEmiTenure}</TextMorph>
             </span>
             <Button
               type="button"

@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { TextMorph } from '@/components/ui/text-morph'
 import {
   Dialog,
   DialogContent,
@@ -140,6 +141,14 @@ export function DeliverySection({
     toast.success('Property address added', { description: created.label })
   }
 
+  const activeLogisticsCount = [
+    delivery.whiteGloveUnboxing,
+    delivery.debrisHaulAway,
+    delivery.technicianInstallation,
+    delivery.gatePreApproval,
+    delivery.requireSignature,
+  ].filter(Boolean).length
+
   return (
     <div className="flex flex-col gap-6">
       <SettingsSectionHeader
@@ -161,6 +170,12 @@ export function DeliverySection({
       <SettingsCard
         title="Saved Properties & Building Logistics"
         description="Each address stores lift capacity and society gate access for large furniture & appliances"
+        headerAction={
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+            <TextMorph>{addresses.length}</TextMorph>
+            <span>{addresses.length === 1 ? 'property' : 'properties'}</span>
+          </span>
+        }
       >
         <div className="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
           {addresses.map((addr) => (
@@ -176,8 +191,8 @@ export function DeliverySection({
               <div className="flex flex-col gap-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
-                    <div className="size-8 rounded-lg bg-[#f5f3f0] border border-black/[0.04] flex items-center justify-center shrink-0">
-                      <HugeiconsIcon icon={Location01Icon} className="size-4 text-neutral-900" />
+                    <div className="size-8 border-black/[0.04] flex items-center justify-center shrink-0">
+                      <HugeiconsIcon icon={Location01Icon} className="size-5 text-neutral-700" />
                     </div>
                     <div className="min-w-0">
                       <p className="type-small-body font-medium text-foreground truncate">
@@ -208,7 +223,7 @@ export function DeliverySection({
 
                 <div className="flex flex-wrap gap-1.5 pt-1">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-700">
-                    <HugeiconsIcon icon={Building02Icon} className="size-3" />
+                    <HugeiconsIcon icon={Building02Icon} className="size-4" />
                     {addr.accessType}
                   </span>
                   <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 text-neutral-700">
@@ -260,11 +275,20 @@ export function DeliverySection({
       <SettingsCard
         title="White-Glove &amp; Technician Protocol"
         description="Applied automatically during express checkout across India (2–4 business days)"
+        headerAction={
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
+            <TextMorph>{activeLogisticsCount}</TextMorph>
+            <span>of 5 enabled</span>
+          </span>
+        }
         footer={
           <>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <HugeiconsIcon icon={TruckDeliveryIcon} className="size-4 text-neutral-700" />
-              <span>Insured white-glove dispatch is complimentary on all orders.</span>
+              <span className="inline-flex items-center gap-1 flex-wrap">
+                <span>Window:</span>
+                <TextMorph className="font-medium text-foreground">{delivery.preferredWindow}</TextMorph>
+              </span>
             </div>
             <Button
               type="button"

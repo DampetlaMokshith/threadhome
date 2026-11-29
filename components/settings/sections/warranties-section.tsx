@@ -4,6 +4,7 @@ import React from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Award01Icon, Wrench01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { TextMorph } from '@/components/ui/text-morph'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import {
@@ -44,6 +45,13 @@ export function WarrantiesSection({
   warranty,
   onWarrantyChange,
 }: WarrantiesSectionProps) {
+  const activeCareCount = [
+    warranty.autoRegisterOem,
+    warranty.careReminders,
+    warranty.digitalCareManuals,
+    warranty.voltageSurgeAlerts,
+  ].filter(Boolean).length
+
   return (
     <div className="flex flex-col gap-6">
       <SettingsSectionHeader
@@ -57,14 +65,17 @@ export function WarrantiesSection({
         headerAction={
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/60">
             <HugeiconsIcon icon={Award01Icon} className="size-3.5" />
-            2-Year Base Included
+            <TextMorph>{warranty.defaultProtectionPlan}</TextMorph>
           </span>
         }
         footer={
           <>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <HugeiconsIcon icon={Wrench01Icon} className="size-4 text-neutral-700" />
-              <span>7-day easy returns apply across all unused items in original packaging.</span>
+              <span className="inline-flex items-center gap-1 flex-wrap">
+                <TextMorph className="font-medium text-foreground">{activeCareCount}</TextMorph>
+                <span>of 4 care automations active</span>
+              </span>
             </div>
             <Button
               type="button"

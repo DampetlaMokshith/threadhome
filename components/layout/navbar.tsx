@@ -461,6 +461,7 @@ export default function Navbar() {
                 <VibrantDropdownItem
                   href="/orders"
                   active={pathname === '/orders'}
+                  fontWeight="normal"
                   onClick={() => setDropdownOpen(false)}
                 >
                   My Orders
@@ -468,6 +469,7 @@ export default function Navbar() {
                 <VibrantDropdownItem
                   href="/settings"
                   active={pathname === '/settings' || pathname?.startsWith('/settings/')}
+                  fontWeight="normal"
                   onClick={() => setDropdownOpen(false)}
                 >
                   Settings
@@ -475,6 +477,7 @@ export default function Navbar() {
                 <VibrantDropdownSeparator />
                 <VibrantDropdownItem
                   variant="destructive"
+                  fontWeight="normal"
                   onClick={() => {
                     setDropdownOpen(false)
                     setSignOutOpen(true)
