@@ -11,8 +11,8 @@ interface StickyTabsProps {
 export function StickyTabs({ tabs, activeTab, onTabChange }: StickyTabsProps) {
   return (
     <div 
-      className="sticky left-0 right-0 z-30 bg-white backdrop-blur-md border-b border-black/[0.06] w-full"
-      style={{ top: 'calc(var(--nav-total-height, 56px) + var(--sticky-header-height, 56px))' }}
+      className="sticky left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-b border-black/[0.06] w-full"
+      style={{ top: 'var(--nav-total-height, 56px)' }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Wrapper with right-fade gradient to hint scrollability on mobile */}

@@ -12,6 +12,7 @@ import { Dropzone, DropzoneContent, DropzoneEmptyState } from '@/components/kibo
 import { ScrollArea } from '@/components/ui/scroll-area'
 import { toast } from 'sonner'
 import { AppTooltip } from '@/components/ui/tooltip'
+import { TextMorph } from '@/components/ui/text-morph'
 
 interface WriteReviewDialogProps {
   open: boolean
@@ -152,11 +153,9 @@ export function WriteReviewDialog({
               </div>
               {rating > 0 && (
                 <p className="text-sm text-gray-600">
-                  {rating === 1 && 'Poor'}
-                  {rating === 2 && 'Fair'}
-                  {rating === 3 && 'Good'}
-                  {rating === 4 && 'Very Good'}
-                  {rating === 5 && 'Excellent'}
+                  <TextMorph>
+                    {['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][rating]}
+                  </TextMorph>
                 </p>
               )}
             </div>
@@ -178,7 +177,9 @@ export function WriteReviewDialog({
                 wrapperClassName="w-full h-10 border border-input rounded-md px-3 flex items-center transition-colors focus-within:border-black bg-background shadow-2xs"
                 className="w-full bg-transparent text-sm font-normal text-foreground placeholder:text-muted-foreground outline-none"
               />
-              <p className="text-xs text-gray-500">{title.length}/100 characters</p>
+              <p className="text-xs text-gray-500">
+                <TextMorph>{title.length}</TextMorph>/100 characters
+              </p>
             </div>
 
             {/* Review Comment */}
@@ -197,7 +198,7 @@ export function WriteReviewDialog({
                 className="flex min-h-[80px] w-full border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
               />
               <p className="text-xs text-gray-500">
-                {comment.length}/1000 characters (minimum 10)
+                <TextMorph>{comment.length}</TextMorph>/1000 characters (minimum 10)
               </p>
             </div>
 
@@ -236,7 +237,7 @@ export function WriteReviewDialog({
                 disabled={isSubmitting}
                 className="bg-black hover:bg-gray-800"
               >
-                {isSubmitting ? 'Posting...' : 'Post Review'}
+                <TextMorph>{isSubmitting ? 'Posting...' : 'Post Review'}</TextMorph>
               </Button>
             </div>
           </form>

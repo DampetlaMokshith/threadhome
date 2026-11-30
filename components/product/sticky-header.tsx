@@ -1,11 +1,17 @@
 'use client'
 
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { addToCart } from '@/lib/supabase/cart'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { createClient } from '@/lib/supabase/client'
+import { Persona } from '@/components/ai-elements/persona'
+import { HobChatDialog } from '@/components/chat/hob-chat-dialog'
+import { AppTooltip } from '@/components/ui/tooltip'
+import { TextMorph } from '@/components/ui/text-morph'
+import { Trolley01DuotoneIcon } from '@/components/icons/trolley-01-icon'
 
 interface StickyHeaderProps {
   title: string
@@ -13,7 +19,13 @@ interface StickyHeaderProps {
   compareAtPrice: number | null
   productId: string
   productImage: string
+  productUrl?: string
   brand?: string
+  category?: string
+  deliveryInfo?: string
+  supportInfo?: string
+  specifications?: Array<{ category?: string; specs: Array<{ label: string; value: string }> }>
+  features?: Array<{ title: string; description: string }>
   variantId?: string
   isAvailable?: boolean
 }
@@ -24,12 +36,19 @@ export function StickyHeader({
   compareAtPrice,
   productId,
   productImage,
+  productUrl,
   brand,
+  category,
+  deliveryInfo,
+  supportInfo,
+  specifications,
+  features,
   variantId,
   isAvailable = true,
 }: StickyHeaderProps) {
   const router = useRouter()
-  const saveAmount = compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0
+  const [isHobOpen, setIsHobOpen] = useState(false)
+  const [isOrbReady, setIsOrbReady] = useState(false)
 
   const handleBuyNow = async () => {
     if (!isAvailable) {
@@ -80,44 +99,117 @@ export function StickyHeader({
   }
 
   return (
-    <div
-      className="-mt-1 sticky z-40 bg-white backdrop-blur-md"
-      style={{ top: 'var(--nav-total-height, 56px)' }}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 gap-2 sm:gap-4">
-          {/* Title — truncated on mobile (use <p> so PDP has a single semantic <h1>) */}
-          <p className="type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</p>
+    <>
+      <div
+        role="region"
+        aria-label="Product quick buy dock"
+        className="fixed inset-x-0 bottom-3 z-40 px-2.5 sm:px-6 pointer-events-none flex justify-center"
+      >
+        <div className="relative flex items-stretch justify-center w-full max-w-4xl gap-0.5 isolate">
+          {/* Progressive Blur Only Under the Dock (Replacing Drop Shadow) */}
+          <div className="progressive-blur-dock" aria-hidden="true">
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+            <div></div>
+          </div>
 
-          {/* Price and Buy Button */}
-          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-            <div className="flex items-center gap-1 sm:gap-2">
-              {/* Save badge — hidden on mobile to save space */}
-              {saveAmount > 0 && (
-                <span className="type-small-body hidden sm:inline text-green-600 tabular-nums font-medium">
-                  Save ₹{saveAmount.toLocaleString('en-IN')}
-                </span>
-              )}
-              {/* Strikethrough — hidden on mobile */}
-              {compareAtPrice && compareAtPrice > price && (
-                <span className="type-small-body-14 hidden sm:inline text-gray-400 line-through tabular-nums">
-                  ₹{compareAtPrice.toLocaleString('en-IN')}
-                </span>
-              )}
-              <span className="type-large-body text-foreground font-medium whitespace-nowrap tabular-nums tracking-tight">
-                ₹{price.toLocaleString('en-IN')}
-              </span>
+          {/* Left Dock Module — Product Title, Price & Buy Now */}
+          <div className="pointer-events-auto flex-1 min-w-0 h-[52px] sm:h-14 rounded-l-[28px] rounded-r-[5px] bg-white backdrop-blur-xl border border-black/[0.08]">
+            <div className="flex items-center justify-between h-full pl-3.5 pr-1.5 sm:pl-6 sm:pr-2 gap-2 sm:gap-4">
+              {/* Title — truncated cleanly (use <p> so PDP has a single semantic <h1>) */}
+              <p className="type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</p>
+
+              {/* Price & Buy Now aligned right against split */}
+              <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  {/* Strikethrough — hidden on mobile */}
+                  {compareAtPrice && compareAtPrice > price && (
+                    <span className="type-small-body-14 hidden sm:inline text-gray-400 line-through tabular-nums">
+                      <TextMorph>₹{compareAtPrice.toLocaleString('en-IN')}</TextMorph>
+                    </span>
+                  )}
+                  <span className="type-large-body text-foreground font-medium whitespace-nowrap tabular-nums tracking-tight">
+                    <TextMorph>₹{price.toLocaleString('en-IN')}</TextMorph>
+                  </span>
+                </div>
+
+                <Button
+                  onClick={handleBuyNow}
+                  disabled={!isAvailable}
+                  className="type-small-body bg-red-600 hover:bg-red-700 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed text-white px-3 sm:px-5 h-9 sm:h-10 rounded-l-[20px] rounded-r-[10px] inline-flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.97] transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] shrink-0"
+                >
+                  <Trolley01DuotoneIcon
+                    size={16}
+                    primaryColor={isAvailable ? '#ffffff' : '#525252'}
+                    secondaryColor={isAvailable ? 'rgba(255,255,255,0.65)' : 'rgba(82,82,82,0.45)'}
+                    strokeWidth={2}
+                    className="shrink-0 sm:w-[17px] sm:h-[17px]"
+                  />
+                  <TextMorph>{isAvailable ? 'Buy Now' : 'Out of Stock'}</TextMorph>
+                </Button>
+              </div>
             </div>
-            <Button
-              onClick={handleBuyNow}
-              disabled={!isAvailable}
-              className="type-small-body bg-red-600 hover:bg-red-700 disabled:bg-neutral-300 disabled:text-neutral-600 disabled:cursor-not-allowed text-white px-4 sm:px-6 h-9 rounded-[10px] cursor-pointer shadow-sm active:scale-95 transition-all"
-            >
-              {isAvailable ? 'Buy Now' : 'Out of Stock'}
-            </Button>
+          </div>
+
+          {/* Right Dock Module — Split Ask AI Capsule */}
+          <div className="pointer-events-auto flex-shrink-0 rounded-l-[5px] rounded-r-[28px] bg-white backdrop-blur-xl border border-black/[0.08] flex items-center h-[52px] sm:h-14 p-1.5 sm:p-2">
+            <AppTooltip content="Ask Hob AI" side="top">
+              <button
+                type="button"
+                onClick={() => setIsHobOpen((prev) => !prev)}
+                aria-label="Ask Hob AI about this product"
+                aria-expanded={isHobOpen}
+                style={{
+                  backgroundImage: "url('/image%20copy.png')",
+                  backgroundSize: 'cover',
+                  backgroundPosition: '50% 86%',
+                }}
+                className="relative overflow-hidden h-9 sm:h-10 pl-3 pr-1.5 sm:pl-4 sm:pr-1.5 rounded-l-[10px] rounded-r-[20px] bg-[#060918] text-white border border-white/15 shadow-sm inline-flex items-center gap-1.5 sm:gap-2 cursor-pointer hover:brightness-110 transition-[transform,filter] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.97] shrink-0"
+              >
+                <span className="relative z-10 text-xs sm:text-sm font-medium tracking-[-0.01em] whitespace-nowrap drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+                  Ask Hob
+                </span>
+                <span className="relative z-10 size-6 sm:size-7 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+                  {!isOrbReady && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0.5 rounded-full bg-[radial-gradient(circle_at_35%_30%,#f5b8e8_0%,#d946b8_48%,#86198f_100%)] opacity-85"
+                    />
+                  )}
+                  <Persona
+                    variant="opal"
+                    state={isHobOpen ? 'listening' : 'idle'}
+                    onReady={() => setIsOrbReady(true)}
+                    className="size-6 sm:size-7"
+                  />
+                </span>
+              </button>
+            </AppTooltip>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* Hob Home Appliances AI Chatbot */}
+      <HobChatDialog
+        open={isHobOpen}
+        onOpenChange={setIsHobOpen}
+        product={{
+          title,
+          productImage,
+          productUrl,
+          price,
+          compareAtPrice,
+          brand,
+          category,
+          deliveryInfo,
+          supportInfo,
+          specifications,
+          features,
+        }}
+      />
+    </>
   )
 }

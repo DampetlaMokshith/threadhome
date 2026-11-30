@@ -1,8 +1,10 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { motion, animate, useMotionValue } from 'framer-motion'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
 import { Lens } from '@/components/ui/lens'
 
 interface ProductImage {
@@ -31,6 +33,47 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
   const thumbnailsRef = useRef<HTMLDivElement | null>(null)
 
   const x = useMotionValue(0)
+  const totalImages = images?.length ?? 0
+
+  const goPrev = useCallback(() => {
+    setIndex((prev) => Math.max(0, prev - 1))
+  }, [])
+
+  const goNext = useCallback(() => {
+    setIndex((prev) => Math.min(totalImages - 1, prev + 1))
+  }, [totalImages])
+
+  useEffect(() => {
+    if (totalImages <= 1) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+
+      const target = e.target as HTMLElement | null
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return
+      }
+
+      if (document.querySelector('[role="dialog"]')) return
+
+      e.preventDefault()
+      if (e.key === 'ArrowLeft') {
+        goPrev()
+      } else {
+        goNext()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [totalImages, goPrev, goNext])
 
   useEffect(() => {
     if (!isDragging && containerRef.current) {
@@ -77,7 +120,36 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
     <div className="w-full">
       <div className="flex flex-col gap-1 sm:gap-3">
         {/* Main Carousel */}
-        <div data-product-main-image="true" className="relative overflow-hidden bg-gray-50 aspect-square sm:aspect-[4/3]" ref={containerRef}>
+        <div
+          data-product-main-image="true"
+          className="group relative overflow-hidden bg-gray-50 aspect-square sm:aspect-[4/3]"
+          ref={containerRef}
+        >
+          {totalImages > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goPrev}
+                onMouseEnter={() => setHovering(false)}
+                disabled={index === 0}
+                aria-label="Previous product image"
+                className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/85 hover:bg-white border border-black/[0.08] shadow-xs backdrop-blur-md items-center justify-center text-neutral-800 cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:pointer-events-none transition-[opacity,transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95"
+              >
+                <HugeiconsIcon icon={ChevronLeftIcon} className="size-4" strokeWidth={2.2} />
+              </button>
+
+              <button
+                type="button"
+                onClick={goNext}
+                onMouseEnter={() => setHovering(false)}
+                disabled={index === totalImages - 1}
+                aria-label="Next product image"
+                className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/85 hover:bg-white border border-black/[0.08] shadow-xs backdrop-blur-md items-center justify-center text-neutral-800 cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:pointer-events-none transition-[opacity,transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95"
+              >
+                <HugeiconsIcon icon={ChevronRightIcon} className="size-4" strokeWidth={2.2} />
+              </button>
+            </>
+          )}
           <Lens hovering={hovering} setHovering={setHovering} zoomFactor={1.5} lensSize={150}>
           <motion.div
             className="flex"

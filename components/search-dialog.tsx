@@ -386,7 +386,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                   <button
                     type="button"
                     onClick={() => onOpenChange(false)}
-                    className="text-[11px] font-medium text-neutral-500 bg-neutral-100 hover:bg-neutral-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer shrink-0"
+                    className="text-[11px] font-medium text-neutral-500 bg-neutral-100 hover:bg-neutral-200 px-2 py-0.5 rounded-full transition-colors cursor-pointer shrink-0"
                     aria-label="Close search"
                   >
                     Esc

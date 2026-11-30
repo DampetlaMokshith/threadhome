@@ -17,7 +17,7 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { ShareProductDialog } from './share-product-dialog'
-import { HobChatDialog } from '@/components/chat/hob-chat-dialog'
+import { TextMorph } from '@/components/ui/text-morph'
 // Hugeicons used
 import { addToCart, getCartItems, updateCartItemQuantity } from '@/lib/supabase/cart'
 import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
@@ -56,8 +56,6 @@ interface ProductActionsProps {
   variants?: ProductVariantOption[]
   isAvailable?: boolean
   productHandle?: string
-  specifications?: Array<{ category?: string; specs: Array<{ label: string; value: string }> }>
-  features?: Array<{ title: string; description: string }>
 }
 
 export function ProductActions({
@@ -78,8 +76,6 @@ export function ProductActions({
   variants = [],
   isAvailable = true,
   productHandle,
-  specifications,
-  features,
 }: ProductActionsProps) {
   const { triggerFlight } = useWishlistFlight()
   const router = useRouter()
@@ -89,7 +85,6 @@ export function ProductActions({
   const [cartItemQuantity, setCartItemQuantity] = useState<number>(0)
   const [isInWishlist, setIsInWishlist] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
-  const [isHobOpen, setIsHobOpen] = useState(false)
 
   const selectedVariant = variants.find((v) => v.gid === selectedVariantId)
   const activeVariantId = selectedVariant?.gid || variantId || ''
@@ -383,42 +378,29 @@ export function ProductActions({
                 ))}
               </div>
               <span className="text-xs sm:text-sm font-medium text-black">
-                {averageRating.toFixed(1)}
+                <TextMorph>{averageRating.toFixed(1)}</TextMorph>
               </span>
               <span className="text-xs sm:text-sm text-gray-600">
-                ({totalReviews || 0})
+                (<TextMorph>{totalReviews || 0}</TextMorph>)
               </span>
             </div>
           )}
         </div>
-
-        {/* Right-aligned Chat with Expert trigger */}
-        <AppTooltip content="Chat with Hob - Appliance Expert" side="top">
-          <button
-            type="button"
-            onClick={() => setIsHobOpen(true)}
-            className="ml-auto inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-700 hover:underline transition-colors cursor-pointer"
-            aria-label="Chat with expert Hob about this product"
-          >
-          
-            <span>Chat with Expert</span>
-          </button>
-        </AppTooltip>
       </div>
 
       {/* Price, Stock Status and Share */}
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
           <span className="type-title text-foreground tabular-nums tracking-tight">
-            ₹{activePrice.toLocaleString('en-IN')}
+            <TextMorph>₹{activePrice.toLocaleString('en-IN')}</TextMorph>
           </span>
           {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
             <>
               <span className="type-large-body text-gray-400 line-through tabular-nums">
-                ₹{activeCompareAtPrice.toLocaleString('en-IN')}
+                <TextMorph>₹{activeCompareAtPrice.toLocaleString('en-IN')}</TextMorph>
               </span>
               <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-[6px] tabular-nums">
-                Save ₹{saveAmount.toLocaleString('en-IN')}
+                Save <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph>
               </span>
             </>
           )}
@@ -499,7 +481,7 @@ export function ProductActions({
           >
             <span>Go to cart</span>
             <span className="size-5 rounded-full bg-white text-black text-xs font-medium flex items-center justify-center tabular-nums">
-              {cartItemQuantity || quantity}
+              <TextMorph>{cartItemQuantity || quantity}</TextMorph>
             </span>
           </Button>
         )}
@@ -578,25 +560,6 @@ export function ProductActions({
           </AccordionItem>
         )}
       </Accordion>
-
-      {/* Hob Home Appliances Expert Chatbot */}
-      <HobChatDialog
-        open={isHobOpen}
-        onOpenChange={setIsHobOpen}
-        product={{
-          title: productTitle,
-          productImage,
-          productUrl,
-          price: activePrice,
-          compareAtPrice: activeCompareAtPrice,
-          brand: brand?.name,
-          category: category?.name,
-          deliveryInfo,
-          supportInfo,
-          specifications,
-          features,
-        }}
-      />
     </div>
   )
 }

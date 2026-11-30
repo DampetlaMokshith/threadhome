@@ -28,6 +28,7 @@
     "@react-bits": "https://reactbits.dev/r/{name}.json",
     "@shadcn-space": "https://shadcnspace.com/r/{name}.json",
     "@uselayouts": "https://uselayouts.com/r/{name}.json",
-    "@blocks-so": "https://blocks.so/r/{name}.json"
+    "@blocks-so": "https://blocks.so/r/{name}.json",
+    "@forgeui": "https://forgeui.in/r/{name}.json"
   }
 }

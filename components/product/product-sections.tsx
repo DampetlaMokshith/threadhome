@@ -30,6 +30,7 @@ import { Connect } from '@/components/support/connect'
 import { Book } from '@/components/support/book'
 import { WriteReviewDialog } from './write-review-dialog'
 import { Button } from '@/components/ui/button'
+import { TextMorph } from '@/components/ui/text-morph'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
 import type { User } from '@supabase/supabase-js'
@@ -277,8 +278,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
           return
         }
 
-        // Reading line: just below the stacked sticky headers (navTotal 56 + stickyHeader 56 + tabs 48 = 160px)
-        const triggerLine = 190
+        // Reading line: just below the stacked navbar and tabs (navTotal 56 + tabs 48 = 104px)
+        const triggerLine = 136
 
         let currentTabId = tabs[0].id
         for (const tab of tabs) {
@@ -315,12 +316,11 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
     const element = document.getElementById(tabId)
     if (element) {
-      let offset = 165
+      let offset = 112
       if (typeof window !== 'undefined') {
         const navTotal = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-total-height')) || 56
-        const stickyHeaderH = 56
         const tabsH = 48
-        offset = navTotal + stickyHeaderH + tabsH + 8
+        offset = navTotal + tabsH + 8
       }
       const elementPosition = element.getBoundingClientRect().top + window.scrollY
       window.scrollTo({
@@ -340,7 +340,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         <div className="space-y-10 sm:space-y-16 mt-6 sm:mt-8">
         {/* Features Section */}
         {product.features && product.features.length > 0 && (
-          <section id="features" className="scroll-mt-[160px]">
+          <section id="features" className="scroll-mt-[116px]">
             <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Features</h2>
             <div className="space-y-8">
               {product.features.map((feature, index) => {
@@ -387,7 +387,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* Specifications Section */}
         {product.specifications && product.specifications.length > 0 && (
-          <section id="specs" className="scroll-mt-[160px]">
+          <section id="specs" className="scroll-mt-[116px]">
             <h2 className="type-title mb-6 sm:mb-8">Specifications</h2>
             
             {/* Specification Image - from first specification with image */}
@@ -445,7 +445,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         )}
 
         {/* Reviews Section */}
-        <section id="reviews" className="scroll-mt-[160px]">
+        <section id="reviews" className="scroll-mt-[116px]">
           <h2 className="type-title mb-6 sm:mb-8">Reviews</h2>
           
           {product.reviews && product.reviews.length > 0 ? (
@@ -484,7 +484,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                   <p className="text-sm uppercase tracking-wider mb-3 sm:mb-4">REVIEWS</p>
                   <div className="flex items-baseline gap-2 mb-3 sm:mb-4">
                     <span className="text-5xl sm:text-6xl font-medium tabular-nums tracking-tight">
-                      {product.averageRating.toFixed(1)}
+                      <TextMorph>{product.averageRating.toFixed(1)}</TextMorph>
                     </span>
                     <span className="text-2xl text-gray-300">/5</span>
                   </div>
@@ -503,7 +503,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                     ))}
                   </div>
                   <p className="text-sm text-gray-300 tabular-nums">
-                    {product.totalReviews} verified ratings
+                    <TextMorph>{product.totalReviews}</TextMorph> verified ratings
                   </p>
                   {(() => {
                     const hasSubmittedReview = Boolean(
@@ -519,9 +519,9 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                         }`}
                         disabled={hasSubmittedReview}
                       >
-                        {hasSubmittedReview
-                          ? 'SUBMITTED THE REVIEW'
-                          : 'WRITE A REVIEW'}
+                        <TextMorph>
+                          {hasSubmittedReview ? 'SUBMITTED THE REVIEW' : 'WRITE A REVIEW'}
+                        </TextMorph>
                       </button>
                     )
                   })()}
@@ -547,7 +547,9 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                             style={{ width: `${percentage}%` }}
                           />
                         </div>
-                        <span className="text-sm text-gray-600 w-8 tabular-nums text-right">{count}</span>
+                        <span className="text-sm text-gray-600 w-8 tabular-nums text-right">
+                          <TextMorph>{count}</TextMorph>
+                        </span>
                       </div>
                     )
                   })}
@@ -569,8 +571,12 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                           </span>
                         ))}
                       </div>
-                      <span className="text-lg font-medium tabular-nums">{product.averageRating.toFixed(1)}</span>
-                      <span className="text-gray-600 tabular-nums">{product.totalReviews} Reviews</span>
+                      <span className="text-lg font-medium tabular-nums">
+                        <TextMorph>{product.averageRating.toFixed(1)}</TextMorph>
+                      </span>
+                      <span className="text-gray-600 tabular-nums">
+                        <TextMorph>{product.totalReviews}</TextMorph> Reviews
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -735,7 +741,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* FAQs Section */}
         {hasFaqs && (
-          <section id="faqs" className="scroll-mt-[160px]">
+          <section id="faqs" className="scroll-mt-[116px]">
             <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">FAQs</h2>
             <Accordion type="single" collapsible className="w-full space-y-4">
               {product.faqs?.filter(faq => faq && faq.question && faq.answer).map((faq, index) => (
@@ -757,7 +763,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         )}
 
         {/* Support Section */}
-        <section id="support" className="scroll-mt-[160px]">
+        <section id="support" className="scroll-mt-[116px]">
           <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Support</h2>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Side - Worldwide Assistance & Dither Map */}

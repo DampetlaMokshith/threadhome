@@ -703,6 +703,76 @@ body[data-scroll-locked] {
   pointer-events: none;
 }
 
+/* Progressive Blur Pedestal Underlay (Bell-Skirt Shape Extending Outward Under Dock) */
+.progressive-blur-dock {
+  --dock-bell-mask: radial-gradient(ellipse 80% 115% at 50% 100%, #000 0% 65%, #0000 100%);
+  pointer-events: none;
+  position: absolute;
+  top: 20%;
+  bottom: -0.75rem;
+  left: -0.75rem;
+  right: -0.75rem;
+  overflow: hidden;
+  z-index: -1;
+}
+
+@media (min-width: 640px) {
+  .progressive-blur-dock {
+    --dock-bell-mask: radial-gradient(ellipse 52% 110% at 50% 100%, #000 0% 62%, #0000 98%);
+    left: -14rem;
+    right: -14rem;
+  }
+}
+
+.progressive-blur-dock > div {
+  position: absolute;
+  inset: 0;
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+
+.progressive-blur-dock > div:first-child {
+  backdrop-filter: blur(0.5px);
+  -webkit-backdrop-filter: blur(0.5px);
+  mask-image: linear-gradient(to top, #0000 35%, #000 60% 82%, #0000 100%), var(--dock-bell-mask);
+  -webkit-mask-image: linear-gradient(to top, #0000 35%, #000 60% 82%, #0000 100%), var(--dock-bell-mask);
+}
+
+.progressive-blur-dock > div:nth-child(2) {
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to top, #0000 18%, #000 40% 62%, #0000 84%), var(--dock-bell-mask);
+  -webkit-mask-image: linear-gradient(to top, #0000 18%, #000 40% 62%, #0000 84%), var(--dock-bell-mask);
+}
+
+.progressive-blur-dock > div:nth-child(3) {
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  mask-image: linear-gradient(to top, #0000 0%, #000 20% 42%, #0000 65%), var(--dock-bell-mask);
+  -webkit-mask-image: linear-gradient(to top, #0000 0%, #000 20% 42%, #0000 65%), var(--dock-bell-mask);
+}
+
+.progressive-blur-dock > div:nth-child(4) {
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to top, #000 0% 22%, #0000 46%), var(--dock-bell-mask);
+  -webkit-mask-image: linear-gradient(to top, #000 0% 22%, #0000 46%), var(--dock-bell-mask);
+}
+
+.progressive-blur-dock > div:nth-child(5) {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 28%), var(--dock-bell-mask);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 28%), var(--dock-bell-mask);
+}
+
+.progressive-blur-dock > div:nth-child(6) {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  mask-image: linear-gradient(to top, #000 0%, #0000 16%), var(--dock-bell-mask);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 16%), var(--dock-bell-mask);
+}
+
 /* Progressive Blur Edges for Scrollable Containers */
 .progressive-blur-scroll-top,
 .progressive-blur-scroll-bottom {

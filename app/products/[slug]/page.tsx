@@ -314,20 +314,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
       <Navbar />
-      
-      {/* Sticky Header */}
-      <StickyHeader 
-        title={product.title} 
-        price={price} 
-        compareAtPrice={compareAtPrice}
-        productId={product._id}
-        productImage={images[0]?.url || ''}
-        brand={product.brand?.name}
-        variantId={variantId}
-        isAvailable={isAvailable}
-      />
 
-      <main className="pt-1.5 sm:pt-2 pb-16 sm:pb-12">
+      <main className="pt-4 sm:pt-6 pb-20 sm:pb-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
           <ProductBreadcrumb
@@ -364,8 +352,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 variants={variants}
                 isAvailable={isAvailable}
                 productHandle={shopifyHandle}
-                specifications={product.specifications}
-                features={product.features}
               />
             </div>
           </div>
@@ -378,6 +364,24 @@ export default async function ProductPage({ params }: ProductPageProps) {
         />
       </main>
       <Footer />
+
+      {/* Bottom Floating Product Dock */}
+      <StickyHeader
+        title={product.title}
+        price={price}
+        compareAtPrice={compareAtPrice}
+        productId={product._id}
+        productImage={images[0]?.url || ''}
+        productUrl={productUrl}
+        brand={product.brand?.name}
+        category={product.category?.name}
+        deliveryInfo={product.deliveryInfo}
+        supportInfo={product.supportInfo}
+        specifications={product.specifications}
+        features={product.features}
+        variantId={variantId}
+        isAvailable={isAvailable}
+      />
     </div>
   )
 }
