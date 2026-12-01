@@ -17,6 +17,7 @@ import { ProductSections } from '@/components/product/product-sections'
 import { ProductActions } from '@/components/product/product-actions'
 import { StickyHeader } from '@/components/product/sticky-header'
 import { ProductBreadcrumb } from '@/components/product/product-breadcrumb'
+import { PriceRangeChart } from '@/components/product/price-range-chart'
 
 export const revalidate = 60 // Revalidate every 60 seconds
 
@@ -326,7 +327,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
             brandSlug={product.brand?.slug?.current}
           />
           
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-12 mb-8 sm:mb-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-12 mb-8 sm:mb-10">
             {/* Left Side - Product Images */}
             <div className="w-full">
               <ProductImageCarousel images={images} productTitle={product.title} />
@@ -354,6 +355,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 productHandle={shopifyHandle}
               />
             </div>
+          </div>
+
+          {/* Product-Specific Seeded Price History Section */}
+          <div className="mb-8 sm:mb-10">
+            <PriceRangeChart
+              productId={product._id}
+              productTitle={product.title}
+              price={price}
+              compareAtPrice={compareAtPrice}
+              brandName={product.brand?.name}
+            />
           </div>
         </div>
 

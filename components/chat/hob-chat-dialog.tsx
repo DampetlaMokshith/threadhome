@@ -718,7 +718,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                     className="size-8 rounded-lg flex items-center justify-center text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 disabled:text-neutral-300 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer active:scale-95"
                     aria-label="Send message to Hob"
                   >
-                    <HugeiconsIcon icon={SentIcon} className="size-4" />
+                    <HugeiconsIcon icon={SentIcon} className="size-5" />
                   </button>
                 </AppTooltip>
               </div>

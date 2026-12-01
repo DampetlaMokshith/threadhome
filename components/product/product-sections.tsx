@@ -278,8 +278,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
           return
         }
 
-        // Reading line: just below the stacked navbar and tabs (navTotal 56 + tabs 48 = 104px)
-        const triggerLine = 136
+        // Reading line: just below the fixed top navbar (~56px)
+        const triggerLine = 96
 
         let currentTabId = tabs[0].id
         for (const tab of tabs) {
@@ -316,11 +316,10 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
     const element = document.getElementById(tabId)
     if (element) {
-      let offset = 112
+      let offset = 72
       if (typeof window !== 'undefined') {
         const navTotal = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-total-height')) || 56
-        const tabsH = 48
-        offset = navTotal + tabsH + 8
+        offset = navTotal + 16
       }
       const elementPosition = element.getBoundingClientRect().top + window.scrollY
       window.scrollTo({
@@ -340,7 +339,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         <div className="space-y-10 sm:space-y-16 mt-6 sm:mt-8">
         {/* Features Section */}
         {product.features && product.features.length > 0 && (
-          <section id="features" className="scroll-mt-[116px]">
+          <section id="features" className="scroll-mt-[72px]">
             <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Features</h2>
             <div className="space-y-8">
               {product.features.map((feature, index) => {
@@ -387,7 +386,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* Specifications Section */}
         {product.specifications && product.specifications.length > 0 && (
-          <section id="specs" className="scroll-mt-[116px]">
+          <section id="specs" className="scroll-mt-[72px]">
             <h2 className="type-title mb-6 sm:mb-8">Specifications</h2>
             
             {/* Specification Image - from first specification with image */}
@@ -445,7 +444,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         )}
 
         {/* Reviews Section */}
-        <section id="reviews" className="scroll-mt-[116px]">
+        <section id="reviews" className="scroll-mt-[72px]">
           <h2 className="type-title mb-6 sm:mb-8">Reviews</h2>
           
           {product.reviews && product.reviews.length > 0 ? (
@@ -741,7 +740,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
         {/* FAQs Section */}
         {hasFaqs && (
-          <section id="faqs" className="scroll-mt-[116px]">
+          <section id="faqs" className="scroll-mt-[72px]">
             <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">FAQs</h2>
             <Accordion type="single" collapsible className="w-full space-y-4">
               {product.faqs?.filter(faq => faq && faq.question && faq.answer).map((faq, index) => (
@@ -763,7 +762,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         )}
 
         {/* Support Section */}
-        <section id="support" className="scroll-mt-[116px]">
+        <section id="support" className="scroll-mt-[72px]">
           <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Support</h2>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Left Side - Worldwide Assistance & Dither Map */}
