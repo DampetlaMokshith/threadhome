@@ -70,11 +70,32 @@ function formatDeltaPct(target: number, current: number): string {
   return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+function formatClockTime(date: Date): string {
+  const hours24 = date.getHours()
+  const mins = String(date.getMinutes()).padStart(2, '0')
+  const period = hours24 >= 12 ? 'PM' : 'AM'
+  const hours12 = hours24 % 12 || 12
+  return `${hours12}:${mins} ${period}`
+}
+
+function isSameCalendarDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
+}
+
 function generateProductPriceHistory(
   seedKey: string,
   currentPrice: number,
   compareAtPrice: number | null | undefined,
-  timeframe: Timeframe
+  timeframe: Timeframe,
+  referenceMs: number | null
 ): { points: PricePoint[]; xTicks: Array<{ index: number; label: string }> } {
   const safeCurrent = Math.max(100, Math.round(currentPrice || 1000))
   const hasCompare = Boolean(compareAtPrice && compareAtPrice > safeCurrent)
@@ -85,20 +106,23 @@ function generateProductPriceHistory(
   const config = {
     Week: {
       count: 43,
+      windowMs: 6 * DAY_MS,
       volatility: 0.018,
-      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      tickCount: 7,
       startMultiplier: hasCompare ? 1.04 : 1.03,
     },
     Month: {
       count: 46,
+      windowMs: 30 * DAY_MS,
       volatility: 0.024,
-      labels: ['Day 1', 'Day 7', 'Day 14', 'Day 21', 'Day 28', 'Today'],
+      tickCount: 6,
       startMultiplier: hasCompare ? 1.09 : 1.06,
     },
     Year: {
-      count: 52,
+      count: 53,
+      windowMs: 364 * DAY_MS,
       volatility: 0.03,
-      labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov', 'Now'],
+      tickCount: 7,
       startMultiplier: hasCompare ? Math.min(1.22, mrpCeiling / safeCurrent) : 1.12,
     },
   }[timeframe]
@@ -138,25 +162,59 @@ function generateProductPriceHistory(
     rawSeries.push(Math.round(priceCursor / 10) * 10)
   }
 
-  const labelStep = (config.count - 1) / (config.labels.length - 1)
-  const xTicks = config.labels.map((label, idx) => ({
-    index: Math.round(idx * labelStep),
-    label,
-  }))
+  // Compute monotonically non-future calendar timestamps anchored to current local clock
+  const endDate = referenceMs !== null ? new Date(referenceMs) : null
+  const getPointDate = (idx: number): Date | null => {
+    if (referenceMs === null) return null
+    const fracFromEnd = (config.count - 1 - idx) / Math.max(1, config.count - 1)
+    return new Date(referenceMs - fracFromEnd * config.windowMs)
+  }
 
-  const TIME_SLOTS = ['9:15 AM', '11:40 AM', '2:20 PM', '5:05 PM', '7:45 PM', '10:10 PM']
-  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const labelStep = (config.count - 1) / (config.tickCount - 1)
+  const xTicks = Array.from({ length: config.tickCount }, (_, tIdx) => {
+    const pointIdx = Math.round(tIdx * labelStep)
+    if (tIdx === config.tickCount - 1) {
+      return { index: pointIdx, label: 'Today' }
+    }
+    const tickDate = getPointDate(pointIdx)
+    if (!tickDate || !endDate) {
+      return { index: pointIdx, label: '' }
+    }
+    if (timeframe === 'Week') {
+      return { index: pointIdx, label: SHORT_DAYS[tickDate.getDay()] }
+    }
+    if (timeframe === 'Month') {
+      return { index: pointIdx, label: `${SHORT_MONTHS[tickDate.getMonth()]} ${tickDate.getDate()}` }
+    }
+    const monthLabel = SHORT_MONTHS[tickDate.getMonth()]
+    const yearSuffix = tickDate.getFullYear() !== endDate.getFullYear()
+      ? ` '${String(tickDate.getFullYear()).slice(-2)}`
+      : ''
+    return { index: pointIdx, label: `${monthLabel}${yearSuffix}` }
+  })
 
   const points: PricePoint[] = rawSeries.map((val, idx) => {
-    const timeSlot = TIME_SLOTS[idx % TIME_SLOTS.length]
-    const label =
-      idx === config.count - 1
-        ? 'Current'
-        : timeframe === 'Week'
-          ? `${config.labels[Math.min(config.labels.length - 1, Math.floor((idx / config.count) * config.labels.length))]} ${timeSlot}`
-          : timeframe === 'Month'
-            ? `Day ${Math.max(1, Math.round((idx / (config.count - 1)) * 30))} · ${timeSlot}`
-            : `${MONTHS[Math.min(11, Math.floor((idx / config.count) * 12))]} ${Math.max(1, ((idx * 5) % 28) + 1)}`
+    const pointDate = getPointDate(idx)
+    if (!pointDate || !endDate) {
+      return { index: idx, label: idx === config.count - 1 ? 'Current' : '', price: val }
+    }
+    const monthDay = `${SHORT_MONTHS[pointDate.getMonth()]} ${pointDate.getDate()}`
+    const timeStr = formatClockTime(pointDate)
+    const isToday = isSameCalendarDay(pointDate, endDate)
+
+    let label: string
+    if (timeframe === 'Week') {
+      label = isToday
+        ? `Today · ${timeStr}`
+        : `${SHORT_DAYS[pointDate.getDay()]}, ${monthDay} · ${timeStr}`
+    } else if (timeframe === 'Month') {
+      label = isToday ? `Today · ${timeStr}` : `${monthDay} · ${timeStr}`
+    } else {
+      label = isToday
+        ? `Today · ${timeStr}`
+        : `${monthDay}, ${pointDate.getFullYear()}`
+    }
+
     return { index: idx, label, price: val }
   })
 
@@ -179,8 +237,15 @@ export function PriceRangeChart({
   })
   const [hoverIndex, setHoverIndex] = useState<number | null>(null)
   const [chartWidth, setChartWidth] = useState<number>(960)
+  const [nowMs, setNowMs] = useState<number | null>(null)
   const chartWrapRef = useRef<HTMLDivElement | null>(null)
   const svgRef = useRef<SVGSVGElement | null>(null)
+
+  // Anchor chart dates to the visitor's real local clock after mount to stay hydration-safe
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => setNowMs(Date.now()))
+    return () => window.cancelAnimationFrame(rafId)
+  }, [])
 
   // Keep SVG coordinate space 1:1 with rendered DOM width so mobile & desktop text stay razor-sharp
   useEffect(() => {
@@ -199,8 +264,8 @@ export function PriceRangeChart({
   }, [])
 
   const { points, xTicks } = useMemo(
-    () => generateProductPriceHistory(productId || productTitle, price, compareAtPrice, timeframe),
-    [productId, productTitle, price, compareAtPrice, timeframe]
+    () => generateProductPriceHistory(productId || productTitle, price, compareAtPrice, timeframe, nowMs),
+    [productId, productTitle, price, compareAtPrice, timeframe, nowMs]
   )
 
   const stats = useMemo(() => {
@@ -368,7 +433,7 @@ export function PriceRangeChart({
   }, [xTicks, isCompact])
 
   // Clamp floating hover pill cleanly within card horizontal bounds on both desktop & mobile
-  const tooltipHalfWidth = isCompact ? 84 : 96
+  const tooltipHalfWidth = isCompact ? 96 : 112
   const clampedTooltipX = Math.max(
     tooltipHalfWidth,
     Math.min(SVG_W - tooltipHalfWidth, activePointX)
@@ -450,7 +515,7 @@ export function PriceRangeChart({
           <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span className="truncate font-medium text-neutral-600">{productTitle}</span>
             <div className="flex items-center gap-2 shrink-0 tabular-nums">
-              <span>{activePoint.label}</span>
+              <span>{hoverIndex !== null ? activePoint.label : 'Current'}</span>
               <span className="px-2 py-0.5 rounded-full bg-[#141414] text-white font-medium text-[11px]">
                 <TextMorph>₹{activePoint.price.toLocaleString('en-IN')}</TextMorph>
               </span>

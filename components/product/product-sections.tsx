@@ -4,11 +4,14 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import Image from 'next/image'
+import { CheckCircle2Icon, StarIcon, VerifiedIcon } from 'lucide-react'
 import { HugeiconsIcon } from '@hugeicons/react'
+import HoldButton from '@/components/HoldButton'
 import { Delete02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
 import { StickyTabs } from './sticky-tabs'
 import MediaBetweenText from '@/components/fancy/blocks/media-between-text'
+import Rating04 from '@/components/shadcn-space/rating/rating-04'
 import {
   Accordion,
   AccordionContent,
@@ -17,7 +20,6 @@ import {
 } from '@/components/ui/accordion'
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -77,6 +79,7 @@ interface ProductData {
     _id: string
     _key: string
     userName: string
+    userAvatar?: string | null
     isOwner?: boolean
     rating: number
     title: string
@@ -100,6 +103,103 @@ interface ProductData {
 interface ProductSectionsProps {
   product: ProductData
   productImage: string
+}
+
+interface ReviewsHeroCardProps {
+  hasSubmittedReview: boolean
+  onWriteReview: () => void
+}
+
+function ReviewerAvatar({
+  name,
+  avatarUrl,
+  verifiedPurchase,
+}: {
+  name: string
+  avatarUrl?: string | null
+  verifiedPurchase?: boolean
+}) {
+  const [imgFailed, setImgFailed] = useState(false)
+  const initials = useMemo(() => {
+    const parts = name.trim().split(/\s+/).filter(Boolean)
+    if (parts.length === 0) return '?'
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+    return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+  }, [name])
+
+  const avatarCircle =
+    avatarUrl && !imgFailed ? (
+      <div className="relative size-full rounded-full overflow-hidden ring-1 ring-black/[0.08] bg-neutral-100">
+        <Image
+          src={avatarUrl}
+          alt={name}
+          fill
+          sizes="36px"
+          className="object-cover"
+          unoptimized
+          onError={() => setImgFailed(true)}
+        />
+      </div>
+    ) : (
+      <div
+        aria-hidden="true"
+        className="size-full rounded-full bg-neutral-900 text-white text-xs font-medium flex items-center justify-center ring-1 ring-black/[0.08]"
+      >
+        {initials}
+      </div>
+    )
+
+  return (
+    <div className="relative size-9 shrink-0">
+      {avatarCircle}
+      {verifiedPurchase && (
+        <span
+          aria-label="Verified purchase"
+          title="Verified purchase"
+          className="absolute right-0 bottom-0 size-3.5 flex items-center justify-center rounded-full bg-white"
+        >
+          <VerifiedIcon className="size-full fill-blue-500 text-white" />
+        </span>
+      )}
+    </div>
+  )
+}
+
+function ReviewsHeroCard({
+  hasSubmittedReview,
+  onWriteReview,
+}: ReviewsHeroCardProps) {
+  return (
+    <div className="relative w-full lg:max-w-[440px] xl:max-w-[520px] h-[230px] sm:h-[260px] md:h-[285px] lg:h-[290px] overflow-hidden rounded-2xl p-4 sm:p-6 flex flex-col justify-end">
+      <Image
+        src="/reviews.png"
+        alt=""
+        width={1487}
+        height={1058}
+        sizes="(max-width: 1024px) 100vw, (max-width: 1280px) 440px, 520px"
+        className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none"
+      />
+
+      <div className="relative z-10 w-full">
+        <button
+          type="button"
+          onClick={onWriteReview}
+          disabled={hasSubmittedReview}
+          className={`w-full inline-flex items-center justify-center gap-2 font-medium py-2.5 sm:py-3 rounded-xl text-xs sm:text-[13px] uppercase tracking-[0.06em] transition-[transform,background-color] duration-150 ${hasSubmittedReview
+            ? 'bg-neutral-900/80 backdrop-blur-md text-white/95 border border-white/15 shadow-sm cursor-not-allowed'
+            : 'bg-neutral-950 text-white hover:bg-black shadow-sm cursor-pointer active:scale-[0.99]'
+            }`}
+        >
+          {hasSubmittedReview && (
+            <CheckCircle2Icon className="size-4 text-emerald-400 shrink-0" aria-hidden />
+          )}
+          <TextMorph>
+            {hasSubmittedReview ? 'SUBMITTED THE REVIEW' : 'WRITE A REVIEW'}
+          </TextMorph>
+        </button>
+      </div>
+    </div>
+  )
 }
 
 export function ProductSections({ product, productImage }: ProductSectionsProps) {
@@ -162,17 +262,17 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
       })
       return
     }
-    
+
     // Check if user has already reviewed this product (computed server-side without exposing emails)
     const hasReviewed = product.reviews && product.reviews.some(
       review => review.isOwner
     )
-    
+
     if (hasReviewed) {
       toast.info('You have already submitted a review for this product')
       return
     }
-    
+
     setWriteReviewOpen(true)
   }
 
@@ -227,11 +327,11 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
   const getUserName = () => {
     if (!user) return ''
-    return user.user_metadata?.full_name || 
-           user.user_metadata?.name || 
-           user.user_metadata?.first_name || 
-           user.email?.split('@')[0] || 
-           'User'
+    return user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      user.user_metadata?.first_name ||
+      user.email?.split('@')[0] ||
+      'User'
   }
 
   // Build tabs array based on available content
@@ -250,6 +350,17 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
     tabsList.push({ id: 'support', label: 'Support' })
     return tabsList
   }, [hasFeatures, hasSpecs, hasFaqs])
+
+  const ratingBreakdown = useMemo(
+    () =>
+      [5, 4, 3, 2, 1].map((stars) => ({
+        stars,
+        count: product.reviews?.filter((r) => r.rating === stars).length || 0,
+      })),
+    [product.reviews]
+  )
+
+  const hasSubmittedReview = Boolean(user && product.reviews?.some((r) => r.isOwner))
 
   // Sync activeTab if the current tab is not in the updated tabs list
   useEffect(() => {
@@ -334,457 +445,371 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
       {tabs.length > 0 && (
         <StickyTabs tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />
       )}
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="space-y-10 sm:space-y-16 mt-6 sm:mt-8">
-        {/* Features Section */}
-        {product.features && product.features.length > 0 && (
-          <section id="features" className="scroll-mt-[72px]">
-            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Features</h2>
-            <div className="space-y-8">
-              {product.features.map((feature, index) => {
-                const imageUrl = feature.image?.asset ? 
-                  getSanityImageUrl(feature.image, { width: 1200, height: 500, fit: 'crop', quality: 85 }) : null;
-                
-                return (
-                <div
-                  key={index}
-                  className="relative w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl"
-                >
-                  {/* Feature Image */}
-                  {imageUrl ? (
+          {/* Features Section */}
+          {product.features && product.features.length > 0 && (
+            <section id="features" className="scroll-mt-[72px]">
+              <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Features</h2>
+              <div className="space-y-8">
+                {product.features.map((feature, index) => {
+                  const imageUrl = feature.image?.asset ?
+                    getSanityImageUrl(feature.image, { width: 1200, height: 500, fit: 'crop', quality: 85 }) : null;
+
+                  return (
+                    <div
+                      key={index}
+                      className="relative w-full h-[400px] md:h-[500px] overflow-hidden rounded-2xl"
+                    >
+                      {/* Feature Image */}
+                      {imageUrl ? (
+                        <Image
+                          src={imageUrl}
+                          alt={feature.title || `Feature ${index + 1}`}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                          <span className="text-gray-400">No image available</span>
+                        </div>
+                      )}
+
+                      {/* Overlay Text — bottom-left on mobile, center-left on sm+ */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent">
+                        <div className="flex items-end sm:items-center h-full px-4 sm:px-8 md:px-16 pb-6 sm:pb-0 max-w-2xl">
+                          <div className="text-white">
+                            <h3 className="type-h2 mb-2 sm:mb-4">
+                              {feature.title}
+                            </h3>
+                            <p className="type-large-body">
+                              {feature.description}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}            </div>
+            </section>
+          )}
+
+          {/* Specifications Section */}
+          {product.specifications && product.specifications.length > 0 && (
+            <section id="specs" className="scroll-mt-[72px]">
+              <h2 className="type-title mb-6 sm:mb-8">Specifications</h2>
+
+              {/* Specification Image - from first specification with image */}
+              {(() => {
+                const specWithImage = product.specifications.find(s => s.image);
+                const specImageUrl = specWithImage?.image?.asset ?
+                  getSanityImageUrl(specWithImage.image, { width: 1200, height: 400, fit: 'max', quality: 85 }) : null;
+
+                return specImageUrl ? (
+                  <div className="relative w-full h-[300px] md:h-[400px] mb-8 overflow-hidden rounded-2xl border border-gray-100">
                     <Image
-                      src={imageUrl}
-                      alt={feature.title || `Feature ${index + 1}`}
+                      src={specImageUrl}
+                      alt="Specifications"
                       fill
-                      className="object-cover"
+                      className="object-contain bg-white"
                       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
                     />
-                  ) : (
-                    <div className="w-full h-full bg-gray-200 flex items-center justify-center">
-                      <span className="text-gray-400">No image available</span>
-                    </div>
-                  )}
-                  
-                  {/* Overlay Text — bottom-left on mobile, center-left on sm+ */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/50 to-transparent">
-                    <div className="flex items-end sm:items-center h-full px-4 sm:px-8 md:px-16 pb-6 sm:pb-0 max-w-2xl">
-                      <div className="text-white">
-                        <h3 className="type-h2 mb-2 sm:mb-4">
-                          {feature.title}
-                        </h3>
-                        <p className="type-large-body">
-                          {feature.description}
-                        </p>
-                      </div>
-                    </div>
                   </div>
-                </div>
-              )})}            </div>
-          </section>
-        )}
+                ) : null;
+              })()}
 
-        {/* Specifications Section */}
-        {product.specifications && product.specifications.length > 0 && (
-          <section id="specs" className="scroll-mt-[72px]">
-            <h2 className="type-title mb-6 sm:mb-8">Specifications</h2>
-            
-            {/* Specification Image - from first specification with image */}
-            {(() => {
-              const specWithImage = product.specifications.find(s => s.image);
-              const specImageUrl = specWithImage?.image?.asset ? 
-                getSanityImageUrl(specWithImage.image, { width: 1200, height: 400, fit: 'max', quality: 85 }) : null;
-              
-              return specImageUrl ? (
-                <div className="relative w-full h-[300px] md:h-[400px] mb-8 overflow-hidden rounded-2xl border border-gray-100">
-                  <Image
-                    src={specImageUrl}
-                    alt="Specifications"
-                    fill
-                    className="object-contain bg-white"
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
-                  />
-                </div>
-              ) : null;
-            })()}
-            
-            <div className="space-y-8">
-              {product.specifications.map((specGroup, groupIndex) => (
-                <div key={groupIndex}>
-                  {specGroup.category && (
-                    <h3 className="type-large-body mb-4">
-                      {specGroup.category}
-                    </h3>
-                  )}
-                  <div className="overflow-hidden border border-border rounded-xl">
-                    <table className="w-full">
-                      <tbody>
-                        {specGroup.specs.map((spec, specIndex) => (
-                          <tr
-                            key={specIndex}
-                            className={
-                              specIndex % 2 === 0 ? 'bg-muted/50' : 'bg-card'
-                            }
-                          >
-                            <td className="px-3 sm:px-6 py-3 sm:py-4 font-medium text-sm sm:text-base">
-                              {spec.label}
-                            </td>
-                            <td className="px-3 sm:px-6 py-3 sm:py-4 text-muted-foreground text-sm sm:text-base">
-                              {spec.value}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Reviews Section */}
-        <section id="reviews" className="scroll-mt-[72px]">
-          <h2 className="type-title mb-6 sm:mb-8">Reviews</h2>
-          
-          {product.reviews && product.reviews.length > 0 ? (
-            <div className="flex gap-6">
-              {/* Left Side - MediaBetweenText Component - Vertical */}
-              <div className="flex-shrink-0 w-[80px] hidden md:flex items-start pt-4 justify-center">
-                <div style={{ writingMode: 'vertical-lr' }} className="flex items-center">
-                  <MediaBetweenText
-                    firstText="that's a nice ("
-                    secondText=") product!"
-                    mediaUrl={productImage}
-                    mediaType="image"
-                    triggerType="hover"
-                    mediaContainerClassName="w-[80px] h-[70px] overflow-hidden mx-auto"
-                    className="cursor-pointer text-2xl text-[#ff5941] lowercase font-medium flex items-center"
-                    leftTextClassName=""
-                    rightTextClassName=""
-                    animationVariants={{
-                      initial: { width: 0, opacity: 0 },
-                      animate: {
-                        width: '60px',
-                        opacity: 1,
-                        transition: { duration: 0.4, type: 'spring', bounce: 0 },
-                      },
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Right Side - Reviews Content */}
-              <div className="flex-1 space-y-6 sm:space-y-8">
-              {/* Rating Overview */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 p-4 sm:p-6 bg-gray-50 rounded-[28px]">
-                {/* Left: Overall Rating */}
-                <div className="bg-black text-white p-6 sm:p-8 rounded-xl">
-                  <p className="text-sm uppercase tracking-wider mb-3 sm:mb-4">REVIEWS</p>
-                  <div className="flex items-baseline gap-2 mb-3 sm:mb-4">
-                    <span className="text-5xl sm:text-6xl font-medium tabular-nums tracking-tight">
-                      <TextMorph>{product.averageRating.toFixed(1)}</TextMorph>
-                    </span>
-                    <span className="text-2xl text-gray-300">/5</span>
-                  </div>
-                  <div className="flex items-center gap-1 mb-4">
-                    {[...Array(5)].map((_, i) => (
-                      <span
-                        key={i}
-                        className={
-                          i < Math.floor(product.averageRating)
-                            ? 'text-white text-xl'
-                            : 'text-gray-500 text-xl'
-                        }
-                      >
-                        ★
-                      </span>
-                    ))}
-                  </div>
-                  <p className="text-sm text-gray-300 tabular-nums">
-                    <TextMorph>{product.totalReviews}</TextMorph> verified ratings
-                  </p>
-                  {(() => {
-                    const hasSubmittedReview = Boolean(
-                      user && product.reviews?.some((r) => r.isOwner)
-                    )
-                    return (
-                      <button
-                        onClick={handleWriteReview}
-                        className={`mt-6 w-full font-medium py-3 rounded-lg transition-colors ${
-                          hasSubmittedReview
-                            ? 'bg-gray-300 text-gray-700 cursor-not-allowed'
-                            : 'bg-white text-black hover:bg-gray-100'
-                        }`}
-                        disabled={hasSubmittedReview}
-                      >
-                        <TextMorph>
-                          {hasSubmittedReview ? 'SUBMITTED THE REVIEW' : 'WRITE A REVIEW'}
-                        </TextMorph>
-                      </button>
-                    )
-                  })()}
-                </div>
-
-
-                {/* Right: Rating Breakdown */}
-                <div className="space-y-3">
-                  <p className="font-medium mb-4">Rating Snapshot</p>
-                  
-                  {[5, 4, 3, 2, 1].map((star) => {
-                    const count = product.reviews?.filter(r => r.rating === star).length || 0
-                    const percentage = product.reviews?.length 
-                      ? (count / product.reviews.length) * 100 
-                      : 0
-                    
-                    return (
-                      <div key={star} className="flex items-center gap-4">
-                        <span className="text-sm font-medium w-12 tabular-nums">{star} stars</span>
-                        <div className="flex-1 h-2 bg-gray-200 overflow-hidden rounded-full">
-                          <div
-                            className="h-full bg-black rounded-full"
-                            style={{ width: `${percentage}%` }}
-                          />
-                        </div>
-                        <span className="text-sm text-gray-600 w-8 tabular-nums text-right">
-                          <TextMorph>{count}</TextMorph>
-                        </span>
-                      </div>
-                    )
-                  })}
-                  
-                  <div className="pt-4 border-t mt-6">
-                    <p className="font-medium mb-3">Overall Rating</p>
-                    <div className="flex items-center gap-2">
-                      <div className="flex">
-                        {[...Array(5)].map((_, i) => (
-                          <span
-                            key={i}
-                            className={
-                              i < Math.floor(product.averageRating)
-                                ? 'text-black text-2xl'
-                                : 'text-gray-300 text-2xl'
-                            }
-                          >
-                            ★
-                          </span>
-                        ))}
-                      </div>
-                      <span className="text-lg font-medium tabular-nums">
-                        <TextMorph>{product.averageRating.toFixed(1)}</TextMorph>
-                      </span>
-                      <span className="text-gray-600 tabular-nums">
-                        <TextMorph>{product.totalReviews}</TextMorph> Reviews
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Individual Reviews */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-5">
-                {product.reviews.map((review) => (
-                  <div
-                    key={review._id}
-                    className="border border-gray-200 p-4 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col min-h-[120px] rounded-xl"
-                  >
-                    {/* Header: User Name and Date/Year */}
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex-1">
-                        <p className="font-medium text-lg">{review.userName}</p>
-                        <div className="flex mt-1">
-                          {[...Array(5)].map((_, i) => (
-                            <span
-                              key={i}
+              <div className="space-y-8">
+                {product.specifications.map((specGroup, groupIndex) => (
+                  <div key={groupIndex}>
+                    {specGroup.category && (
+                      <h3 className="type-large-body mb-4">
+                        {specGroup.category}
+                      </h3>
+                    )}
+                    <div className="overflow-hidden border border-border rounded-xl">
+                      <table className="w-full">
+                        <tbody>
+                          {specGroup.specs.map((spec, specIndex) => (
+                            <tr
+                              key={specIndex}
                               className={
-                                i < review.rating
-                                  ? 'text-black text-lg'
-                                  : 'text-gray-300 text-lg'
+                                specIndex % 2 === 0 ? 'bg-muted/50' : 'bg-card'
                               }
                             >
-                              ★
-                            </span>
+                              <td className="px-3 sm:px-6 py-3 sm:py-4 font-medium text-sm sm:text-base">
+                                {spec.label}
+                              </td>
+                              <td className="px-3 sm:px-6 py-3 sm:py-4 text-muted-foreground text-sm sm:text-base">
+                                {spec.value}
+                              </td>
+                            </tr>
                           ))}
-                        </div>
-                      </div>
-                      <div className="text-right ml-2">
-                        <div className="text-sm font-medium text-gray-700">
-                          {new Date(review.reviewDate).getFullYear()}
-                        </div>
-                        <div className="text-xs text-gray-500">
-                          {new Date(review.reviewDate).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                          })}
-                        </div>
-                      </div>
+                        </tbody>
+                      </table>
                     </div>
-                    
-                    {/* Verified Purchase Badge */}
-                    {review.verifiedPurchase && (
-                      <div className="mb-2">
-                        <span className="text-xs bg-green-100 text-green-800 px-2.5 py-0.5 rounded-full font-medium">
-                          ✓ Verified
-                        </span>
-                      </div>
-                    )}
-                    
-                    {review.title && (
-                      <h4 className="font-medium text-sm mb-1">{review.title}</h4>
-                    )}
-                    
-                    <p className="text-xs text-gray-700 mb-2 line-clamp-3">{review.description}</p>
-                    
-                    {/* Review Images */}
-                    {review.images && review.images.length > 0 && (
-                      <div className="flex gap-1 flex-wrap mb-2">
-                        {review.images.map((img, idx) => {
-                          if (!img) return null;
-                          try {
-                            const imageUrl = getSanityImageUrl(img, {
-                              width: 60,
-                              height: 60,
-                              fit: 'crop',
-                              quality: 80,
-                            });
-                            const fullImageUrl = getSanityImageUrl(img, {
-                              width: 1200,
-                              height: 1200,
-                              fit: 'max',
-                              quality: 90,
-                            });
-                            return (
-                              <button
-                                key={idx}
-                                onClick={() => setPreviewImage(fullImageUrl)}
-                                className="relative w-14 h-14  overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
-                              >
-                                <Image
-                                  src={imageUrl}
-                                  alt={img.alt || 'Review image'}
-                                  fill
-                                  className="object-cover"
-                                />
-                              </button>
-                            );
-                          } catch {
-                            return null;
-                          }
-                        })}
-                      </div>
-                    )}
-                    
-                    {/* Delete Button - Icon Only (server-computed ownership, no email exposed) */}
-                    {user && review.isOwner && (
-                      <div className="mt-auto pt-2 flex justify-end">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDeleteReviewClick(review._id)}
-                          disabled={deletingReviewId === review._id}
-                          className="h-7 w-7 text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                          {deletingReviewId === review._id ? (
-                            <span className="text-xs">...</span>
-                          ) : (
-                            <HugeiconsIcon icon={Delete02Icon} className="w-3.5 h-3.5" />
-                          )}
-                        </Button>
-                      </div>
-                    )}
                   </div>
                 ))}
               </div>
-            </div>
-            </div>
-          ) : (
-            /* Empty State - No Reviews */
-            <div className="border border-gray-200 overflow-hidden rounded-2xl">
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-0">
-                {/* Left Side - Black Background */}
-                <div className="md:col-span-2 bg-black text-white p-8 sm:p-12 flex flex-col justify-center">
-                  <p className="text-sm uppercase tracking-wider mb-4">REVIEWS</p>
-                  <div className="flex items-baseline gap-2 mb-4">
-                    <span className="text-5xl sm:text-6xl font-medium">0.0</span>
-                    <span className="text-xl sm:text-2xl text-gray-400">/5</span>
+            </section>
+          )}
+
+          {/* Reviews Section */}
+          <section id="reviews" className="scroll-mt-[72px]">
+            <h2 className="type-title mb-4 sm:mb-5">Reviews</h2>
+
+            {product.reviews && product.reviews.length > 0 ? (
+              <div className="space-y-8 sm:space-y-10">
+                {/* Top Row: Left Scenic Card + Middle Vertical MediaBetweenText + Right Stacked Rating04 */}
+                <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_88px_1fr] xl:grid-cols-[minmax(0,520px)_96px_1fr] gap-6 lg:gap-6 xl:gap-8 items-stretch lg:items-center">
+                  {/* Left: Scenic Canyon Card + Write Review CTA */}
+                  <ReviewsHeroCard
+                    hasSubmittedReview={hasSubmittedReview}
+                    onWriteReview={handleWriteReview}
+                  />
+
+                  {/* Middle: Vertical rotated "that's a nice () product!" divider on lg+ (horizontal on mobile/tablet) */}
+                  <div className="flex items-center justify-center min-h-[58px] lg:min-h-[290px] overflow-visible">
+                    <div className="lg:rotate-90 flex items-center justify-center">
+                      <MediaBetweenText
+                        as="span"
+                        firstText="&apos;that's a nice ("
+                        secondText=") product!&apos;"
+                        mediaUrl={productImage}
+                        mediaType="image"
+                        triggerType="hover"
+                        mediaContainerClassName="h-[58px] sm:h-[76px] max-w-[76px] sm:max-w-none overflow-hidden flex items-center justify-center"
+                        mediaClassName="object-contain lg:-rotate-90"
+                        className="cursor-pointer text-[20px] sm:text-[24px] lg:text-[24px] leading-tight tracking-tight text-[#ff5941] lowercase font-medium flex items-center whitespace-nowrap"
+                        leftTextClassName=""
+                        rightTextClassName=""
+                        animationVariants={{
+                          initial: { width: 0, opacity: 0 },
+                          animate: {
+                            width: '80px',
+                            opacity: 1,
+                            transition: { duration: 0.4, type: 'spring', bounce: 0 },
+                          },
+                        }}
+                      />
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1 mb-4">
-                    {[...Array(5)].map((_, i) => (
-                      <span key={i} className="text-gray-600 text-2xl">
-                        ★
-                      </span>
-                    ))}
+
+                  {/* Right: Rating summary stacked above Rating bars */}
+                  <div className="min-w-0 flex items-center justify-center">
+                    <Rating04
+                      breakdown={ratingBreakdown}
+                      averageRating={product.averageRating}
+                      totalReviews={product.totalReviews}
+                      layout="stacked"
+                      className="max-w-[470px] mx-auto w-full border-0 bg-transparent p-0 sm:p-0"
+                    />
                   </div>
-                  <p className="text-sm text-gray-400">0 verified ratings</p>
-                  <button 
-                    onClick={handleWriteReview}
-                    className="mt-8 w-full bg-white text-black font-medium py-3 rounded-md hover:bg-gray-100 transition-colors"
-                  >
-                    WRITE A REVIEW
-                  </button>
                 </div>
 
+                {/* Bottom Compact Individual Reviews Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+                  {product.reviews.map((review) => (
+                    <div
+                      key={review._id}
+                      className="border border-gray-200 p-3.5 sm:p-4 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col min-h-[120px] rounded-xl"
+                    >
+                      {/* Header: Reviewer Profile Circle, Name, Stars and Date/Year */}
+                      <div className="flex items-start justify-between gap-2 mb-2.5">
+                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                          <ReviewerAvatar
+                            name={review.userName}
+                            avatarUrl={review.userAvatar}
+                            verifiedPurchase={review.verifiedPurchase}
+                          />
+                          <div className="min-w-0 flex-1">
+                            <span className="block font-medium text-sm sm:text-[15px] text-neutral-950 break-words leading-tight">
+                              {review.userName}
+                            </span>
+                            <div
+                              className="flex items-center gap-0.5 mt-1"
+                              role="img"
+                              aria-label={`${review.rating} out of 5 stars`}
+                            >
+                              {Array.from({ length: 5 }, (_, i) => (
+                                <StarIcon
+                                  key={i}
+                                  className={
+                                    i < review.rating
+                                      ? 'size-3.5 fill-[#f5b400] text-[#f5b400]'
+                                      : 'size-3.5 fill-current text-muted-foreground/30'
+                                  }
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <div className="text-xs font-medium text-gray-700 tabular-nums">
+                            {new Date(review.reviewDate).getFullYear()}
+                          </div>
+                          <div className="text-[11px] text-gray-500">
+                            {new Date(review.reviewDate).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                          </div>
+                        </div>
+                      </div>
+
+                      {review.title && (
+                        <h4 className="font-medium text-sm mb-1">{review.title}</h4>
+                      )}
+
+                      <p className="text-xs text-gray-700 mb-2 line-clamp-3">{review.description}</p>
+
+                      {/* Review Images */}
+                      {review.images && review.images.length > 0 && (
+                        <div className="flex gap-1 flex-wrap mb-2">
+                          {review.images.map((img, idx) => {
+                            if (!img) return null;
+                            try {
+                              const imageUrl = getSanityImageUrl(img, {
+                                width: 60,
+                                height: 60,
+                                fit: 'crop',
+                                quality: 80,
+                              });
+                              const fullImageUrl = getSanityImageUrl(img, {
+                                width: 1200,
+                                height: 1200,
+                                fit: 'max',
+                                quality: 90,
+                              });
+                              return (
+                                <button
+                                  key={idx}
+                                  onClick={() => setPreviewImage(fullImageUrl)}
+                                  className="relative w-14 h-14  overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+                                >
+                                  <Image
+                                    src={imageUrl}
+                                    alt={img.alt || 'Review image'}
+                                    fill
+                                    className="object-cover"
+                                  />
+                                </button>
+                              );
+                            } catch {
+                              return null;
+                            }
+                          })}
+                        </div>
+                      )}
+
+                      {/* Delete Button - Icon Only (server-computed ownership, no email exposed) */}
+                      {user && review.isOwner && (
+                        <div className="mt-auto pt-2 flex justify-end">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => handleDeleteReviewClick(review._id)}
+                            disabled={deletingReviewId === review._id}
+                            className="h-7 w-7 text-red-600 hover:text-red-700 hover:bg-red-50"
+                          >
+                            {deletingReviewId === review._id ? (
+                              <span className="text-xs">...</span>
+                            ) : (
+                              <HugeiconsIcon icon={Delete02Icon} className="w-3.5 h-3.5" />
+                            )}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* Empty State - No Reviews */
+              <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,440px)_1fr] xl:grid-cols-[minmax(0,520px)_1fr] gap-6 sm:gap-8 lg:gap-10 items-stretch md:items-end">
+                <ReviewsHeroCard
+                  hasSubmittedReview={false}
+                  onWriteReview={handleWriteReview}
+                />
+
                 {/* Right Side - Your Opinion Matters */}
-                <div className="md:col-span-3 bg-white p-8 sm:p-12 flex flex-col items-center justify-center text-center">
-                  <p className="text-4xl text-gray-300 italic mb-4">
+                <div className="p-6 sm:p-10 flex flex-col items-center justify-center text-center">
+                  <p className="text-3xl sm:text-4xl text-neutral-300 italic mb-3">
                     &ldquo;Your opinion matters.&rdquo;
                   </p>
-                  <p className="text-xl text-gray-400 uppercase tracking-wide">
+                  <p className="text-sm sm:text-base text-neutral-400 uppercase tracking-[0.14em] font-medium">
                     BE THE FIRST TO REVIEW
                   </p>
                 </div>
               </div>
-            </div>
-          )}
-        </section>
-
-        {/* FAQs Section */}
-        {hasFaqs && (
-          <section id="faqs" className="scroll-mt-[72px]">
-            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">FAQs</h2>
-            <Accordion type="single" collapsible className="w-full space-y-4">
-              {product.faqs?.filter(faq => faq && faq.question && faq.answer).map((faq, index) => (
-                <AccordionItem
-                  key={index}
-                  value={`item-${index}`}
-                  className="border border-gray-200 rounded-xl px-6 bg-white overflow-hidden shadow-2xs hover:border-gray-300 transition-colors"
-                >
-                  <AccordionTrigger className="text-left font-medium hover:no-underline">
-                    {faq.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-gray-700 pt-2">
-                    {faq.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+            )}
           </section>
-        )}
 
-        {/* Support Section */}
-        <section id="support" className="scroll-mt-[72px]">
-          <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Support</h2>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Side - Worldwide Assistance & Dither Map */}
-            <div className="lg:col-span-7 xl:col-span-8 w-full">
-              <Connect />
-            </div>
+          {/* FAQs Section */}
+          {hasFaqs && (
+            <section id="faqs" className="scroll-mt-[72px]">
+              <div className="grid grid-cols-1 md:grid-cols-[0.42fr_0.58fr] lg:grid-cols-[0.4fr_0.6fr] divide-y md:divide-y-0 md:divide-x divide-black/[0.08]">
+                {/* Left Column: Intro + Quick Support Link */}
+                <div className="pb-6 md:pb-0 md:pr-8 lg:pr-10 flex flex-col justify-start">
+                  <h2 className="type-title text-foreground">FAQs</h2>
+                  <span className="block text-base sm:text-lg text-muted-foreground mt-1.5">
+                    Your questions answered
+                  </span>
+                  <span className="block text-sm text-muted-foreground mt-6 sm:mt-8 leading-relaxed">
+                    Discover quick and comprehensive answers to common questions about our platform, services, and features.
+                  </span>
+                </div>
 
-            {/* Right Side - Book Component */}
-            <div className="lg:col-span-5 xl:col-span-4 flex items-center justify-center lg:justify-end lg:pt-14 xl:pt-16">
-              <Book 
-                title="Product Manual & Documentation" 
-                variant="simple"
-                width={250}
-                textured
-                catalogUrl={product.catalogUrl}
-                brandLogo={product.brand?.logo ? getSanityImageUrl(product.brand.logo, { width: 300, fit: 'max', quality: 90 }) : undefined}
-              />
+                {/* Right Column: Ordered FAQ Accordion List */}
+                <div className="pt-4 md:pt-0 md:pl-8 lg:pl-10">
+                  <Accordion type="single" collapsible className="w-full">
+                    {product.faqs
+                      ?.filter((faq) => faq && faq.question && faq.answer)
+                      .map((faq, index) => (
+                        <AccordionItem
+                          key={index}
+                          value={`item-${index}`}
+                          className="border-b border-black/[0.08] last:border-b-0 [&:has(+[data-state=open])]:border-b-0 px-2 sm:px-3 data-[state=open]:my-1.5 data-[state=open]:rounded-xl data-[state=open]:border data-[state=open]:border-black/[0.08] data-[state=open]:bg-white data-[state=open]:px-4 data-[state=open]:shadow-2xs transition-[background-color,border-radius,padding,box-shadow] duration-200"
+                        >
+                          <AccordionTrigger className="py-4 text-left text-[15px] sm:text-base font-medium text-foreground hover:no-underline cursor-pointer">
+                            {faq.question}
+                          </AccordionTrigger>
+                          <AccordionContent className="text-sm text-muted-foreground leading-relaxed pt-0 pb-4">
+                            {faq.answer}
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                  </Accordion>
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* Support Section */}
+          <section id="support" className="scroll-mt-[72px]">
+            <h2 className="mb-6 sm:mb-8 text-2xl sm:text-3xl font-medium">Support</h2>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Left Side - Worldwide Assistance & Dither Map */}
+              <div className="lg:col-span-7 xl:col-span-8 w-full">
+                <Connect />
+              </div>
+
+              {/* Right Side - Book Component */}
+              <div className="lg:col-span-5 xl:col-span-4 flex items-center justify-center lg:justify-end lg:pt-14 xl:pt-16">
+                <Book
+                  title="Product Manual & Documentation"
+                  variant="simple"
+                  width={250}
+                  textured
+                  catalogUrl={product.catalogUrl}
+                  brandLogo={product.brand?.logo ? getSanityImageUrl(product.brand.logo, { width: 300, fit: 'max', quality: 90 }) : undefined}
+                />
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
-    </div>
 
       {/* Write Review Dialog */}
       {user && (
@@ -800,33 +825,65 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <AlertDialogContent size="sm">
-          <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-            <AlertDialogDescription>
+          <AlertDialogHeader className="items-start text-left">
+            <AlertDialogTitle className="text-left font-medium tracking-tight text-neutral-900">
+              Delete this review?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-left text-sm text-neutral-500">
               This action cannot be undone. This will permanently delete your review.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteReview}
-              className="bg-red-600 hover:bg-red-700"
+          <AlertDialogFooter className="grid grid-cols-2 gap-3 mt-4 w-full">
+            <AlertDialogCancel
+              disabled={deletingReviewId === reviewToDelete}
+              className="w-full rounded-[14px] border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-medium h-11 text-[15px] transition-colors cursor-pointer"
             >
-              Delete
-            </AlertDialogAction>
+              Cancel
+            </AlertDialogCancel>
+            <HoldButton
+              doneLabel="Deleted"
+              backgroundColor="#27272a"
+              fillColor="#ef4444"
+              textColor="#f5f5f5"
+              fillTextColor="#ffffff"
+              size="md"
+              radius={14}
+              fillDirection="right"
+              holdTime={2000}
+              releaseTime={200}
+              pressScale={0.97}
+              wave
+              waveAmplitude={6}
+              glow
+              resetAfter={1200}
+              disabled={!reviewToDelete || deletingReviewId === reviewToDelete}
+              icon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              doneIcon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              onHold={() => {
+                setTimeout(() => {
+                  handleDeleteReview()
+                }, 350)
+              }}
+              onTap={() => {
+                toast.info('Press and hold to delete review')
+              }}
+              className="w-full"
+            >
+              Hold to delete
+            </HoldButton>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
       {/* Image Preview Dialog */}
       <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
-        <DialogContent className="max-w-5xl max-h-[90vh] p-0 overflow-hidden bg-black border-none" showCloseButton={false}>
+        <DialogContent className="max-w-5xl max-h-[90vh] p-0 overflow-hidden bg-[#f5f3f0] border border-black/[0.06]" showCloseButton={false}>
           <DialogTitle className="sr-only">Review Image Preview</DialogTitle>
           <button
             type="button"
             onClick={() => setPreviewImage(null)}
             aria-label="Close image preview"
-            className="absolute top-2 right-2 z-50 bg-white/90 p-2 text-black hover:bg-white transition-colors shadow-lg cursor-pointer rounded-md"
+            className="absolute top-3 right-3 z-50 bg-white/95 p-2 text-neutral-950 hover:bg-white transition-colors shadow-sm border border-black/[0.06] cursor-pointer rounded-full"
           >
             <HugeiconsIcon icon={Cancel01Icon} className="h-5 w-5" />
           </button>
@@ -836,7 +893,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                 src={previewImage}
                 alt="Review image preview"
                 fill
-                className="object-contain p-4"
+                className="object-contain p-4 sm:p-6"
               />
             </div>
           )}

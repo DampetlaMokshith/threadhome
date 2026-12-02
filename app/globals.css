@@ -255,6 +255,27 @@
     @apply border-border outline-ring/50;
   }
 
+  /* Prevent distortion-waves SVG foreignObject snapshots from turning Tailwind's `border: 0 solid` into `medium` (3px) borders */
+  [data-distortion-wave] :where(*:not([class*="border"])) {
+    border-style: none;
+  }
+  [data-distortion-wave] :where([class*="border-0"]) {
+    border-style: none;
+  }
+  [data-distortion-wave] :where(.border-t:not(.border)) {
+    border-right-style: none;
+    border-bottom-style: none;
+    border-left-style: none;
+  }
+  [data-distortion-wave] :where(.border-b:not(.border)) {
+    border-top-style: none;
+    border-right-style: none;
+    border-left-style: none;
+  }
+  [data-distortion-wave] :where([class*="border-b-0"]:last-child) {
+    border-bottom-style: none;
+  }
+
   /* Global Text Selection — Clean black highlight across entire website (replacing browser default blue) */
   ::selection {
     background-color: #000000;

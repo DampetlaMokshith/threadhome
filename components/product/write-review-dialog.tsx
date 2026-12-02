@@ -1,18 +1,28 @@
 'use client'
 
 import { useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
+import { StarIcon } from 'lucide-react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { StarIcon } from '@hugeicons/core-free-icons'
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Cancel01Icon } from '@hugeicons/core-free-icons'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
 import { Dropzone, DropzoneContent, DropzoneEmptyState } from '@/components/kibo-ui/dropzone'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { toast } from 'sonner'
 import { AppTooltip } from '@/components/ui/tooltip'
 import { TextMorph } from '@/components/ui/text-morph'
+import { cn } from '@/lib/utils'
 
 interface WriteReviewDialogProps {
   open: boolean
@@ -22,6 +32,10 @@ interface WriteReviewDialogProps {
   userName: string
 }
 
+const RATING_LABELS = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'] as const
+const DRAWER_SNAPS = [0.84, 0.96]
+const REVIEW_FORM_ID = 'write-review-form'
+
 export function WriteReviewDialog({
   open,
   onOpenChange,
@@ -30,12 +44,20 @@ export function WriteReviewDialog({
   userName,
 }: WriteReviewDialogProps) {
   const router = useRouter()
+  const [snap, setSnap] = useState<number | string | null>(DRAWER_SNAPS[0])
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [title, setTitle] = useState('')
   const [comment, setComment] = useState('')
   const [images, setImages] = useState<File[] | undefined>()
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) {
+      setSnap(DRAWER_SNAPS[0])
+    }
+    onOpenChange(nextOpen)
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -70,7 +92,6 @@ export function WriteReviewDialog({
       formData.append('title', title)
       formData.append('comment', comment)
 
-      // Add images if any
       if (images && images.length > 0) {
         images.forEach((image) => {
           formData.append('images', image)
@@ -92,12 +113,11 @@ export function WriteReviewDialog({
         description: 'Thank you for your feedback.',
       })
 
-      // Reset form
       setRating(0)
       setTitle('')
       setComment('')
       setImages(undefined)
-      onOpenChange(false)
+      handleOpenChange(false)
       router.refresh()
     } catch (error) {
       console.error('Error submitting review:', error)
@@ -110,139 +130,185 @@ export function WriteReviewDialog({
   }
 
   const displayRating = hoveredRating || rating
+  const isExpanded = snap === DRAWER_SNAPS[1]
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh]">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-medium">Write a Review</DialogTitle>
-          <p className="text-sm text-gray-600">{productTitle}</p>
-        </DialogHeader>
+    <Drawer
+      open={open}
+      onOpenChange={handleOpenChange}
+      snapPoints={DRAWER_SNAPS}
+      fadeFromIndex={0}
+      activeSnapPoint={snap}
+      setActiveSnapPoint={setSnap}
+    >
+      <DrawerContent className="data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:h-[96dvh] data-[vaul-drawer-direction=bottom]:max-h-[96dvh] rounded-t-3xl border-t border-black/[0.08] bg-background shadow-2xl">
+        <DrawerClose asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="Close review drawer"
+            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 rounded-full bg-[#f5f3f0] text-muted-foreground hover:bg-[#ebe7e2] hover:text-foreground cursor-pointer"
+          >
+            <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
+          </Button>
+        </DrawerClose>
 
-        <ScrollArea className="h-[calc(90vh-120px)] pr-4">
-          <form onSubmit={handleSubmit} noValidate className="space-y-6 mt-4">
-            {/* Rating Stars */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Rating *</label>
-              <div className="flex gap-2">
-                {[1, 2, 3, 4, 5].map((star) => {
-                  const ratingLabels = ['Poor', 'Fair', 'Good', 'Very Good', 'Excellent']
-                  return (
-                    <AppTooltip key={star} content={ratingLabels[star - 1]} side="top">
-                      <motion.button
-                        type="button"
-                        onClick={() => setRating(star)}
-                        onMouseEnter={() => setHoveredRating(star)}
-                        onMouseLeave={() => setHoveredRating(0)}
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                        className="focus:outline-none cursor-pointer"
-                        aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
-                      >
-                        <HugeiconsIcon icon={StarIcon}
-                          size={32}
-                          className={`transition-colors ${star <= displayRating
-                              ? 'fill-black text-black'
-                              : 'text-gray-300'
-                            }`}
-                        />
-                      </motion.button>
-                    </AppTooltip>
-                  )
-                })}
+        <div
+          className={cn(
+            'flex w-full flex-col transition-[max-height] duration-200',
+            isExpanded ? 'max-h-[calc(96dvh-28px)]' : 'max-h-[calc(84dvh-28px)]'
+          )}
+        >
+          <DrawerHeader className="mx-auto flex w-full max-w-6xl flex-row items-center justify-between gap-4 border-b border-black/[0.06] pl-5 pr-14 pt-3 pb-3.5 sm:pl-8 sm:pr-16 xl:pr-8 text-left shrink-0">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
+              <DrawerTitle className="text-xl sm:text-2xl font-medium tracking-tight text-foreground">
+                Write a Review
+              </DrawerTitle>
+              <DrawerDescription className="text-sm text-muted-foreground truncate">
+                {productTitle}
+              </DrawerDescription>
+            </div>
+
+            <Button
+              type="submit"
+              form={REVIEW_FORM_ID}
+              disabled={isSubmitting}
+              className="rounded-xl h-10 px-5 sm:px-6 bg-neutral-950 hover:bg-black text-white shrink-0 cursor-pointer active:scale-[0.97] transition-[transform,background-color] duration-150"
+            >
+              <TextMorph>{isSubmitting ? 'Posting...' : 'Post Review'}</TextMorph>
+            </Button>
+          </DrawerHeader>
+
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+            <form
+              id={REVIEW_FORM_ID}
+              onSubmit={handleSubmit}
+              noValidate
+              className="mx-auto grid w-full max-w-6xl grid-cols-1 md:grid-cols-[1.15fr_0.85fr] gap-5 md:gap-8 px-5 pt-4 pb-3 sm:px-8 sm:pt-5 sm:pb-4"
+            >
+              {/* Left Column: Rating, Title, Comment */}
+              <div className="flex flex-col gap-4 min-w-0">
+                {/* Rating Stars */}
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-3">
+                    <Label className="text-sm font-medium text-foreground">
+                      Rating <span className="text-[#ff5941]">*</span>
+                    </Label>
+
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {[1, 2, 3, 4, 5].map((star) => {
+                      const isFilled = star <= displayRating
+                      return (
+                        <AppTooltip key={star} content={RATING_LABELS[star]} side="bottom">
+                          <motion.button
+                            type="button"
+                            onClick={() => setRating(star)}
+                            onMouseEnter={() => setHoveredRating(star)}
+                            onMouseLeave={() => setHoveredRating(0)}
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.92 }}
+                            className="p-0.5 bg-transparent border-0 focus:outline-none cursor-pointer"
+                            aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
+                          >
+                            <StarIcon
+                              className={cn(
+                                'size-8 transition-colors duration-150',
+                                isFilled
+                                  ? 'fill-[#f5b400] text-[#f5b400]'
+                                  : 'fill-transparent text-muted-foreground/35 hover:text-muted-foreground/55'
+                              )}
+                            />
+                          </motion.button>
+                        </AppTooltip>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Review Title */}
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="review-title" className="text-sm font-medium text-foreground">
+                    Review Title <span className="text-[#ff5941]">*</span>
+                  </Label>
+                  <SmoothInput
+                    id="review-title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    placeholder="Summarize your experience"
+                    maxLength={100}
+                    required
+                    fontSize={14}
+                    caretClassName="bg-foreground"
+                    wrapperClassName="w-full h-10 border border-black/[0.1] rounded-xl px-3.5 flex items-center transition-colors focus-within:border-foreground bg-[#f5f3f0]/40 focus-within:bg-background"
+                    className="w-full bg-transparent text-sm font-normal text-foreground placeholder:text-muted-foreground outline-none"
+                  />
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    <TextMorph>{title.length}</TextMorph>/100 characters
+                  </span>
+                </div>
+
+                {/* Review Comment */}
+                <div className="flex flex-col gap-1.5">
+                  <Label htmlFor="review-comment" className="text-sm font-medium text-foreground">
+                    Your Review <span className="text-[#ff5941]">*</span>
+                  </Label>
+                  <textarea
+                    id="review-comment"
+                    value={comment}
+                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setComment(e.target.value)}
+                    placeholder="Share your experience with this product..."
+                    rows={3}
+                    maxLength={1000}
+                    required
+                    className="flex min-h-[88px] w-full rounded-xl border border-black/[0.1] bg-[#f5f3f0]/40 px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:outline-none focus-visible:border-foreground focus-visible:bg-background disabled:cursor-not-allowed disabled:opacity-50 resize-none"
+                  />
+                  <span className="text-xs text-muted-foreground tabular-nums">
+                    <TextMorph>{comment.length}</TextMorph>/1000 characters (minimum 10)
+                  </span>
+                </div>
               </div>
-              {rating > 0 && (
-                <p className="text-sm text-gray-600">
-                  <TextMorph>
-                    {['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][rating]}
-                  </TextMorph>
-                </p>
-              )}
-            </div>
 
-            {/* Review Title */}
-            <div className="space-y-2">
-              <label htmlFor="title" className="text-sm font-medium">
-                Review Title *
-              </label>
-              <SmoothInput
-                id="title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Summarize your experience"
-                maxLength={100}
-                required
-                fontSize={14}
-                caretClassName="bg-black"
-                wrapperClassName="w-full h-10 border border-input rounded-md px-3 flex items-center transition-colors focus-within:border-black bg-background shadow-2xs"
-                className="w-full bg-transparent text-sm font-normal text-foreground placeholder:text-muted-foreground outline-none"
-              />
-              <p className="text-xs text-gray-500">
-                <TextMorph>{title.length}</TextMorph>/100 characters
-              </p>
-            </div>
+              {/* Right Column: Image Upload */}
+              <div className="flex flex-col gap-2 min-w-0">
+                <Label className="text-sm font-medium text-foreground">
+                  Upload Images (Optional)
+                </Label>
+                <Dropzone
+                  accept={{ 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }}
+                  maxFiles={5}
+                  maxSize={1024 * 1024 * 5}
+                  onDrop={setImages}
+                  onError={(error) => toast.error(error.message)}
+                  src={images}
+                  className="flex-1 min-h-[150px] md:min-h-[216px] py-6 rounded-xl border-dashed border-black/[0.12] bg-[#f5f3f0]/40 hover:bg-[#f5f3f0]/75 transition-colors"
+                >
+                  <DropzoneEmptyState />
+                  <DropzoneContent />
+                </Dropzone>
+                <span className="text-xs text-muted-foreground">
+                  Upload up to 5 images (PNG, JPG, JPEG, WEBP). Max 5MB per image.
+                </span>
+              </div>
+            </form>
 
-            {/* Review Comment */}
-            <div className="space-y-2">
-              <label htmlFor="comment" className="text-sm font-medium">
-                Your Review *
-              </label>
-              <textarea
-                id="comment"
-                value={comment}
-                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setComment(e.target.value)}
-                placeholder="Share your experience with this product..."
-                rows={5}
-                maxLength={1000}
-                required
-                className="flex min-h-[80px] w-full border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
-              />
-              <p className="text-xs text-gray-500">
-                <TextMorph>{comment.length}</TextMorph>/1000 characters (minimum 10)
-              </p>
+            {/* Full-Width Rectangular Banner (1400:120 aspect ratio) */}
+            <div className="mx-auto w-full max-w-[1400px] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-6">
+              <div className="relative w-full aspect-[16/5] sm:aspect-[1400/120] overflow-hidden rounded-xl border border-black/[0.06] bg-[#e6d5be]">
+                <Image
+                  src="/review-drawer-banner.jpg"
+                  alt=""
+                  fill
+                  sizes="(max-width: 768px) 100vw, 1400px"
+                  className="object-cover object-right pointer-events-none select-none"
+                />
+              </div>
             </div>
-
-            {/* Image Upload */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium">Upload Images (Optional)</label>
-              <Dropzone
-                accept={{ 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }}
-                maxFiles={5}
-                maxSize={1024 * 1024 * 5}
-                onDrop={setImages}
-                onError={(error) => toast.error(error.message)}
-                src={images}
-                className="h-32"
-              >
-                <DropzoneEmptyState />
-                <DropzoneContent />
-              </Dropzone>
-              <p className="text-xs text-gray-500">
-                Upload up to 5 images (PNG, JPG, JPEG, WEBP). Max 5MB per image.
-              </p>
-            </div>
-
-            {/* Submit Button */}
-            <div className="flex justify-end gap-3 pt-4 border-t">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-                disabled={isSubmitting}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={isSubmitting}
-                className="bg-black hover:bg-gray-800"
-              >
-                <TextMorph>{isSubmitting ? 'Posting...' : 'Post Review'}</TextMorph>
-              </Button>
-            </div>
-          </form>
-        </ScrollArea>
-      </DialogContent>
-    </Dialog>
+          </div>
+        </div>
+      </DrawerContent>
+    </Drawer>
   )
 }

@@ -362,47 +362,49 @@ export function ProductActions({
               <span className="font-medium">Category:</span> {category.name}
             </span>
           )}
-          {averageRating > 0 && (
-            <div className="flex items-center gap-1 sm:gap-2">
-              <div className="flex items-center">
-                {[...Array(5)].map((_, i) => (
-                  <HugeiconsIcon icon={StarIcon}
-                    key={i}
-                    size={14}
-                    className={`${
-                      i < Math.floor(averageRating)
-                        ? 'fill-black text-black'
-                        : 'text-gray-300'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-xs sm:text-sm font-medium text-black">
-                <TextMorph>{averageRating.toFixed(1)}</TextMorph>
-              </span>
-              <span className="text-xs sm:text-sm text-gray-600">
-                (<TextMorph>{totalReviews || 0}</TextMorph>)
-              </span>
-            </div>
-          )}
         </div>
+        {averageRating > 0 && (
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center">
+              {[...Array(5)].map((_, i) => (
+                <HugeiconsIcon icon={StarIcon}
+                  key={i}
+                  size={14}
+                  className={`${
+                    i < Math.floor(averageRating)
+                      ? 'fill-[#f5b400] text-[#f5b400]'
+                      : 'text-gray-300'
+                  }`}
+                />
+              ))}
+            </div>
+            <span className="text-xs sm:text-sm font-medium text-black">
+              <TextMorph>{averageRating.toFixed(1)}</TextMorph>
+            </span>
+            <span className="text-xs sm:text-sm text-gray-600">
+              (<TextMorph>{totalReviews || 0}</TextMorph>)
+            </span>
+          </div>
+        )}
       </div>
 
       {/* Price, Stock Status and Share */}
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
-          <span className="type-title text-foreground tabular-nums tracking-tight">
-            <TextMorph>₹{activePrice.toLocaleString('en-IN')}</TextMorph>
-          </span>
-          {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
-            <>
-              <span className="type-large-body text-gray-400 line-through tabular-nums">
+        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+          <div className="flex items-baseline gap-2 sm:gap-2.5">
+            <span className="type-title leading-none text-foreground tabular-nums tracking-tight">
+              <TextMorph>₹{activePrice.toLocaleString('en-IN')}</TextMorph>
+            </span>
+            {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
+              <span className="type-large-body leading-none text-neutral-400 tabular-nums relative inline-block after:content-[''] after:pointer-events-none after:absolute after:-inset-x-0.5 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-neutral-400">
                 <TextMorph>₹{activeCompareAtPrice.toLocaleString('en-IN')}</TextMorph>
               </span>
-              <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-[6px] tabular-nums">
-                Save <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph>
-              </span>
-            </>
+            )}
+          </div>
+          {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
+            <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-[6px] tabular-nums">
+              <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph> Off!
+            </span>
           )}
           {!activeIsAvailable && (
             <span className="type-body-12 px-2.5 py-1 bg-red-50 text-red-700 border border-red-200 rounded-[6px] font-medium">
@@ -540,7 +542,7 @@ export function ProductActions({
       <Accordion type="single" collapsible className="w-full">
         {deliveryInfo && (
           <AccordionItem value="delivery">
-            <AccordionTrigger className="text-left font-medium">
+            <AccordionTrigger className="text-left font-medium hover:no-underline cursor-pointer">
               Delivery Information
             </AccordionTrigger>
             <AccordionContent>
@@ -551,7 +553,7 @@ export function ProductActions({
 
         {supportInfo && (
           <AccordionItem value="support">
-            <AccordionTrigger className="text-left font-medium">
+            <AccordionTrigger className="text-left font-medium hover:no-underline cursor-pointer">
               Support Information
             </AccordionTrigger>
             <AccordionContent>

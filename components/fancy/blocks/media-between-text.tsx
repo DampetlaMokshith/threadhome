@@ -33,6 +33,11 @@ interface MediaBetweenTextProps {
   mediaContainerClassName?: string
 
   /**
+   * Optional class name for the inner media element
+   */
+  mediaClassName?: string
+
+  /**
    * Fallback URL for video poster or image loading
    */
   fallbackUrl?: string
@@ -128,6 +133,7 @@ export const MediaBetweenText = forwardRef<
       mediaUrl,
       mediaType,
       mediaContainerClassName,
+      mediaClassName,
       fallbackUrl,
       as = "p",
       autoPlay = true,
@@ -212,7 +218,7 @@ export const MediaBetweenText = forwardRef<
                 src={mediaUrl}
                 alt={alt || `${firstText} ${secondText}`}
                 fill
-                className="object-cover"
+                className={cn("object-cover", mediaClassName)}
               />
             </div>
           )}

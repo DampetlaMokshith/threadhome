@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef, useMemo } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   SentIcon,
@@ -8,11 +9,58 @@ import {
   RefreshIcon,
   AiSparklesIcon,
   MessageMultiple01Icon,
+  Tv02Icon,
+  SpeakerIcon,
+  PhoneShakeIcon,
+  FridgeIcon,
+  Wardrobe02Icon,
+  Sofa01Icon,
+  LaptopIcon,
+  WashingMachineIcon,
 } from '@hugeicons/core-free-icons'
 import { AppTooltip } from '@/components/ui/tooltip'
 import { Persona, type PersonaState } from '@/components/ai-elements/persona'
 import { TextMorph } from '@/components/ui/text-morph'
 import { ScrollArea } from '@/components/ui/scroll-area'
+
+const HEADER_ORB_SIZE = 24
+const ORB_SPRING = {
+  type: 'spring' as const,
+  stiffness: 340,
+  damping: 30,
+  mass: 0.85,
+}
+
+interface OrbLayout {
+  assistX: number
+  assistY: number
+  assistSize: number
+  headerX: number
+  headerY: number
+}
+
+function getRelativeOffset(el: HTMLElement, ancestor: HTMLElement) {
+  let x = 0
+  let y = 0
+  let curr: HTMLElement | null = el
+  while (curr && curr !== ancestor) {
+    x += curr.offsetLeft
+    y += curr.offsetTop
+    curr = curr.offsetParent as HTMLElement | null
+  }
+  return { x, y }
+}
+
+const IDLE_APPLIANCE_ICONS = [
+  Tv02Icon,
+  SpeakerIcon,
+  PhoneShakeIcon,
+  FridgeIcon,
+  Wardrobe02Icon,
+  Sofa01Icon,
+  LaptopIcon,
+  WashingMachineIcon,
+] as const
 
 export interface ProductChatContext {
   title: string
@@ -202,12 +250,56 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
   const [isInputFocused, setIsInputFocused] = useState(false)
   const [apiKeyMissing, setApiKeyMissing] = useState(false)
   const [viewMode, setViewMode] = useState<'assist' | 'history'>('assist')
+  const [showAssistReply, setShowAssistReply] = useState(false)
   const [isOrbReady, setIsOrbReady] = useState(false)
+  const [idleIconIndex, setIdleIconIndex] = useState(0)
+  const [orbLayout, setOrbLayout] = useState<OrbLayout | null>(null)
+  const shouldReduceMotion = useReducedMotion()
+  const isUserTyping = input.length > 0
   const hasLoadedStorageRef = useRef(false)
-  const messagesEndRef = useRef<HTMLDivElement>(null)
+  const historyScrollRef = useRef<HTMLDivElement>(null)
   const stageScrollRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDivElement>(null)
+  const hobTitleRef = useRef<HTMLSpanElement>(null)
+  const assistSlotRef = useRef<HTMLDivElement>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
+
+  // Measure relative offsets of Assist center slot and Header slot inside dialogRef for seamless single-orb flight
+  useEffect(() => {
+    if (!open) return
+    const dialogEl = dialogRef.current
+    const assistEl = assistSlotRef.current
+    const titleEl = hobTitleRef.current
+    if (!dialogEl || !assistEl || !titleEl) return
+
+    const measure = () => {
+      const assistSize = assistEl.offsetWidth || 96
+      const assistPos = getRelativeOffset(assistEl, dialogEl)
+      const titlePos = getRelativeOffset(titleEl, dialogEl)
+      const headerCenterX = titlePos.x + titleEl.offsetWidth + 6 + HEADER_ORB_SIZE / 2
+      const headerCenterY = titlePos.y + titleEl.offsetHeight / 2
+
+      setOrbLayout({
+        assistX: assistPos.x,
+        assistY: assistPos.y,
+        assistSize,
+        headerX: headerCenterX - assistSize / 2,
+        headerY: headerCenterY - assistSize / 2,
+      })
+    }
+
+    const rafId = window.requestAnimationFrame(measure)
+    const observer = new ResizeObserver(measure)
+    observer.observe(dialogEl)
+    observer.observe(assistEl)
+    observer.observe(titleEl)
+
+    return () => {
+      window.cancelAnimationFrame(rafId)
+      observer.disconnect()
+      setOrbLayout(null)
+    }
+  }, [open, showAssistReply, isStreaming])
 
   // Hydrate persisted history lazily on first open with minimal localStorage reads
   useEffect(() => {
@@ -219,30 +311,46 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
     }
   }, [open, storageKey])
 
+  // Cycle through the 8 appliance icons one by one while composer input is empty
+  useEffect(() => {
+    if (!open || isUserTyping || isStreaming) return
+    const timer = window.setInterval(() => {
+      setIdleIconIndex((prev) => (prev + 1) % IDLE_APPLIANCE_ICONS.length)
+    }, 1100)
+    return () => window.clearInterval(timer)
+  }, [open, isUserTyping, isStreaming])
+
   // Reset storage load flag if product context changes
   useEffect(() => {
     hasLoadedStorageRef.current = false
   }, [storageKey])
 
-  // Keep stage or history scrolled smoothly
+  // Keep active ScrollArea viewport pinned smoothly without scrolling outer page
   useEffect(() => {
     if (!open) return
     const prefersReduced =
       typeof window !== 'undefined' &&
       window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
-    const behavior = prefersReduced ? 'auto' : 'smooth'
+    const behavior: ScrollBehavior = prefersReduced ? 'auto' : 'smooth'
 
-    if (viewMode === 'history') {
-      messagesEndRef.current?.scrollIntoView({ behavior })
+    if (viewMode === 'history' && historyScrollRef.current) {
+      const viewport = historyScrollRef.current.querySelector<HTMLElement>(
+        '[data-slot="scroll-area-viewport"]'
+      )
+      if (viewport) {
+        viewport.scrollTo({ top: viewport.scrollHeight, behavior })
+      }
     } else if (stageScrollRef.current && isStreaming) {
-      const viewport = stageScrollRef.current.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')
+      const viewport = stageScrollRef.current.querySelector<HTMLElement>(
+        '[data-slot="scroll-area-viewport"]'
+      )
       if (viewport) {
         viewport.scrollTop = viewport.scrollHeight
       }
     }
   }, [messages, isStreaming, open, viewMode])
 
-  // Focus management: focus composer on open, trap Tab inside dialog, restore opener focus on close
+  // Focus management & clear Assist stage when dialog closes (preserving history in View Chat)
   useEffect(() => {
     if (!open) return
 
@@ -286,11 +394,14 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
       window.removeEventListener('keydown', handleKeyDown)
       previousFocusRef.current?.focus?.()
       setIsOrbReady(false)
+      setShowAssistReply(false)
+      setViewMode('assist')
     }
   }, [open, onOpenChange])
 
   const handleReset = () => {
     setMessages([])
+    setShowAssistReply(false)
     setApiKeyMissing(false)
     setViewMode('assist')
     saveStoredMessages(storageKey, [])
@@ -299,6 +410,8 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
   const sendMessage = async (textToSend?: string) => {
     const query = (textToSend ?? input).trim()
     if (!query || isStreaming) return
+
+    setShowAssistReply(true)
 
     const userMessage: Message = {
       id: `user-${Date.now()}`,
@@ -486,27 +599,79 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
       />
 
       {/* Dock-Aligned Container Matching max-w-4xl Dock Geometry Above Ask Hob */}
-      <div className="relative z-10 w-full max-w-4xl h-full pointer-events-none flex items-end justify-center sm:justify-end pb-[72px] sm:pb-[78px]">
+      <div className="relative z-10 w-full max-w-4xl h-full pointer-events-none flex items-end justify-center sm:justify-end pb-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] sm:pb-[78px]">
         {/* Hob AI Assist Card Anchored Right Above Ask Hob */}
         <div
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Hob AI Assist"
-          className="pointer-events-auto relative w-full max-w-[430px] h-[min(520px,calc(100dvh-9.5rem))] flex flex-col bg-[#f5f5f4] rounded-[24px] shadow-[0_20px_50px_-14px_rgba(0,0,0,0.2)] border border-black/[0.08] overflow-hidden origin-bottom sm:origin-bottom-right animate-in fade-in slide-in-from-bottom-2 zoom-in-[0.97] duration-200"
+          className="pointer-events-auto relative w-full max-w-[430px] h-[min(520px,calc(100dvh-6rem))] sm:h-[min(520px,calc(100dvh-9.5rem))] flex flex-col bg-[#f5f5f4] rounded-[20px] sm:rounded-[24px] shadow-[0_20px_50px_-14px_rgba(0,0,0,0.2)] border border-black/[0.08] overflow-hidden origin-bottom sm:origin-bottom-right animate-in fade-in slide-in-from-bottom-2 zoom-in-[0.97] duration-200"
         >
-          {/* Top Minimal Header */}
-          <div className="flex items-center justify-between px-5 pt-4 pb-2 shrink-0">
-            <div className="flex items-center gap-2 min-w-0">
+          {/* Single Persistent WebGL2 Persona Orb gliding smoothly between Assist Center & Header */}
+          {orbLayout && (
+            <motion.div
+              aria-hidden={viewMode === 'history'}
+              initial={{
+                x: orbLayout.assistX,
+                y: orbLayout.assistY,
+                scale: 1,
+                opacity: 1,
+              }}
+              animate={{
+                x: viewMode === 'history' ? orbLayout.headerX : orbLayout.assistX,
+                y: viewMode === 'history' ? orbLayout.headerY : orbLayout.assistY,
+                scale: viewMode === 'history' ? HEADER_ORB_SIZE / orbLayout.assistSize : 1,
+                opacity: 1,
+              }}
+              transition={shouldReduceMotion ? { duration: 0 } : ORB_SPRING}
+              style={{
+                width: orbLayout.assistSize,
+                height: orbLayout.assistSize,
+                transformOrigin: 'center center',
+              }}
+              className="pointer-events-none absolute top-0 left-0 z-20 rounded-full flex items-center justify-center"
+            >
+              <span
+                aria-hidden="true"
+                className={`absolute inset-[8%] rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#e2d9d5_32%,#7b6e68_68%,#1f1d1c_100%)] shadow-inner transition-opacity duration-300 ${
+                  isOrbReady ? 'opacity-0' : 'opacity-100'
+                }`}
+              />
+              <Persona
+                variant="opal"
+                state={personaState}
+                onLoad={() => setIsOrbReady(true)}
+                onPlay={() => setIsOrbReady(true)}
+                className="relative z-10 w-full h-full"
+              />
+            </motion.div>
+          )}
 
-              <span className="text-[15px] font-medium text-neutral-900 tracking-[-0.01em] whitespace-nowrap">
+          {/* Top Minimal Header */}
+          <div className="flex items-center justify-between px-4 pt-3.5 pb-1.5 sm:px-5 sm:pt-4 sm:pb-2 shrink-0 gap-2">
+            <div className="flex items-center min-w-0">
+              <span
+                ref={hobTitleRef}
+                className="text-[14px] sm:text-[15px] font-medium text-neutral-900 tracking-[-0.01em] whitespace-nowrap shrink-0"
+              >
                 Hob AI
               </span>
-              {product?.title && (
-                <span className="text-xs text-neutral-400 truncate max-w-[200px] hidden sm:inline">
-                  · {product.title}
-                </span>
-              )}
+              <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ width: viewMode === 'history' ? HEADER_ORB_SIZE + 8 : 0 }}
+                transition={shouldReduceMotion ? { duration: 0 } : ORB_SPRING}
+                className="inline-block shrink-0 h-6"
+              />
+              <span className="ml-1.5 sm:ml-2 text-xs text-neutral-400 truncate max-w-[165px] sm:max-w-[215px]">
+                ·{' '}
+                <TextMorph>
+                  {viewMode === 'history'
+                    ? `${messages.length} saved`
+                    : product?.title || 'Appliance Assist'}
+                </TextMorph>
+              </span>
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
@@ -538,7 +703,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
 
           {/* API Key Missing Alert */}
           {apiKeyMissing && (
-            <div className="p-2.5 mx-4 mt-1 text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-xl leading-relaxed shrink-0">
+            <div className="p-2.5 mx-3.5 sm:mx-4 mt-1 text-xs bg-amber-50 border border-amber-200 text-amber-800 rounded-xl leading-relaxed shrink-0">
               <p className="font-semibold">OpenRouter API Key Not Set</p>
               <p className="opacity-90">
                 Add <code className="bg-amber-100 px-1 rounded font-mono">OPENROUTER_API_KEY</code> to{' '}
@@ -547,117 +712,134 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
             </div>
           )}
 
-          {/* Main Center Body: Keep Assist Stage mounted so WebGL2 Persona orb never flickers/reloads when toggling View Chat */}
-          <div
-            className={
-              viewMode === 'assist'
-                ? 'flex-1 min-h-0 px-5 py-3 flex flex-col items-center justify-center'
-                : 'hidden'
-            }
-          >
-            {/* Ambient Interactive Persona Orb */}
-            <div className="relative size-24 sm:size-28 rounded-full flex items-center justify-center shrink-0 mb-4">
-              <span
-                aria-hidden="true"
-                className={`absolute inset-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#e2d9d5_32%,#7b6e68_68%,#1f1d1c_100%)] shadow-inner transition-opacity duration-300 ${isOrbReady ? 'opacity-0' : 'opacity-100'
-                  }`}
-              />
-              <Persona
-                variant="opal"
-                state={personaState}
-                onLoad={() => setIsOrbReady(true)}
-                onPlay={() => setIsOrbReady(true)}
-                className="relative z-10 size-24 sm:size-28"
-              />
+          {/* Stacked Body Views (Both kept mounted in layout for instant orb coordinate & smooth crossfade) */}
+          <div className="relative flex-1 min-h-0 overflow-hidden">
+            {/* Assist Center Stage */}
+            <div
+              aria-hidden={viewMode !== 'assist'}
+              className={`absolute inset-0 px-4 py-2 sm:px-5 sm:py-3 flex flex-col items-center justify-center transition-[opacity,visibility] duration-200 ${
+                viewMode === 'assist' ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'
+              }`}
+            >
+              {/* Measured Center Slot for Persistent Persona Orb */}
+              <div
+                ref={assistSlotRef}
+                className="relative size-20 sm:size-28 rounded-full flex items-center justify-center shrink-0 mb-3 sm:mb-4"
+              >
+                {!orbLayout && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#ffffff_0%,#e2d9d5_32%,#7b6e68_68%,#1f1d1c_100%)] shadow-inner"
+                  />
+                )}
+              </div>
+
+              {/* Stage Content: Shows fresh prompt after reopen; streams/scrolls active session replies */}
+              <div
+                ref={stageScrollRef}
+                className="w-full max-w-[364px] min-h-0 flex-1 flex items-center justify-center text-center"
+              >
+                {showAssistReply && isStreaming && !latestAssistantMessage?.content ? (
+                  <p className="text-[15px] sm:text-[16px] text-neutral-500 font-normal animate-pulse">
+                    <TextMorph>Thinking...</TextMorph>
+                  </p>
+                ) : showAssistReply && latestAssistantMessage?.content ? (
+                  <ScrollArea
+                    type="always"
+                    className="w-full h-full max-h-[168px] sm:max-h-[195px] [&_[data-slot=scroll-area-viewport]]:overscroll-contain [&_[data-slot=scroll-area-viewport]]:touch-pan-y [&_[data-slot=scroll-area-viewport]]:[-webkit-overflow-scrolling:touch]"
+                  >
+                    <div className="text-left sm:text-center pl-1 pr-3 py-0.5">
+                      {renderFormattedText(latestAssistantMessage.content, true)}
+                    </div>
+                  </ScrollArea>
+                ) : (
+                  <div className="space-y-1.5 px-1">
+                    <p className="text-[15px] sm:text-[17px] text-neutral-500 font-normal leading-snug">
+                      <TextMorph>
+                        {product?.title
+                          ? 'What do you want to know about this product?'
+                          : 'What do you want to know about appliances today?'}
+                      </TextMorph>
+                    </p>
+                    {product?.price && (
+                      <p className="text-xs text-neutral-400 font-medium tabular-nums">
+                        <TextMorph>₹{product.price.toLocaleString('en-IN')}</TextMorph>
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
-            {/* Stage Content with Slim Vertical Scrollbar for Long Responses */}
-            <div ref={stageScrollRef} className="w-full max-w-[364px] text-center">
-              {isStreaming && !latestAssistantMessage?.content ? (
-                <p className="text-[16px] text-neutral-500 font-normal animate-pulse">
-                  Thinking.
-                </p>
-              ) : latestAssistantMessage?.content ? (
-                <ScrollArea type="always" className="w-full max-h-[175px]">
-                  <div className="text-left sm:text-center pl-1 pr-3 py-0.5">
-                    {renderFormattedText(latestAssistantMessage.content, true)}
-                  </div>
-                </ScrollArea>
-              ) : (
-                <div className="space-y-1.5">
-                  <p className="text-[16px] sm:text-[17px] text-neutral-500 font-normal leading-snug">
-                    {product?.title
-                      ? 'What do you want to know about this product?'
-                      : 'What do you want to know about appliances today?'}
-                  </p>
-                  {product?.price && (
-                    <p className="text-xs text-neutral-400 font-medium tabular-nums">
-                      <TextMorph>₹{product.price.toLocaleString('en-IN')}</TextMorph>
-                    </p>
+            {/* Previous Chat History View (Persisted in localStorage) */}
+            <div
+              ref={historyScrollRef}
+              aria-hidden={viewMode !== 'history'}
+              className={`absolute inset-0 flex flex-col transition-[opacity,visibility] duration-200 ${
+                viewMode === 'history' ? 'opacity-100 visible pointer-events-auto' : 'opacity-0 invisible pointer-events-none'
+              }`}
+            >
+              <ScrollArea
+                type="auto"
+                className="flex-1 min-h-0 px-3 sm:px-4 [&_[data-slot=scroll-area-viewport]]:overscroll-contain [&_[data-slot=scroll-area-viewport]]:touch-pan-y [&_[data-slot=scroll-area-viewport]]:[-webkit-overflow-scrolling:touch]"
+              >
+                <div className="py-2.5 sm:py-3 pr-2 sm:pr-2.5 space-y-2.5 sm:space-y-3 text-[13px] sm:text-[14px] min-h-full flex flex-col">
+                  {messages.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 py-12 sm:py-16">
+                      <p className="text-sm font-medium text-neutral-600">No previous chat yet</p>
+                      <p className="text-xs text-neutral-400 mt-1">
+                        Ask Hob a question below and your conversation will be saved here.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      {messages.map((msg) => (
+                        <div
+                          key={msg.id}
+                          className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
+                        >
+                          <div
+                            className={`max-w-[90%] sm:max-w-[88%] rounded-2xl px-3 sm:px-3.5 py-2 text-[13px] sm:text-[14px] leading-relaxed ${msg.role === 'user'
+                              ? 'bg-neutral-900 text-white rounded-tr-xs'
+                              : 'bg-white text-neutral-900 border border-black/[0.06] rounded-tl-xs shadow-2xs'
+                              }`}
+                          >
+                            {msg.role === 'assistant' ? (
+                              msg.content ? (
+                                <div>{renderFormattedText(msg.content)}</div>
+                              ) : isStreaming ? (
+                                <span className="text-xs text-neutral-400 animate-pulse">
+                                  <TextMorph>Thinking...</TextMorph>
+                                </span>
+                              ) : (
+                                <span className="text-xs text-neutral-400 italic">Ready to help.</span>
+                              )
+                            ) : (
+                              <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                            )}
+                          </div>
+                          <span className="text-[10px] text-neutral-400 mt-1 px-1 tabular-nums">
+                            {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      ))}
+                    </>
                   )}
                 </div>
-              )}
+              </ScrollArea>
             </div>
           </div>
 
-          {/* Previous Chat History View (Persisted in localStorage) */}
-          {viewMode === 'history' && (
-            <ScrollArea type="auto" className="flex-1 min-h-0 px-4">
-              <div className="py-3 pr-2.5 space-y-3 text-[14px] min-h-full flex flex-col">
-                {messages.length === 0 ? (
-                  <div className="flex-1 flex flex-col items-center justify-center text-center px-6 py-16">
-                    <p className="text-sm font-medium text-neutral-600">No previous chat yet</p>
-                    <p className="text-xs text-neutral-400 mt-1">
-                      Ask Hob a question below and your conversation will be saved here.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    {messages.map((msg) => (
-                      <div
-                        key={msg.id}
-                        className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
-                      >
-                        <div
-                          className={`max-w-[88%] rounded-2xl px-3.5 py-2 text-[14px] leading-relaxed ${msg.role === 'user'
-                            ? 'bg-neutral-900 text-white rounded-tr-xs'
-                            : 'bg-white text-neutral-900 border border-black/[0.06] rounded-tl-xs shadow-2xs'
-                            }`}
-                        >
-                          {msg.role === 'assistant' ? (
-                            msg.content ? (
-                              <div>{renderFormattedText(msg.content)}</div>
-                            ) : isStreaming ? (
-                              <span className="text-xs text-neutral-400 animate-pulse">Thinking.</span>
-                            ) : (
-                              <span className="text-xs text-neutral-400 italic">Ready to help.</span>
-                            )
-                          ) : (
-                            <p className="leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                          )}
-                        </div>
-                        <span className="text-[10px] text-neutral-400 mt-1 px-1 tabular-nums">
-                          {msg.timestamp.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                        </span>
-                      </div>
-                    ))}
-                    <div ref={messagesEndRef} />
-                  </>
-                )}
-              </div>
-            </ScrollArea>
-          )}
-
-          {/* Horizontal Quick-Suggestion Pills (Matching Reference UI) */}
-          <div className="relative px-4 pb-2.5 shrink-0">
-            <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pr-6 [mask-image:linear-gradient(to_right,#000_0%,#000_88%,transparent_100%)]">
+          {/* Horizontal Quick-Suggestion Pills (Smooth Mobile Touch Scroll + Snap) */}
+          <div className="relative px-3 sm:px-4 pb-2 sm:pb-2.5 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide overscroll-x-contain touch-pan-x snap-x snap-mandatory scroll-smooth pr-6 [mask-image:linear-gradient(to_right,#000_0%,#000_88%,transparent_100%)]">
               {promptSuggestions.map((suggestion, idx) => (
                 <button
                   key={idx}
                   type="button"
                   disabled={isStreaming}
                   onClick={() => sendMessage(suggestion)}
-                  className="px-3.5 py-2 rounded-full bg-white hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-50 text-[13px] font-medium text-neutral-900 border border-black/[0.06] shadow-2xs whitespace-nowrap transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer shrink-0"
+                  className="snap-start px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-50 text-xs sm:text-[13px] font-medium text-neutral-900 border border-black/[0.06] shadow-2xs whitespace-nowrap transition-[transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] cursor-pointer shrink-0"
                 >
                   {suggestion}
                 </button>
@@ -666,7 +848,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
           </div>
 
           {/* Bottom White Composer Card with Input + View Chat + Send */}
-          <div className="px-4 pb-4 shrink-0">
+          <div className="px-3 pb-3 sm:px-4 sm:pb-4 shrink-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -684,10 +866,10 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                   product?.brand ? `Ask me anything about ${product.brand}...` : 'Ask me anything...'
                 }
                 aria-label="Ask Hob AI anything"
-                className="w-full px-3.5 pt-3 pb-2.5 text-[14px] text-neutral-900 placeholder:text-neutral-400 bg-transparent outline-none"
+                className="w-full px-3 sm:px-3.5 pt-2.5 sm:pt-3 pb-2 sm:pb-2.5 text-base sm:text-[14px] text-neutral-900 placeholder:text-neutral-400 bg-transparent outline-none"
               />
 
-              <div className="flex items-center justify-between px-3 py-2 border-t border-black/[0.06]">
+              <div className="flex items-center justify-between px-2.5 sm:px-3 py-1.5 sm:py-2 border-t border-black/[0.06]">
                 <button
                   type="button"
                   onClick={() => setViewMode((prev) => (prev === 'assist' ? 'history' : 'assist'))}
@@ -711,14 +893,52 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                   )}
                 </button>
 
-                <AppTooltip content={isStreaming ? 'Hob is thinking...' : 'Send message'} side="top">
+                <AppTooltip
+                  content={
+                    isStreaming
+                      ? 'Hob is thinking...'
+                      : isUserTyping
+                        ? 'Send message'
+                        : 'Type a question to send'
+                  }
+                  side="top"
+                >
                   <button
                     type="submit"
                     disabled={!input.trim() || isStreaming}
-                    className="size-8 rounded-lg flex items-center justify-center text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 disabled:text-neutral-300 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer active:scale-95"
-                    aria-label="Send message to Hob"
+                    className={`size-8 rounded-lg flex items-center justify-center transition-colors ${
+                      isUserTyping && input.trim() && !isStreaming
+                        ? 'text-neutral-900 hover:text-black hover:bg-neutral-100 cursor-pointer active:scale-95'
+                        : isUserTyping
+                          ? 'text-neutral-300 cursor-not-allowed'
+                          : 'text-neutral-700 cursor-default'
+                    }`}
+                    aria-label={isUserTyping ? 'Send message to Hob' : 'Hob AI appliance assistant'}
                   >
-                    <HugeiconsIcon icon={SentIcon} className="size-5" />
+                    {isUserTyping || isStreaming ? (
+                      <motion.span
+                        key="send-icon"
+                        initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.18, ease: [0.23, 1, 0.32, 1] }}
+                        className="inline-flex items-center justify-center"
+                      >
+                        <HugeiconsIcon icon={SentIcon} className="size-5" />
+                      </motion.span>
+                    ) : (
+                      <motion.span
+                        key={`idle-icon-${idleIconIndex}`}
+                        initial={shouldReduceMotion ? false : { opacity: 0, y: 4, scale: 0.88 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        transition={{ duration: shouldReduceMotion ? 0 : 0.2, ease: [0.23, 1, 0.32, 1] }}
+                        className="inline-flex items-center justify-center"
+                      >
+                        <HugeiconsIcon
+                          icon={IDLE_APPLIANCE_ICONS[idleIconIndex]}
+                          className="size-[18px]"
+                        />
+                      </motion.span>
+                    )}
                   </button>
                 </AppTooltip>
               </div>

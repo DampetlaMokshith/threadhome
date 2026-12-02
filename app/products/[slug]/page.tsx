@@ -9,6 +9,7 @@ import {
 } from '@/sanity/lib/queries'
 import { getProductMediaByHandle } from '@/lib/shopify-storefront'
 import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
+import { getAvatarsByEmails } from '@/lib/supabase/avatars'
 import { getSiteUrl, serializeJsonLd } from '@/lib/seo'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
@@ -219,22 +220,25 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const averageRating = totalReviews > 0 
     ? reviews.reduce((sum: number, r: RawReview) => sum + r.rating, 0) / totalReviews 
     : 0
+  const reviewerAvatars = await getAvatarsByEmails(reviews.map((r) => r.userEmail))
 
-  // Strip reviewer emails before passing props to Client Components; expose only boolean ownership & verified status
+  // Strip reviewer emails before passing props to Client Components; expose only avatar URL, ownership & verified status
   const productWithReviews = {
     ...product,
     reviews: reviews.map((review) => {
       const { userEmail, ...publicReview } = review
+      const normalizedEmail = userEmail?.trim().toLowerCase()
       return {
         ...publicReview,
         _key: review._key || review._id,
         description: review.comment,
         images: review.reviewImages,
         verifiedPurchase: Boolean(review.isVerifiedPurchase),
+        userAvatar: normalizedEmail ? (reviewerAvatars.get(normalizedEmail) ?? null) : null,
         isOwner: Boolean(
           currentUserEmail &&
-            userEmail &&
-            userEmail.toLowerCase() === currentUserEmail
+            normalizedEmail &&
+            normalizedEmail === currentUserEmail
         ),
       }
     }),
@@ -316,7 +320,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       />
       <Navbar />
 
-      <main className="pt-4 sm:pt-6 pb-20 sm:pb-24">
+      <main className="pt-4 sm:pt-6 pb-8 sm:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
           <ProductBreadcrumb
@@ -374,26 +378,26 @@ export default async function ProductPage({ params }: ProductPageProps) {
           product={productWithReviews}
           productImage={images[0]?.url || ''}
         />
+
+        {/* Floating Product Dock (Settles Below Support Section on Scroll) */}
+        <StickyHeader
+          title={product.title}
+          price={price}
+          compareAtPrice={compareAtPrice}
+          productId={product._id}
+          productImage={images[0]?.url || ''}
+          productUrl={productUrl}
+          brand={product.brand?.name}
+          category={product.category?.name}
+          deliveryInfo={product.deliveryInfo}
+          supportInfo={product.supportInfo}
+          specifications={product.specifications}
+          features={product.features}
+          variantId={variantId}
+          isAvailable={isAvailable}
+        />
       </main>
       <Footer />
-
-      {/* Bottom Floating Product Dock */}
-      <StickyHeader
-        title={product.title}
-        price={price}
-        compareAtPrice={compareAtPrice}
-        productId={product._id}
-        productImage={images[0]?.url || ''}
-        productUrl={productUrl}
-        brand={product.brand?.name}
-        category={product.category?.name}
-        deliveryInfo={product.deliveryInfo}
-        supportInfo={product.supportInfo}
-        specifications={product.specifications}
-        features={product.features}
-        variantId={variantId}
-        isAvailable={isAvailable}
-      />
     </div>
   )
 }

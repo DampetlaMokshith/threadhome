@@ -1,8 +1,10 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
+import { DistortionWave } from 'distortion-waves'
+import { CheckCircle2Icon } from 'lucide-react'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import Image from 'next/image'
@@ -155,32 +157,37 @@ function OrderSummaryProductList({ items }: { items: CartItem[] }) {
   return (
     <div>
       {items.map((item, idx) => (
-        <div
-          key={item.id || `${item._id}-${item.variant_id || idx}`}
-          className="py-3 first:pt-0 last:pb-1 border-b border-dashed border-neutral-200 last:border-b-0 flex items-start gap-3"
-        >
-          <div className="relative size-11 xl:size-12 rounded-xl bg-neutral-100 overflow-hidden shrink-0">
-            <Image
-              src={item.image || '/placeholder.png'}
-              alt={item.title}
-              fill
-              sizes="48px"
-              className="object-cover"
-            />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs sm:text-sm font-medium text-neutral-800 leading-snug break-words">
-              {item.title}
-            </p>
-            <div className="flex items-center justify-between gap-2 mt-1.5 text-xs text-neutral-500">
-              <span className="tabular-nums font-normal shrink-0">
-                × {item.quantity}
-              </span>
-              <span className="text-xs sm:text-sm font-medium text-neutral-900 tabular-nums shrink-0 whitespace-nowrap">
-                <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
-              </span>
+        <div key={item.id || `${item._id}-${item.variant_id || idx}`}>
+          <div className="py-3 first:pt-0 flex items-start gap-3">
+            <div className="relative size-11 xl:size-12 rounded-xl bg-neutral-100 overflow-hidden shrink-0">
+              <Image
+                src={item.image || '/placeholder.png'}
+                alt={item.title}
+                fill
+                sizes="48px"
+                className="object-cover"
+              />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs sm:text-sm font-medium text-neutral-800 leading-snug break-words">
+                {item.title}
+              </p>
+              <div className="flex items-center justify-between gap-2 mt-1.5 text-xs text-neutral-500">
+                <span className="tabular-nums font-normal shrink-0">
+                  × {item.quantity}
+                </span>
+                <span className="text-xs sm:text-sm font-medium text-neutral-900 tabular-nums shrink-0 whitespace-nowrap">
+                  <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                </span>
+              </div>
             </div>
           </div>
+          {idx < items.length - 1 && (
+            <div
+              aria-hidden="true"
+              className="h-px w-full bg-[repeating-linear-gradient(to_right,rgb(229,229,229)_0_4px,transparent_4px_8px)]"
+            />
+          )}
         </div>
       ))}
     </div>
@@ -198,7 +205,11 @@ function OrderSummaryBreakdown({
   totalSize?: 'desktop' | 'mobile'
 }) {
   return (
-    <div className="border-t border-dashed border-neutral-200 pt-4 space-y-3">
+    <div className="space-y-3">
+      <div
+        aria-hidden="true"
+        className="h-px w-full mb-4 bg-[repeating-linear-gradient(to_right,rgb(229,229,229)_0_4px,transparent_4px_8px)]"
+      />
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="text-neutral-600 min-w-0 leading-snug">
           Subtotal (<TextMorph className="align-baseline">{totalItems}</TextMorph>{' '}
@@ -216,7 +227,10 @@ function OrderSummaryBreakdown({
         </span>
       </div>
 
-      <div className="border-t border-dashed border-neutral-200 my-3.5" />
+      <div
+        aria-hidden="true"
+        className="h-px w-full my-3.5 bg-[repeating-linear-gradient(to_right,rgb(229,229,229)_0_4px,transparent_4px_8px)]"
+      />
 
       <div className="flex items-baseline justify-between gap-3 pt-0.5">
         <span className="text-base font-medium text-neutral-900 shrink-0">Total</span>
@@ -241,13 +255,32 @@ function OrderSummaryBreakdown({
 
 export default function CartPage() {
   const router = useRouter()
+  const summaryPaySourceRef = useRef<HTMLDivElement>(null)
+  const checkoutRedirectTimerRef = useRef<number | null>(null)
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [itemToRemove, setItemToRemove] = useState<CartItem | null>(null)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
   const [isCheckingOut, setIsCheckingOut] = useState(false)
+  const [isSummaryWaveRevealed, setIsSummaryWaveRevealed] = useState(false)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [showSuccessDialog, setShowSuccessDialog] = useState(false)
+
+  useEffect(() => {
+    const handlePageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        setIsCheckingOut(false)
+        setIsSummaryWaveRevealed(false)
+      }
+    }
+    window.addEventListener('pageshow', handlePageShow)
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow)
+      if (checkoutRedirectTimerRef.current !== null) {
+        window.clearTimeout(checkoutRedirectTimerRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     // Check authentication and load cart from Supabase
@@ -450,7 +483,7 @@ export default function CartPage() {
     }
   }
 
-  const handleCheckout = async () => {
+  const handleCheckout = async (playWave = false) => {
     if (cartItems.length === 0) {
       toast.error('Your cart is empty', {
         description: 'Add items to your cart before checking out',
@@ -488,14 +521,21 @@ export default function CartPage() {
       // Build Shopify cart URL: https://STORE.myshopify.com/cart/VARIANT_ID:QUANTITY,VARIANT_ID:QUANTITY
       const shopifyDomain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN || 'threadhome-2.myshopify.com'
       const checkoutUrl = `https://${shopifyDomain}/cart/${cartLineItems.join(',')}`
-      
-      // Redirect to Shopify checkout
-      window.location.href = checkoutUrl
+
+      if (playWave) {
+        setIsSummaryWaveRevealed(true)
+        checkoutRedirectTimerRef.current = window.setTimeout(() => {
+          window.location.href = checkoutUrl
+        }, 1350)
+      } else {
+        window.location.href = checkoutUrl
+      }
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('Checkout error:', error)
       toast.error('Failed to proceed to checkout', {
         description: error instanceof Error ? error.message : 'Please try again',
       })
+      setIsSummaryWaveRevealed(false)
       setIsCheckingOut(false)
     }
   }
@@ -792,32 +832,89 @@ export default function CartPage() {
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3, delay: 0.15 }}
-                  className="rounded-[10px] border border-neutral-200/80 bg-white p-5 xl:p-6 shadow-xs sticky top-20 xl:top-24"
+                  className="sticky top-20 xl:top-24"
                 >
-                  <h2 className="text-lg xl:text-xl font-medium tracking-tight text-neutral-900 mb-4 xl:mb-5">
-                    Order Summary
-                  </h2>
+                  <DistortionWave
+                    revealed={isSummaryWaveRevealed}
+                    source={summaryPaySourceRef}
+                    type="vertical"
+                    palette="colorful"
+                    cornerRadius={10}
+                    className="w-full rounded-[10px] border border-neutral-200/80 bg-white shadow-xs"
+                    style={{ borderRadius: 10, overflow: 'hidden' }}
+                    revealedContent={
+                      <div className="bg-white h-full p-5 xl:p-6 pb-[132px] xl:pb-[138px] flex flex-col justify-between gap-5">
+                        <div className="flex flex-col gap-5">
+                          <div className="flex items-center gap-3">
+                            <div className="size-10 rounded-full bg-emerald-50 border border-emerald-200/70 flex items-center justify-center shrink-0">
+                              <CheckCircle2Icon className="size-5 text-emerald-600" />
+                            </div>
+                            <div className="min-w-0">
+                              <h3 className="text-lg font-medium tracking-tight text-neutral-900">
+                                Redirecting to checkout
+                              </h3>
+                              <span className="block text-sm text-neutral-500">
+                                Securing your Shopify order session...
+                              </span>
+                            </div>
+                          </div>
 
-                  {/* Product Overview */}
-                  <div className="mb-4">
-                    <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-3">
-                      Products
-                    </h3>
-                    <ScrollArea className="max-h-[clamp(8.5rem,calc(100dvh-26rem),18rem)] pr-3">
-                      <OrderSummaryProductList items={cartItems} />
-                    </ScrollArea>
-                  </div>
+                          <div className="rounded-xl border border-black/[0.06] bg-[#f5f3f0]/55 p-4 flex flex-col gap-2.5">
+                            <div className="flex items-center justify-between text-xs text-neutral-600">
+                              <span>
+                                {totalItems} {totalItems === 1 ? 'item' : 'items'}
+                              </span>
+                              <span className="font-medium text-emerald-700">Free Shipping</span>
+                            </div>
+                            <div className="h-px bg-black/[0.06]" />
+                            <div className="flex items-baseline justify-between">
+                              <span className="text-sm font-medium text-neutral-700">Order Total</span>
+                              <span className="text-lg font-medium tracking-tight text-neutral-900 tabular-nums">
+                                ₹{subtotal.toLocaleString('en-IN')}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
 
-                  <div className="mb-5 xl:mb-6">
-                    <OrderSummaryBreakdown totalItems={totalItems} subtotal={subtotal} />
-                  </div>
+                        <span className="block text-xs text-center text-neutral-500">
+                          Encrypted checkout via Shopify
+                        </span>
+                      </div>
+                    }
+                    overlay={
+                      <div className="absolute inset-x-5 bottom-5 xl:inset-x-6 xl:bottom-6">
+                        <div ref={summaryPaySourceRef}>
+                          <HoldToPayButton
+                            disabled={isCheckingOut}
+                            onHold={() => handleCheckout(true)}
+                          />
+                        </div>
+                        <div className="mt-3 text-xs text-center text-neutral-500 px-2 leading-relaxed">
+                          You will be redirected to Shopify to complete your purchase securely.
+                        </div>
+                      </div>
+                    }
+                  >
+                    <div className="bg-white p-5 xl:p-6 pb-[132px] xl:pb-[138px]">
+                      <h2 className="text-lg xl:text-xl font-medium tracking-tight text-neutral-900 mb-4 xl:mb-5">
+                        Order Summary
+                      </h2>
 
-                  {/* Hold to Pay Checkout Button */}
-                  <HoldToPayButton disabled={isCheckingOut} onHold={handleCheckout} />
+                      {/* Product Overview */}
+                      <div className="mb-4">
+                        <h3 className="text-xs font-medium uppercase tracking-wider text-neutral-400 mb-3">
+                          Products
+                        </h3>
+                        <ScrollArea className="max-h-[clamp(8.5rem,calc(100dvh-26rem),18rem)] pr-3">
+                          <OrderSummaryProductList items={cartItems} />
+                        </ScrollArea>
+                      </div>
 
-                  <div className="mt-3 text-xs text-center text-neutral-500 px-2 leading-relaxed">
-                    You will be redirected to Shopify to complete your purchase securely.
-                  </div>
+                      <div>
+                        <OrderSummaryBreakdown totalItems={totalItems} subtotal={subtotal} />
+                      </div>
+                    </div>
+                  </DistortionWave>
                 </motion.div>
               </div>
 
@@ -847,7 +944,7 @@ export default function CartPage() {
                       </DrawerTrigger>
 
                       <div className="flex-1 min-w-[140px] max-w-[200px] sm:max-w-[230px]">
-                        <HoldToPayButton disabled={isCheckingOut} onHold={handleCheckout} />
+                        <HoldToPayButton disabled={isCheckingOut} onHold={() => handleCheckout(false)} />
                       </div>
                     </div>
                   </div>
@@ -899,7 +996,7 @@ export default function CartPage() {
 
                       {/* Drawer Footer */}
                       <DrawerFooter className="pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] px-5 border-t border-neutral-100 flex-shrink-0">
-                        <HoldToPayButton disabled={isCheckingOut} onHold={handleCheckout} />
+                        <HoldToPayButton disabled={isCheckingOut} onHold={() => handleCheckout(false)} />
                       </DrawerFooter>
                     </div>
                   </DrawerContent>
