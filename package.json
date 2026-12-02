@@ -27,6 +27,7 @@
     "@sanity/vision": "^3.99.0",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.118.0",
+    "@vercel/speed-insights": "^2.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cn": "^0.5.1",

@@ -19,11 +19,13 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 interface LoginFormProps {
   initialNext?: string
   isRecoveryMode?: boolean
+  initialError?: string
 }
 
 export function LoginForm({
   initialNext = '/',
   isRecoveryMode = false,
+  initialError = '',
 }: LoginFormProps) {
   const router = useRouter()
   const safeNext = normalizeAuthNextPath(initialNext)
@@ -34,7 +36,7 @@ export function LoginForm({
   const [password, setPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(initialError)
   const [infoMessage, setInfoMessage] = useState('')
   const [loading, setLoading] = useState(false)
 

@@ -5,6 +5,7 @@ const TRUSTED_FORWARDED_HOST_PATTERNS = [
   /^localhost(?::\d+)?$/i,
   /^127\.0\.0\.1(?::\d+)?$/,
   /^192\.168\.0\.\d{1,3}(?::\d+)?$/,
+  /^threadhome(?:-[a-z0-9-]+)?\.vercel\.app$/i,
   /^[a-z0-9-]+\.devtunnels\.ms$/i,
   /^[a-z0-9-]+\.ngrok-free\.app$/i,
   /^[a-z0-9-]+\.ngrok-free\.dev$/i,
@@ -39,6 +40,7 @@ function resolveRequestOrigin(request: Request, requestUrl: URL): string {
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
+  const authError = requestUrl.searchParams.get('error_description') || requestUrl.searchParams.get('error')
   const origin = resolveRequestOrigin(request, requestUrl)
   const rawNext = requestUrl.searchParams.get('next') ?? '/'
 
@@ -54,9 +56,23 @@ export async function GET(request: Request) {
     }
   }
 
+  if (authError && !code) {
+    const loginUrl = new URL('/login', origin)
+    if (safeNext !== '/') loginUrl.searchParams.set('next', safeNext)
+    loginUrl.searchParams.set('error', authError)
+    return NextResponse.redirect(loginUrl.toString())
+  }
+
   if (code) {
     const supabase = await createClient()
-    const { data } = await supabase.auth.exchangeCodeForSession(code)
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code)
+
+    if (error) {
+      const loginUrl = new URL('/login', origin)
+      if (safeNext !== '/') loginUrl.searchParams.set('next', safeNext)
+      loginUrl.searchParams.set('error', error.message || 'Authentication failed')
+      return NextResponse.redirect(loginUrl.toString())
+    }
 
     if (data?.user?.id && data.user.email) {
       try {

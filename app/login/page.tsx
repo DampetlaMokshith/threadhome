@@ -14,11 +14,18 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; reset?: string }>
+  searchParams: Promise<{ next?: string; reset?: string; error?: string; error_description?: string }>
 }) {
   const params = await searchParams
   const initialNext = normalizeAuthNextPath(params?.next)
   const isRecoveryMode = params?.reset === '1'
+  const initialError = params?.error_description || params?.error || ''
 
-  return <LoginForm initialNext={initialNext} isRecoveryMode={isRecoveryMode} />
+  return (
+    <LoginForm
+      initialNext={initialNext}
+      isRecoveryMode={isRecoveryMode}
+      initialError={initialError}
+    />
+  )
 }

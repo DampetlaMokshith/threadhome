@@ -4,8 +4,6 @@ import React, { useMemo, useState, useRef, useCallback, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Add01Icon,
-  Remove01Icon,
   RefreshIcon,
   ChartLineData02Icon,
 } from '@hugeicons/core-free-icons'
@@ -63,11 +61,6 @@ function formatInrCompact(value: number): string {
     return `₹${Number.isInteger(k) ? k : k.toFixed(1)}K`
   }
   return `₹${Math.round(value).toLocaleString('en-IN')}`
-}
-
-function formatDeltaPct(target: number, current: number): string {
-  const pct = ((target - current) / Math.max(1, current)) * 100
-  return `${pct > 0 ? '+' : ''}${pct.toFixed(1)}%`
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -372,28 +365,6 @@ export function PriceRangeChart({
   const rangeMidY = (rangeTopY + rangeBottomY) / 2
 
   const safeCurrent = Math.max(100, Math.round(price || 1000))
-  const lowPct = formatDeltaPct(selectedLow, safeCurrent)
-  const highPct = formatDeltaPct(selectedHigh, safeCurrent)
-  const rangeCards = [
-    {
-      key: 'low' as const,
-      label: 'Low price',
-      value: selectedLow,
-      pctLabel: lowPct,
-      pctTone: 'text-rose-600',
-      onIncrease: () => setRangeOffsets((prev) => ({ ...prev, low: prev.low + targetStep })),
-      onDecrease: () => setRangeOffsets((prev) => ({ ...prev, low: prev.low - targetStep })),
-    },
-    {
-      key: 'high' as const,
-      label: 'High price',
-      value: selectedHigh,
-      pctLabel: highPct,
-      pctTone: 'text-emerald-600',
-      onIncrease: () => setRangeOffsets((prev) => ({ ...prev, high: prev.high + targetStep })),
-      onDecrease: () => setRangeOffsets((prev) => ({ ...prev, high: prev.high - targetStep })),
-    },
-  ]
 
   const handleTimeframeChange = (next: Timeframe) => {
     setTimeframe(next)

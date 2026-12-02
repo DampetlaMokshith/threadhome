@@ -82,6 +82,8 @@ const nextConfig: NextConfig = {
       '@radix-ui/react-accordion',
       '@radix-ui/react-scroll-area',
       '@hugeicons/react',
+      '@hugeicons/core-free-icons',
+      'lucide-react',
       'sonner',
     ],
   },

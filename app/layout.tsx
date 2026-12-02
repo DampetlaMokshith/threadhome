@@ -7,6 +7,7 @@ import { PageTransition } from "@/components/page-transition"
 import { WishlistProvider } from "@/components/wishlist/wishlist-context"
 import { WishlistFlightProvider } from "@/components/wishlist/wishlist-flight-provider"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { SpeedInsights } from "@vercel/speed-insights/next"
 
 
 const switzer = localFont({
@@ -69,6 +70,7 @@ export default function RootLayout({
                     {children}
                   </PageTransition>
                   <Toaster position="bottom-center" />
+                  <SpeedInsights />
                 </TooltipProvider>
               </WishlistFlightProvider>
             </WishlistProvider>
