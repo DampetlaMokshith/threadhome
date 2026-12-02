@@ -266,7 +266,7 @@ export async function POST(req: NextRequest) {
       req.headers.get("origin") ||
       process.env.NEXT_PUBLIC_SITE_URL ||
       new URL(req.url).origin ||
-      "http://localhost:3000";
+      "https://threadhome.vercel.app";
 
     const openRouterResponse = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",

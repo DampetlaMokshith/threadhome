@@ -103,7 +103,7 @@ function getStorageKey(product?: ProductChatContext): string {
   let raw = product?.title || 'global'
   if (product?.productUrl) {
     try {
-      raw = new URL(product.productUrl, 'http://localhost').pathname
+      raw = new URL(product.productUrl, 'https://threadhome.vercel.app').pathname
     } catch {
       raw = product.productUrl
     }
