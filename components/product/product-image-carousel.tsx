@@ -151,52 +151,52 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
             </>
           )}
           <Lens hovering={hovering} setHovering={setHovering} zoomFactor={1.5} lensSize={150}>
-          <motion.div
-            className="flex"
-            drag="x"
-            dragElastic={0.2}
-            dragMomentum={false}
-            onDragStart={() => setIsDragging(true)}
-            onDragEnd={(e, info) => {
-              setIsDragging(false)
-              const containerWidth = containerRef.current?.offsetWidth || 1
-              const offset = info.offset.x
-              const velocity = info.velocity.x
+            <motion.div
+              className="flex"
+              drag="x"
+              dragElastic={0.2}
+              dragMomentum={false}
+              onDragStart={() => setIsDragging(true)}
+              onDragEnd={(e, info) => {
+                setIsDragging(false)
+                const containerWidth = containerRef.current?.offsetWidth || 1
+                const offset = info.offset.x
+                const velocity = info.velocity.x
 
-              let newIndex = index
+                let newIndex = index
 
-              // If fast swipe, use velocity
-              if (Math.abs(velocity) > 500) {
-                newIndex = velocity > 0 ? index - 1 : index + 1
-              }
-              // Otherwise use offset threshold (30% of container width)
-              else if (Math.abs(offset) > containerWidth * 0.3) {
-                newIndex = offset > 0 ? index - 1 : index + 1
-              }
+                // If fast swipe, use velocity
+                if (Math.abs(velocity) > 500) {
+                  newIndex = velocity > 0 ? index - 1 : index + 1
+                }
+                // Otherwise use offset threshold (30% of container width)
+                else if (Math.abs(offset) > containerWidth * 0.3) {
+                  newIndex = offset > 0 ? index - 1 : index + 1
+                }
 
-              // Clamp index
-              newIndex = Math.max(0, Math.min(images.length - 1, newIndex))
-              setIndex(newIndex)
-            }}
-            style={{ x }}
-          >
-            {images.map((image, imgIndex) => (
-              <div key={image.id} className="shrink-0 w-full h-full flex items-center justify-center">
-                <Image
-                  src={image.url}
-                  alt={image.altText || productTitle || `Product image ${imgIndex + 1}`}
-                  width={image.width}
-                  height={image.height}
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="max-w-full max-h-full object-contain select-none pointer-events-none"
-                  draggable={false}
-                  priority={imgIndex === 0}
-                  fetchPriority={imgIndex === 0 ? 'high' : undefined}
-                  loading={imgIndex === 0 ? 'eager' : 'lazy'}
-                />
-              </div>
-            ))}
-          </motion.div>
+                // Clamp index
+                newIndex = Math.max(0, Math.min(images.length - 1, newIndex))
+                setIndex(newIndex)
+              }}
+              style={{ x }}
+            >
+              {images.map((image, imgIndex) => (
+                <div key={image.id} className="shrink-0 w-full h-full flex items-center justify-center">
+                  <Image
+                    src={image.url}
+                    alt={image.altText || productTitle || `Product image ${imgIndex + 1}`}
+                    width={image.width}
+                    height={image.height}
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="max-w-full max-h-full object-contain select-none pointer-events-none"
+                    draggable={false}
+                    priority={imgIndex === 0}
+                    fetchPriority={imgIndex === 0 ? 'high' : undefined}
+                    loading={imgIndex === 0 ? 'eager' : 'lazy'}
+                  />
+                </div>
+              ))}
+            </motion.div>
           </Lens>
         </div>
 
@@ -209,8 +209,8 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 onClick={() => setIndex(i)}
                 animate={i === index ? 'active' : 'inactive'}
                 variants={{
-                  active:   { width: 20, backgroundColor: '#000' },
-                  inactive: { width:  8, backgroundColor: '#d1d5db' },
+                  active: { width: 20, backgroundColor: '#000' },
+                  inactive: { width: 8, backgroundColor: '#d1d5db' },
                 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 className="h-2 rounded-full"
@@ -247,9 +247,8 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                     },
                   }}
                   transition={{ duration: 0.3, ease: 'easeOut' }}
-                  className={`relative shrink-0 h-full overflow-hidden border-2 transition-colors ${
-                    i === index ? 'border-neutral-900' : 'border-transparent hover:border-gray-300'
-                  }`}
+                  className={`relative shrink-0 h-full overflow-hidden border-2 transition-colors ${i === index ? 'border-neutral-900' : 'border-transparent hover:border-gray-300'
+                    }`}
                 >
                   <Image
                     src={image.url}
