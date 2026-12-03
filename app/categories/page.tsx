@@ -6,6 +6,14 @@ import { ChevronRightIcon, PackageIcon } from '@hugeicons/core-free-icons'
 import { client } from '@/sanity/lib/client'
 import { getAllCategoriesQuery } from '@/sanity/lib/queries'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildPageMetadata,
+  CORE_KEYWORDS,
+  getSiteUrl,
+  serializeJsonLd,
+} from '@/lib/seo'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 
@@ -24,22 +32,54 @@ interface Category {
 
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: 'Shop by Category',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Shop by Category — Refrigerators, TVs & Washers',
   description:
-    'Browse home appliances by category including refrigerators, televisions, and washing machines at ThreadHome.',
-  alternates: {
-    canonical: '/categories',
-  },
-}
+    'Browse home appliances by category including inverter refrigerators, 4K OLED & QLED televisions, and washing machines with 2-year warranty at ThreadHome.',
+  canonical: '/categories',
+  keywords: [
+    ...CORE_KEYWORDS,
+    'refrigerator categories India',
+    '4K smart television categories',
+    'washing machine categories',
+  ],
+})
 
 export default async function CategoriesPage() {
+  const siteUrl = getSiteUrl()
   const categories = await client
     .fetch<Category[]>(getAllCategoriesQuery)
     .catch(() => [])
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildCollectionPageSchema({
+        siteUrl,
+        name: 'Shop by Category — ThreadHome',
+        description:
+          'Browse home appliance categories including refrigerators, smart TVs, and washing machines at ThreadHome.',
+        path: '/categories',
+        items: (categories || [])
+          .filter((c) => c?.slug?.current)
+          .map((c) => ({
+            name: c.name.trim(),
+            url: `/categories/${encodeURIComponent(c.slug.current)}`,
+          })),
+      }),
+      buildBreadcrumbSchema(siteUrl, [
+        { name: 'Home', path: '/' },
+        { name: 'Categories', path: '/categories' },
+      ]),
+    ],
+  }
+
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <Navbar />
 
       <main className="pt-8 sm:pt-10 pb-12">

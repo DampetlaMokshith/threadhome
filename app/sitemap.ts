@@ -5,6 +5,7 @@ import { getSiteUrl } from '@/lib/seo'
 
 interface SitemapDoc {
   slug: string
+  imageUrl?: string
   _updatedAt?: string
 }
 
@@ -22,20 +23,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, changeFrequency: 'daily', priority: 1.0 },
     { url: `${siteUrl}/products`, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${siteUrl}/brands`, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${siteUrl}/categories`, changeFrequency: 'weekly', priority: 0.8 },
-    { url: `${siteUrl}/about`, changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${siteUrl}/brands`, changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${siteUrl}/about`, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${siteUrl}/directory`, changeFrequency: 'weekly', priority: 0.5 },
   ]
 
   try {
     const data = await client.fetch<SitemapPayload>(getSitemapDataQuery)
 
-    const productEntries: MetadataRoute.Sitemap = (data?.products || []).map((doc) => ({
-      url: `${siteUrl}/products/${encodeURIComponent(doc.slug)}`,
-      lastModified: doc._updatedAt ? new Date(doc._updatedAt) : undefined,
-      changeFrequency: 'daily',
-      priority: 0.8,
-    }))
+    const seenProducts = new Set<string>()
+    const productEntries: MetadataRoute.Sitemap = (data?.products || [])
+      .filter((doc) => {
+        if (!doc.slug || seenProducts.has(doc.slug)) return false
+        seenProducts.add(doc.slug)
+        return true
+      })
+      .map((doc) => ({
+        url: `${siteUrl}/products/${encodeURIComponent(doc.slug)}`,
+        lastModified: doc._updatedAt ? new Date(doc._updatedAt) : undefined,
+        changeFrequency: 'daily',
+        priority: 0.8,
+        ...(doc.imageUrl ? { images: [doc.imageUrl] } : {}),
+      }))
 
     const brandEntries: MetadataRoute.Sitemap = (data?.brands || []).map((doc) => ({
       url: `${siteUrl}/brands/${encodeURIComponent(doc.slug)}`,

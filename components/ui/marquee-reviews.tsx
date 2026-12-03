@@ -12,28 +12,28 @@ type CardT = {
 const DEFAULT_DATA: CardT[] = [
   {
     image:
-      "https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=200",
+      "https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=96&h=96&fit=crop&auto=format&q=75",
     name: "Briar Martin",
     handle: "@neilstellar",
     review: "ThreadHome made finding the perfect appliances an absolute breeze. Quality products and excellent service!",
   },
   {
     image:
-      "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=200",
+      "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=96&h=96&fit=crop&auto=format&q=75",
     name: "Avery Johnson",
     handle: "@averywrites",
     review: "Best shopping experience! Fast delivery and the products are exactly as described. Highly recommend!",
   },
   {
     image:
-      "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=200&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=96&h=96&fit=crop&auto=format&q=75",
     name: "Jordan Lee",
     handle: "@jordantalks",
     review: "Amazing customer support and the quality of products is top-notch. Will definitely shop again!",
   },
   {
     image:
-      "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=200&auto=format&fit=crop&q=60",
+      "https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=96&h=96&fit=crop&auto=format&q=75",
     name: "Alex Chen",
     handle: "@alexreviews",
     review: "ThreadHome has the best selection of home appliances. The shopping experience is seamless and enjoyable!",
@@ -63,7 +63,15 @@ const Card = ({ card }: { card: CardT }) => (
   <div className="p-4 rounded-lg mx-4 shadow hover:shadow-lg transition-all duration-200 w-72 shrink-0 bg-white">
     <div className="flex gap-2">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="size-11 rounded-full object-cover" src={card.image} alt={card.name} />
+      <img
+        className="size-11 rounded-full object-cover"
+        src={card.image}
+        alt={card.name}
+        width={44}
+        height={44}
+        loading="lazy"
+        decoding="async"
+      />
       <div className="flex flex-col">
         <div className="flex items-center gap-1">
           <p className="type-small-body text-black">{card.name}</p>

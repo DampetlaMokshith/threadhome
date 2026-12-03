@@ -172,7 +172,7 @@ function AlertDialogAction({
     <Button
       variant={variant}
       size={size}
-      className={cn("w-full rounded-[10px] bg-black text-white hover:bg-neutral-800 font-medium text-sm transition-colors", className)}
+      className={cn("w-full cursor-pointer rounded-[10px] bg-black text-white hover:bg-neutral-800 font-medium text-sm transition-colors", className)}
       asChild
     >
       <AlertDialogPrimitive.Action
@@ -194,7 +194,7 @@ function AlertDialogCancel({
     <Button
       variant={variant}
       size={size}
-      className={cn("w-full rounded-[10px] border-gray-300 bg-white font-medium text-sm text-foreground hover:bg-gray-50 transition-colors", className)}
+      className={cn("w-full cursor-pointer rounded-[10px] border-gray-300 bg-white font-medium text-sm text-foreground hover:bg-gray-50 transition-colors", className)}
       asChild
     >
       <AlertDialogPrimitive.Cancel

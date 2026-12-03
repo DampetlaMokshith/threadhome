@@ -8,6 +8,14 @@ import { ArrowLeft01Icon, PackageIcon } from '@hugeicons/core-free-icons'
 import { client } from '@/sanity/lib/client'
 import { getBrandBySlugQuery, getProductsByBrandQuery } from '@/sanity/lib/queries'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildPageMetadata,
+  CORE_KEYWORDS,
+  getSiteUrl,
+  serializeJsonLd,
+} from '@/lib/seo'
 import { Button } from '@/components/ui/button'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
@@ -46,14 +54,24 @@ export async function generateMetadata({
     notFound()
   }
 
-  return {
-    title: `${brand.name} Appliances`,
+  const logoUrl = brand.logo
+    ? getSanityImageUrl(brand.logo, { width: 1200, fit: 'max', quality: 90 })
+    : undefined
+
+  return buildPageMetadata({
+    title: `${brand.name} Home Appliances`,
     description:
-      brand.description || `Explore authentic ${brand.name} home appliances and electronics at ThreadHome.`,
-    alternates: {
-      canonical: `/brands/${encodeURIComponent(slug)}`,
-    },
-  }
+      brand.description ||
+      `Explore authentic ${brand.name} refrigerators, smart TVs, and washing machines at ThreadHome with free insured delivery across India and a 2-year warranty.`,
+    canonical: `/brands/${encodeURIComponent(slug)}`,
+    keywords: [
+      brand.name,
+      `${brand.name} appliances India`,
+      `${brand.name} price India`,
+      ...CORE_KEYWORDS,
+    ],
+    ...(logoUrl ? { image: logoUrl } : {}),
+  })
 }
 
 export default async function BrandDetailPage({
@@ -62,6 +80,7 @@ export default async function BrandDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
+  const siteUrl = getSiteUrl()
 
   const [brand, products] = await Promise.all([
     getBrand(slug),
@@ -72,13 +91,59 @@ export default async function BrandDetailPage({
     notFound()
   }
 
+  const brandPath = `/brands/${encodeURIComponent(slug)}`
+  const description =
+    brand.description ||
+    `Explore authentic ${brand.name} home appliances and consumer electronics at ThreadHome India.`
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildCollectionPageSchema({
+        siteUrl,
+        name: `${brand.name} Home Appliances — ThreadHome`,
+        description,
+        path: brandPath,
+        items: products
+          .filter((p) => p?.slug?.current)
+          .map((p) => ({
+            name: p.title,
+            url: `/products/${encodeURIComponent(p.slug.current)}`,
+          })),
+      }),
+      {
+        '@type': 'Brand',
+        name: brand.name,
+        url: `${siteUrl}${brandPath}`,
+        ...(brand.description ? { description: brand.description } : {}),
+        ...(brand.website ? { sameAs: [brand.website] } : {}),
+      },
+      buildBreadcrumbSchema(siteUrl, [
+        { name: 'Home', path: '/' },
+        { name: 'Brands', path: '/brands' },
+        { name: brand.name, path: brandPath },
+      ]),
+    ],
+  }
+
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <Navbar />
 
       <main className="pt-8 sm:pt-10 pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Back Button */}
+          {/* Breadcrumb + Back Navigation */}
+          <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground flex items-center gap-2">
+            <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/brands" className="hover:text-foreground transition-colors">Brands</Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-foreground font-medium">{brand.name}</span>
+          </nav>
           <div className="mb-8">
             <Link href="/brands">
               <Button variant="ghost" className="mb-4 group">
@@ -127,6 +192,17 @@ export default async function BrandDetailPage({
                     {brand.description}
                   </p>
                 )}
+
+                {brand.website && (
+                  <a
+                    href={brand.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center text-sm font-medium text-neutral-700 hover:text-black underline underline-offset-4"
+                  >
+                    Official {brand.name} Website ↗
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -149,9 +225,9 @@ export default async function BrandDetailPage({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {products.map((product) => (
+              {products.map((product, index) => (
                 <div key={product._id}>
-                  <ProductCard product={product} />
+                  <ProductCard product={product} priority={index < 4} />
                 </div>
               ))}
             </div>

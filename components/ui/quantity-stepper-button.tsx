@@ -59,7 +59,7 @@ export const QuantityStepperButton = forwardRef<
       "shadow-[0_1px_1px_rgba(0,0,0,0.12),0_2px_3px_rgba(0,0,0,0.1),0_4px_8px_rgba(0,0,0,0.06),inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-2px_3px_rgba(0,0,0,0.1),inset_1px_0_1px_rgba(255,255,255,0.25),inset_-1px_0_1px_rgba(255,255,255,0.25)]",
       "hover:text-neutral-900",
       "active:bg-neutral-100 active:shadow-[0_1px_1px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(0,0,0,0.06),inset_0_2px_3px_rgba(0,0,0,0.03),inset_0_-2px_3px_rgba(0,0,0,0.05)]",
-      "disabled:cursor-default disabled:bg-transparent disabled:text-neutral-300 disabled:shadow-none",
+      "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-neutral-300 disabled:shadow-none",
       size === "sm" ? "w-7 rounded-[7px]" : size === "lg" ? "w-12 rounded-[10px]" : "w-10 rounded-[8px]",
     );
 

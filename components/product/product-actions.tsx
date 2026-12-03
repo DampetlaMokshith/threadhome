@@ -210,9 +210,9 @@ export function ProductActions({
         target: 'cart',
       })
     }
-    
+
     setIsLoading(true)
-    
+
     try {
       await addToCart({
         product_id: productId,
@@ -227,7 +227,7 @@ export function ProductActions({
         quantity: quantity,
         brand: brand?.name || ''
       })
-      
+
       const newQty = (cartItemQuantity > 0 ? cartItemQuantity + quantity : quantity)
       setCartItemQuantity(newQty)
       setQuantity(newQty)
@@ -283,9 +283,9 @@ export function ProductActions({
         })
       }
     }
-    
+
     setIsLoading(true)
-    
+
     try {
       if (isInWishlist) {
         await removeFromWishlist(productId)
@@ -314,7 +314,7 @@ export function ProductActions({
           },
         })
       }
-      
+
       window.dispatchEvent(new Event('wishlistUpdated'))
     } catch (error) {
       console.error('Error updating wishlist:', error)
@@ -370,11 +370,10 @@ export function ProductActions({
                 <HugeiconsIcon icon={StarIcon}
                   key={i}
                   size={14}
-                  className={`${
-                    i < Math.floor(averageRating)
-                      ? 'fill-[#f5b400] text-[#f5b400]'
-                      : 'text-gray-300'
-                  }`}
+                  className={`${i < Math.floor(averageRating)
+                    ? 'fill-[#f5b400] text-[#f5b400]'
+                    : 'text-gray-300'
+                    }`}
                 />
               ))}
             </div>
@@ -412,7 +411,7 @@ export function ProductActions({
             </span>
           )}
         </div>
-        
+
         <ShareProductDialog
           productTitle={productTitle}
           productImage={productImage}
@@ -435,11 +434,10 @@ export function ProductActions({
                   key={variant.gid}
                   type="button"
                   onClick={() => setSelectedVariantId(variant.gid)}
-                  className={`px-3 py-1.5 rounded-[8px] text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-neutral-900 text-white border-neutral-900'
-                      : 'bg-white text-neutral-800 border-neutral-200 hover:border-neutral-400'
-                  } ${isVariantOut ? 'opacity-60' : ''}`}
+                  className={`px-3 py-1.5 rounded-[8px] text-xs sm:text-sm font-medium border transition-all cursor-pointer ${isSelected
+                    ? 'bg-neutral-900 text-white border-neutral-900'
+                    : 'bg-white text-neutral-800 border-neutral-200 hover:border-neutral-400'
+                    } ${isVariantOut ? 'opacity-60' : ''}`}
                 >
                   {variant.title}
                 </button>
@@ -498,9 +496,8 @@ export function ProductActions({
             size="icon"
             onClick={handleWishlist}
             disabled={isLoading}
-            className={`size-11 shrink-0 rounded-[10px] border border-neutral-200 bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed ${
-              isInWishlist ? 'text-black shadow-xs' : 'text-neutral-700'
-            }`}
+            className={`size-11 shrink-0 rounded-[10px] border border-neutral-200 bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed ${isInWishlist ? 'text-black shadow-xs' : 'text-neutral-700'
+              }`}
             aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
           >
             <HugeiconsIcon icon={FavouriteIcon} className={`size-5 ${isInWishlist ? 'fill-current text-rose-500' : ''}`} />

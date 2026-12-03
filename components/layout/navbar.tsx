@@ -3,13 +3,13 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
+import dynamic from 'next/dynamic'
 import { usePathname, useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Cancel01Icon,
   Search01Icon,
 } from '@hugeicons/core-free-icons'
-import type { User as SupabaseUser } from '@supabase/supabase-js'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -18,18 +18,24 @@ import {
   VibrantDropdownItem,
   VibrantDropdownSeparator,
 } from '@/components/ui/vibrant-dropdown'
-import { SignOutDialog } from '@/components/auth/sign-out-dialog'
-import { SearchDialog } from '@/components/search-dialog'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
+
+const SignOutDialog = dynamic(
+  () => import('@/components/auth/sign-out-dialog').then((m) => m.SignOutDialog),
+  { ssr: false }
+)
+const SearchDialog = dynamic(
+  () => import('@/components/search-dialog').then((m) => m.SearchDialog),
+  { ssr: false }
+)
 import { Menu09DuotoneIcon } from '@/components/icons/menu-09-icon'
 import { Trolley01DuotoneIcon } from '@/components/icons/trolley-01-icon'
 import { TextMorph } from '@/components/ui/text-morph'
 import PulseHeart from '@/components/PulseHeart'
-import { createClient } from '@/lib/supabase/client'
+import { useWishlist } from '@/components/wishlist/wishlist-context'
+import { useCart } from '@/components/cart/cart-context'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { toast } from 'sonner'
-import { getWishlistCount } from '@/lib/supabase/wishlist'
-import { getCartCount } from '@/lib/supabase/cart'
 import { motion } from 'framer-motion'
 import { AppTooltip } from '@/components/ui/tooltip'
 
@@ -41,22 +47,50 @@ const navigationLinks = [
   { href: '/about', label: 'About Us' },
 ]
 
+function NavCountBadge({ loading, count }: { loading: boolean; count: number }) {
+  if (loading) {
+    return (
+      <span
+        aria-hidden="true"
+        className="size-4 rounded-full bg-black/15 animate-pulse shrink-0"
+      />
+    )
+  }
+  if (count <= 0) return null
+  return (
+    <span
+      aria-live="polite"
+      className="flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-black text-[9px] font-medium text-white leading-none tabular-nums"
+    >
+      <TextMorph>{count > 9 ? '9+' : count}</TextMorph>
+    </span>
+  )
+}
+
 export default function Navbar() {
   const pathname = usePathname()
   const router = useRouter()
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [user, setUser] = useState<SupabaseUser | null>(null)
-  const [loading, setLoading] = useState(true)
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [dynamicWishlistCount, setDynamicWishlistCount] = useState(0)
-  const [dynamicCartCount, setDynamicCartCount] = useState(0)
   const [wishlistImpact, setWishlistImpact] = useState(false)
   const [impactKey, setImpactKey] = useState(0)
   const [cartImpact, setCartImpact] = useState(false)
   const [cartImpactKey, setCartImpactKey] = useState(0)
-  const supabase = createClient()
+
+  const {
+    user,
+    authLoaded,
+    wishlistCount,
+    isLoaded: wishlistLoaded,
+    clearSessionState,
+  } = useWishlist()
+  const { cartCount, cartLoaded } = useCart()
+
+  const loading = !authLoaded
+  const showWishlistSkeleton = !authLoaded || (Boolean(user) && !wishlistLoaded)
+  const showCartSkeleton = !authLoaded || (Boolean(user) && !cartLoaded)
 
   // Ensure document-level sticky coordinates stay clean and synced
   useEffect(() => {
@@ -65,39 +99,6 @@ export default function Navbar() {
       document.documentElement.style.removeProperty('--banner-h')
       document.documentElement.style.setProperty('--nav-total-height', '56px')
     }
-  }, [])
-
-  // Check for user session (fast local session first, then verified getUser)
-  useEffect(() => {
-    let active = true
-
-    const initAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!active) return
-      setUser(session?.user ?? null)
-      setLoading(false)
-
-      const { data: { user: verifiedUser } } = await supabase.auth.getUser()
-      if (active) {
-        setUser(verifiedUser)
-      }
-    }
-
-    initAuth()
-
-    // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) {
-        setUser(session?.user ?? null)
-        setLoading(false)
-      }
-    })
-
-    return () => {
-      active = false
-      subscription.unsubscribe()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Keyboard shortcut for search (Ctrl+K or Cmd+K)
@@ -118,56 +119,35 @@ export default function Navbar() {
     setMobileMenuOpen(false)
   }, [pathname])
 
-  // Load wishlist and cart counts from Supabase
+  // Visual pulse feedback when particles land on navbar icons (counts sync in root providers)
   useEffect(() => {
-    const loadCounts = async () => {
-      if (!user) {
-        setDynamicWishlistCount(0)
-        setDynamicCartCount(0)
-        return
-      }
+    let wishlistTimer: ReturnType<typeof setTimeout> | undefined
+    let cartTimer: ReturnType<typeof setTimeout> | undefined
 
-      try {
-        const [wishlistCount, cartCount] = await Promise.all([
-          getWishlistCount(),
-          getCartCount()
-        ])
-        setDynamicWishlistCount(wishlistCount)
-        setDynamicCartCount(cartCount)
-      } catch (error) {
-        if (process.env.NODE_ENV === 'development') console.error('Error loading counts:', error)
-      }
-    }
-
-    loadCounts()
-
-    const handleWishlistUpdate = () => loadCounts()
-    const handleCartUpdate = () => loadCounts()
     const handleWishlistParticleLanded = () => {
       setWishlistImpact(true)
       setImpactKey((k) => k + 1)
-      loadCounts()
-      setTimeout(() => setWishlistImpact(false), 450)
+      if (wishlistTimer) clearTimeout(wishlistTimer)
+      wishlistTimer = setTimeout(() => setWishlistImpact(false), 450)
     }
+
     const handleCartParticleLanded = () => {
       setCartImpact(true)
       setCartImpactKey((k) => k + 1)
-      loadCounts()
-      setTimeout(() => setCartImpact(false), 450)
+      if (cartTimer) clearTimeout(cartTimer)
+      cartTimer = setTimeout(() => setCartImpact(false), 450)
     }
 
-    window.addEventListener('wishlistUpdated', handleWishlistUpdate)
-    window.addEventListener('cartUpdated', handleCartUpdate)
     window.addEventListener('wishlistParticleLanded', handleWishlistParticleLanded)
     window.addEventListener('cartParticleLanded', handleCartParticleLanded)
 
     return () => {
-      window.removeEventListener('wishlistUpdated', handleWishlistUpdate)
-      window.removeEventListener('cartUpdated', handleCartUpdate)
+      if (wishlistTimer) clearTimeout(wishlistTimer)
+      if (cartTimer) clearTimeout(cartTimer)
       window.removeEventListener('wishlistParticleLanded', handleWishlistParticleLanded)
       window.removeEventListener('cartParticleLanded', handleCartParticleLanded)
     }
-  }, [user])
+  }, [])
 
   // Get user initials for fallback avatar
   const getUserInitial = () => {
@@ -201,7 +181,7 @@ export default function Navbar() {
   const handleSignOut = async () => {
     try {
       await fetch('/auth/signout', { method: 'POST' })
-      setUser(null)
+      clearSessionState()
       toast.success('Signed out successfully', {
         description: 'You have been logged out of your account',
       })
@@ -210,6 +190,20 @@ export default function Navbar() {
       toast.error('Sign out failed', {
         description: 'An error occurred while signing out',
       })
+    }
+  }
+
+  const handleWishlistClick = () => {
+    if (!user) {
+      toast.error('Please log in', {
+        description: 'You need to be logged in to view your wishlist',
+        action: {
+          label: 'Login',
+          onClick: () => router.push(getLoginUrl()),
+        },
+      })
+    } else {
+      router.push('/wishlist')
     }
   }
 
@@ -231,14 +225,15 @@ export default function Navbar() {
 
         {/* Center - Gooey-feel Utility Cluster (Wishlist + CueDesign Search + Cart) */}
         <div className="flex items-center gap-1 sm:gap-1.5 z-20 pointer-events-auto md:absolute md:left-1/2 md:-translate-x-1/2 md:top-1/2 md:-translate-y-1/2 shrink-0">
-          {/* Wishlist Button with PulseHeart */}
+          {/* Wishlist Button with PulseHeart + circular count badge */}
           <AppTooltip content="Wishlist" side="bottom">
             <motion.div
               id="navbar-wishlist-button"
               data-navbar-wishlist-target="true"
+              onClick={handleWishlistClick}
               animate={wishlistImpact ? { scale: [1, 1.22, 0.95, 1] } : { scale: 1 }}
               transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="relative h-10 px-2 sm:px-2.5 md:px-3 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-full border border-black/[0.03] shadow-xs flex items-center justify-center cursor-pointer active:scale-95 group shrink-0"
+              className="relative h-10 px-2 sm:px-2.5 md:px-3 bg-[#f5f3f0] hover:bg-[#edebe8] transition-colors rounded-full border border-black/[0.03] shadow-xs flex items-center justify-center gap-1 cursor-pointer active:scale-95 group shrink-0"
             >
               {/* Organic pulse ring ripple upon particle impact */}
               {wishlistImpact && (
@@ -251,9 +246,9 @@ export default function Navbar() {
                 />
               )}
               <PulseHeart
-                count={dynamicWishlistCount}
-                liked={dynamicWishlistCount > 0}
-                showCount={dynamicWishlistCount > 0}
+                count={showWishlistSkeleton ? 0 : wishlistCount}
+                liked={!showWishlistSkeleton && wishlistCount > 0}
+                showCount={false}
                 readOnlyCount
                 size={19}
                 corner={8}
@@ -261,22 +256,10 @@ export default function Navbar() {
                 idleColor="#17181a"
                 likedColor="#e11d48"
                 textColor="#17181a"
-                onClick={() => {
-                  if (!user) {
-                    toast.error('Please log in', {
-                      description: 'You need to be logged in to view your wishlist',
-                      action: {
-                        label: 'Login',
-                        onClick: () => router.push(getLoginUrl()),
-                      },
-                    })
-                  } else {
-                    router.push('/wishlist')
-                  }
-                }}
                 label="Wishlist"
                 className="cursor-pointer"
               />
+              <NavCountBadge loading={showWishlistSkeleton} count={wishlistCount} />
             </motion.div>
           </AppTooltip>
 
@@ -286,17 +269,20 @@ export default function Navbar() {
               type="button"
               onClick={() => setSearchOpen(true)}
               className="h-10 w-10 md:w-[190px] lg:w-[240px] xl:w-[280px] md:px-3.5 bg-[#f5f3f0] hover:bg-[#edebe8] transition-all rounded-full flex items-center justify-center md:justify-start gap-2 border border-black/[0.03] shadow-xs cursor-pointer group active:scale-[0.98] shrink-0"
-              aria-label="Search products"
             >
               <HugeiconsIcon
                 icon={Search01Icon}
                 size={18}
-                className="text-neutral-500 group-hover:text-black transition-colors shrink-0"
+                className="text-neutral-600 group-hover:text-black transition-colors shrink-0"
               />
-              <span className="hidden md:inline-block flex-1 text-left text-sm font-normal text-neutral-400 group-hover:text-neutral-600 transition-colors truncate">
+              <span className="sr-only md:hidden">Search products</span>
+              <span className="hidden md:inline-block flex-1 text-left text-sm font-normal text-neutral-600 group-hover:text-neutral-900 transition-colors truncate">
                 Search...
               </span>
-              <kbd className="hidden lg:inline-flex text-[11px] font-medium text-neutral-500 bg-black/[0.05] px-2 py-0.5 rounded-full shrink-0">
+              <kbd
+                aria-hidden="true"
+                className="hidden lg:inline-flex text-[11px] font-medium text-neutral-700 bg-black/[0.05] px-2 py-0.5 rounded-full shrink-0"
+              >
                 Ctrl K
               </kbd>
             </button>
@@ -343,14 +329,7 @@ export default function Navbar() {
                   strokeWidth={2}
                   className="group-hover:scale-105 transition-transform shrink-0"
                 />
-                {dynamicCartCount > 0 && (
-                  <span
-                    aria-live="polite"
-                    className="flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-black text-[9px] font-medium text-white leading-none tabular-nums"
-                  >
-                    <TextMorph>{dynamicCartCount > 9 ? '9+' : dynamicCartCount}</TextMorph>
-                  </span>
-                )}
+                <NavCountBadge loading={showCartSkeleton} count={cartCount} />
               </Link>
             </motion.div>
           </AppTooltip>
@@ -383,11 +362,26 @@ export default function Navbar() {
           {/* Desktop Divider between navigation links and actions */}
           <div className="hidden lg:block h-4 w-px bg-black/[0.08] mx-0.5" />
 
+          {/* Mobile Menu Toggle (< lg): always first on mobile, before Login or Profile */}
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="lg:hidden size-8 rounded-[6px] bg-white hover:bg-neutral-100 text-black shadow-xs p-0 transition-transform active:scale-95 cursor-pointer shrink-0"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? (
+              <HugeiconsIcon icon={Cancel01Icon} size={16} />
+            ) : (
+              <Menu09DuotoneIcon size={16} strokeWidth={2} />
+            )}
+          </Button>
+
           {/* Auth: Single Login button when signed out, Profile Dropdown when signed in */}
           {loading ? (
             <div className="size-8 rounded-full bg-neutral-200 animate-pulse ml-0.5" />
           ) : !user ? (
-            <div className="flex items-center pl-0.5">
+            <div className="flex items-center">
               <Link
                 href={getLoginUrl(pathname)}
                 className="h-8 px-3 sm:px-3.5 flex items-center text-xs sm:text-sm font-medium text-white bg-black hover:bg-neutral-800 rounded-[6px] shadow-xs transition-colors shrink-0 whitespace-nowrap"
@@ -396,23 +390,7 @@ export default function Navbar() {
               </Link>
             </div>
           ) : (
-            <>
-              {/* Mobile Menu Toggle button beside the profile circle on mobile (< lg) */}
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden size-8 rounded-[8px] bg-white hover:bg-neutral-100 text-black shadow-xs p-0 transition-transform active:scale-95 cursor-pointer shrink-0"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? (
-                  <HugeiconsIcon icon={Cancel01Icon} size={16} />
-                ) : (
-                  <Menu09DuotoneIcon size={16} strokeWidth={2} />
-                )}
-              </Button>
-
-              <VibrantDropdown
+            <VibrantDropdown
                 isOpen={dropdownOpen}
                 onOpenChange={setDropdownOpen}
                 width={224}
@@ -486,24 +464,6 @@ export default function Navbar() {
                   Sign Out
                 </VibrantDropdownItem>
               </VibrantDropdown>
-            </>
-          )}
-
-          {/* Mobile Menu Toggle (< lg) for signed-out users */}
-          {!user && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden size-8 rounded-md bg-white hover:bg-neutral-100 text-black shadow-xs p-0 transition-transform active:scale-95 cursor-pointer shrink-0"
-              aria-label="Toggle menu"
-            >
-              {mobileMenuOpen ? (
-                <HugeiconsIcon icon={Cancel01Icon} size={16} />
-              ) : (
-                <Menu09DuotoneIcon size={16} strokeWidth={2} />
-              )}
-            </Button>
           )}
         </div>
       </div>
@@ -532,11 +492,15 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* Sign Out Dialog */}
-      <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} onConfirm={handleSignOut} />
+      {/* Sign Out Dialog (lazy-loaded on demand) */}
+      {signOutOpen && (
+        <SignOutDialog open={signOutOpen} onOpenChange={setSignOutOpen} onConfirm={handleSignOut} />
+      )}
 
-      {/* Search Dialog */}
-      <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+      {/* Search Dialog (lazy-loaded on demand) */}
+      {searchOpen && (
+        <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
+      )}
     </header>
   )
 }

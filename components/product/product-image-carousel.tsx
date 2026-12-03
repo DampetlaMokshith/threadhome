@@ -187,9 +187,12 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                   alt={image.altText || productTitle || `Product image ${imgIndex + 1}`}
                   width={image.width}
                   height={image.height}
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="max-w-full max-h-full object-contain select-none pointer-events-none"
                   draggable={false}
                   priority={imgIndex === 0}
+                  fetchPriority={imgIndex === 0 ? 'high' : undefined}
+                  loading={imgIndex === 0 ? 'eager' : 'lazy'}
                 />
               </div>
             ))}

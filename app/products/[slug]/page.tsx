@@ -10,7 +10,13 @@ import {
 import { getProductMediaByHandle } from '@/lib/shopify-storefront'
 import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
 import { getAvatarsByEmails } from '@/lib/supabase/avatars'
-import { getSiteUrl, serializeJsonLd } from '@/lib/seo'
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildPageMetadata,
+  getSiteUrl,
+  serializeJsonLd,
+} from '@/lib/seo'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { ProductImageCarousel } from '@/components/product/product-image-carousel'
@@ -97,27 +103,32 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
     product.shortDescription ||
     `Shop ${product.title} at ThreadHome with free insured delivery across India and a 2-year warranty.`
   const previewImage = product.shopifyProduct?.store?.previewImageUrl
+  const rawTags = product.shopifyProduct?.store?.tags
+    ? product.shopifyProduct.store.tags
+        .split(',')
+        .map((t: string) => t.trim())
+        .filter(Boolean)
+    : []
+  const productKeywords = Array.from(
+    new Set(
+      [
+        product.title,
+        product.brand?.name,
+        product.category?.name?.trim(),
+        'buy online India',
+        'ThreadHome',
+        ...rawTags,
+      ].filter((kw): kw is string => Boolean(kw))
+    )
+  )
 
-  return {
+  return buildPageMetadata({
     title,
     description,
-    alternates: {
-      canonical: `/products/${encodeURIComponent(slug)}`,
-    },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      url: `/products/${encodeURIComponent(slug)}`,
-      ...(previewImage ? { images: [{ url: previewImage, alt: product.title }] } : {}),
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      ...(previewImage ? { images: [previewImage] } : {}),
-    },
-  }
+    canonical: `/products/${encodeURIComponent(slug)}`,
+    keywords: productKeywords,
+    ...(previewImage ? { image: previewImage } : {}),
+  })
 }
 
 async function getCurrentUserEmail(): Promise<string | null> {
@@ -247,70 +258,107 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   const siteUrl = getSiteUrl()
-  const productUrl = `${siteUrl}/products/${slug}`
+  const productUrl = `${siteUrl}/products/${encodeURIComponent(slug)}`
 
-  const breadcrumbItems: Array<{
-    '@type': 'ListItem'
-    position: number
-    name: string
-    item: string
-  }> = [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl },
-    { '@type': 'ListItem', position: 2, name: 'Products', item: `${siteUrl}/products` },
-  ]
-
-  if (product.category?.name && product.category?.slug?.current) {
-    breadcrumbItems.push({
-      '@type': 'ListItem',
-      position: breadcrumbItems.length + 1,
-      name: product.category.name.trim(),
-      item: `${siteUrl}/categories/${encodeURIComponent(product.category.slug.current)}`,
-    })
-  }
-
-  breadcrumbItems.push({
-    '@type': 'ListItem',
-    position: breadcrumbItems.length + 1,
-    name: product.title,
-    item: productUrl,
-  })
-
-  const structuredData = [
+  const breadcrumbItems = [
+    { name: 'Home', path: '/' },
+    { name: 'Products', path: '/products' },
+    ...(product.category?.name && product.category?.slug?.current
+      ? [
+          {
+            name: product.category.name.trim(),
+            path: `/categories/${encodeURIComponent(product.category.slug.current)}`,
+          },
+        ]
+      : []),
     {
-      '@context': 'https://schema.org',
-      '@type': 'Product',
       name: product.title,
-      description: product.seoDescription || product.shortDescription || product.title,
-      image: images.map((img) => img.url),
-      ...(product.brand?.name
-        ? { brand: { '@type': 'Brand', name: product.brand.name } }
-        : {}),
-      offers: {
-        '@type': 'Offer',
-        url: productUrl,
-        priceCurrency: 'INR',
-        price,
-        availability: isAvailable
-          ? 'https://schema.org/InStock'
-          : 'https://schema.org/OutOfStock',
-        itemCondition: 'https://schema.org/NewCondition',
-      },
-      ...(totalReviews > 0
-        ? {
-            aggregateRating: {
-              '@type': 'AggregateRating',
-              ratingValue: Number(averageRating.toFixed(1)),
-              reviewCount: totalReviews,
-            },
-          }
-        : {}),
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: breadcrumbItems,
+      path: `/products/${encodeURIComponent(slug)}`,
     },
   ]
+
+  const faqSchema = Array.isArray(product.faqs) ? buildFaqSchema(product.faqs) : null
+  const reviewEntries = reviews.slice(0, 5).map((rev) => ({
+    '@type': 'Review',
+    author: {
+      '@type': 'Person',
+      name: rev.userName,
+    },
+    datePublished: rev.reviewDate,
+    reviewBody: rev.comment,
+    ...(rev.title ? { name: rev.title } : {}),
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: rev.rating,
+      bestRating: 5,
+      worstRating: 1,
+    },
+  }))
+
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Product',
+        name: product.title,
+        description: product.seoDescription || product.shortDescription || product.title,
+        url: productUrl,
+        image: images.map((img) => img.url),
+        ...(defaultVariant?.sku ? { sku: defaultVariant.sku } : {}),
+        ...(product.category?.name ? { category: product.category.name.trim() } : {}),
+        ...(product.brand?.name
+          ? { brand: { '@type': 'Brand', name: product.brand.name } }
+          : {}),
+        offers: {
+          '@type': 'Offer',
+          url: productUrl,
+          priceCurrency: 'INR',
+          price,
+          availability: isAvailable
+            ? 'https://schema.org/InStock'
+            : 'https://schema.org/OutOfStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          seller: {
+            '@type': 'Organization',
+            name: 'ThreadHome',
+            url: siteUrl,
+          },
+          shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            shippingRate: {
+              '@type': 'MonetaryAmount',
+              value: 0,
+              currency: 'INR',
+            },
+            shippingDestination: {
+              '@type': 'DefinedRegion',
+              addressCountry: 'IN',
+            },
+          },
+          hasMerchantReturnPolicy: {
+            '@type': 'MerchantReturnPolicy',
+            applicableCountry: 'IN',
+            returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+            merchantReturnDays: 7,
+            returnMethod: 'https://schema.org/ReturnByMail',
+            returnFees: 'https://schema.org/FreeReturn',
+          },
+        },
+        ...(totalReviews > 0
+          ? {
+              aggregateRating: {
+                '@type': 'AggregateRating',
+                ratingValue: Number(averageRating.toFixed(1)),
+                reviewCount: totalReviews,
+              },
+              review: reviewEntries,
+            }
+          : {}),
+      },
+      buildBreadcrumbSchema(siteUrl, breadcrumbItems),
+      ...(faqSchema ? [faqSchema] : []),
+    ],
+  }
 
   return (
     <div className="min-h-screen bg-white">

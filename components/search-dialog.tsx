@@ -77,7 +77,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
       setIsLoadingNewest(true)
       try {
         const productsQuery = `
-          *[_type == "productContent" && isActive == true] | order(publishedAt desc, _createdAt desc)[0...4] {
+          *[_type == "productContent" && isActive == true] | order(publishedAt desc, _createdAt desc)[0...5] {
             _id,
             "title": coalesce(customTitle, shopifyProduct->store.title, shopifyProduct->title, title),
             slug,
@@ -285,6 +285,15 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
     router.push('/products')
   }
 
+  /** Translate vertical mouse-wheel scrolling into smooth horizontal scrolling on desktop rails. */
+  const handleHorizontalWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    const el = e.currentTarget
+    if (el.scrollWidth <= el.clientWidth) return
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      el.scrollLeft += e.deltaY
+    }
+  }
+
   const getProductImage = (product: SearchProduct) => {
     return (
       product.shopifyProduct?.store?.previewImageUrl ||
@@ -400,91 +409,99 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
               {/* STATE 1: Empty Search Query -> Show "Newest" and "Browse" */}
               {searchQuery.trim() === '' ? (
                 <div>
-                  {/* Newest Section */}
-                  <div className="px-2 pt-1 pb-1 text-xs font-medium text-neutral-400 tracking-normal">
+                  {/* Newest Section — strictly single-row horizontal swipe/scroll rail (up to 5 cards) */}
+                  <div className="px-3 pt-1.5 pb-2 text-xs font-medium text-neutral-400 tracking-normal">
                     Newest
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-1">
-                    {isLoadingNewest ? (
-                      Array.from({ length: 4 }).map((_, idx) => (
-                        <div
-                          key={`newest-skeleton-${idx}`}
-                          className="flex flex-col text-left p-1.5 rounded-[14px]"
-                        >
-                          {/* 16:10 Aspect Ratio Thumbnail Skeleton */}
-                          <div className="w-full aspect-[16/10] rounded-[8px] overflow-hidden bg-neutral-100 relative mb-1.5 border border-black/[0.04]">
-                            <div className="absolute inset-0 bg-gradient-to-r from-neutral-100 via-neutral-200/60 to-neutral-100 bg-[length:200%_100%] animate-shimmer" />
-                          </div>
-                          {/* Title Skeleton */}
-                          <div className="h-[14px] w-4/5 bg-neutral-200/80 rounded-[4px] animate-pulse" />
-                          {/* Category / Brand Skeleton */}
-                          <div className="h-[11px] w-1/2 bg-neutral-200/50 rounded-[3px] animate-pulse mt-1" />
-                          {/* Price Skeleton */}
-                          <div className="h-[13px] w-1/3 bg-neutral-200/70 rounded-[4px] animate-pulse mt-1.5" />
-                        </div>
-                      ))
-                    ) : newestProducts.length > 0 ? (
-                      newestProducts.map((product) => {
-                        const image = getProductImage(product)
-                        const price = getProductPrice(product)
-                        return (
-                          <button
-                            key={product._id}
-                            type="button"
-                            onClick={() => handleProductClick(product.slug)}
-                            className="flex flex-col text-left p-1.5 rounded-[14px] hover:bg-neutral-50 transition-colors group cursor-pointer"
+                  <div className="relative">
+                    <div
+                      onWheel={handleHorizontalWheel}
+                      className="flex flex-nowrap items-stretch gap-2.5 overflow-x-auto scrollbar-none px-3 pb-1.5 snap-x snap-mandatory touch-pan-x scroll-px-3"
+                      style={{
+                        scrollbarWidth: 'none',
+                        msOverflowStyle: 'none',
+                      }}
+                    >
+                      {isLoadingNewest ? (
+                        Array.from({ length: 5 }).map((_, idx) => (
+                          <div
+                            key={`newest-skeleton-${idx}`}
+                            className="w-[138px] sm:w-[144px] shrink-0 snap-start flex flex-col text-left p-1.5 rounded-[14px]"
                           >
-                            {/* 16:10 Aspect Ratio Thumbnail */}
+                            {/* 16:10 Aspect Ratio Thumbnail Skeleton */}
                             <div className="w-full aspect-[16/10] rounded-[8px] overflow-hidden bg-neutral-100 relative mb-1.5 border border-black/[0.04]">
-                              <Image
-                                src={image}
-                                alt={product.title}
-                                fill
-                                sizes="(max-width: 640px) 50vw, 25vw"
-                                className="object-cover group-hover:scale-105 transition-transform duration-200"
-                              />
+                              <div className="absolute inset-0 bg-gradient-to-r from-neutral-100 via-neutral-200/60 to-neutral-100 bg-[length:200%_100%] animate-shimmer" />
                             </div>
-                            {/* Title */}
-                            <div className="text-[12.5px] font-medium text-neutral-900 truncate leading-snug">
-                              {product.title}
-                            </div>
-                            {/* Category / Brand */}
-                            <div className="text-[11px] font-normal text-neutral-400 truncate mt-0.5">
-                              {product.brand?.name || product.category?.name || 'Home Appliance'}
-                            </div>
-                            {/* Price */}
-                            {price && (
-                              <div className="text-[11.5px] font-medium text-neutral-700 mt-1 tabular-nums">
-                                {price}
+                            {/* Title Skeleton */}
+                            <div className="h-[14px] w-4/5 bg-neutral-200/80 rounded-[4px] animate-pulse" />
+                            {/* Category / Brand Skeleton */}
+                            <div className="h-[11px] w-1/2 bg-neutral-200/50 rounded-[3px] animate-pulse mt-1" />
+                            {/* Price Skeleton */}
+                            <div className="h-[13px] w-1/3 bg-neutral-200/70 rounded-[4px] animate-pulse mt-1.5" />
+                          </div>
+                        ))
+                      ) : newestProducts.length > 0 ? (
+                        newestProducts.map((product) => {
+                          const image = getProductImage(product)
+                          const price = getProductPrice(product)
+                          return (
+                            <button
+                              key={product._id}
+                              type="button"
+                              onClick={() => handleProductClick(product.slug)}
+                              className="w-[138px] sm:w-[144px] shrink-0 snap-start flex flex-col text-left p-1.5 rounded-[14px] hover:bg-neutral-50 transition-colors group cursor-pointer"
+                            >
+                              {/* 16:10 Aspect Ratio Thumbnail */}
+                              <div className="w-full aspect-[16/10] rounded-[8px] overflow-hidden bg-neutral-100 relative mb-1.5 border border-black/[0.04]">
+                                <Image
+                                  src={image}
+                                  alt={product.title}
+                                  fill
+                                  sizes="144px"
+                                  className="object-cover group-hover:scale-105 transition-transform duration-200"
+                                />
                               </div>
-                            )}
-                          </button>
-                        )
-                      })
-                    ) : null}
+                              {/* Title */}
+                              <div className="text-[12.5px] font-medium text-neutral-900 truncate leading-snug">
+                                {product.title}
+                              </div>
+                              {/* Category / Brand */}
+                              <div className="text-[11px] font-normal text-neutral-400 truncate mt-0.5">
+                                {product.brand?.name || product.category?.name || 'Home Appliance'}
+                              </div>
+                              {/* Price */}
+                              {price && (
+                                <div className="text-[11.5px] font-medium text-neutral-700 mt-1 tabular-nums">
+                                  {price}
+                                </div>
+                              )}
+                            </button>
+                          )
+                        })
+                      ) : null}
+                    </div>
+                    <div
+                      className="pointer-events-none absolute right-0 top-0 bottom-0 w-7 z-10 bg-gradient-to-l from-white via-white/80 to-transparent rounded-r-[10px]"
+                      aria-hidden="true"
+                    />
                   </div>
 
-                  {/* Browse Categories Section with progressive edge fade */}
-                  <div className="px-2 pt-3.5 pb-1.5 text-xs font-medium text-neutral-400 tracking-normal">
+                  {/* Browse Categories Section with clean leading gap and progressive right fade */}
+                  <div className="px-3 pt-4 pb-2 text-xs font-medium text-neutral-400 tracking-normal">
                     Browse
                   </div>
                   <div className="relative group">
-                    {/* Left progressive edge fade & blur */}
-                    <div
-                      className="pointer-events-none absolute left-0 top-0 bottom-0 w-6 z-10 bg-gradient-to-r from-white via-white/80 to-transparent rounded-l-[10px]"
-                      aria-hidden="true"
-                    />
-
                     {/* Scrollable category pills without visible scrollbar */}
                     <div
-                      className="flex items-center gap-1.5 px-2 overflow-x-auto scrollbar-none pb-1"
+                      onWheel={handleHorizontalWheel}
+                      className="flex flex-nowrap items-center gap-2 pl-4 pr-8 overflow-x-auto scrollbar-none pb-1.5 touch-pan-x scroll-pl-4"
                       style={{
                         scrollbarWidth: 'none',
                         msOverflowStyle: 'none',
                         maskImage:
-                          'linear-gradient(90deg, transparent 0%, #000 3%, #000 93%, transparent 100%)',
+                          'linear-gradient(90deg, #000 0%, #000 92%, transparent 100%)',
                         WebkitMaskImage:
-                          'linear-gradient(90deg, transparent 0%, #000 3%, #000 93%, transparent 100%)',
+                          'linear-gradient(90deg, #000 0%, #000 92%, transparent 100%)',
                       }}
                     >
                       {browseItems.map((cat) => (

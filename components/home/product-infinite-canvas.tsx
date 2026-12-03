@@ -608,7 +608,7 @@ export function ProductInfiniteCanvas() {
                                   src={product.imageUrl}
                                   alt={product.title}
                                   fill
-                                  sizes="(max-width: 640px) 230px, (max-width: 1024px) 290px, 360px"
+                                  sizes="(max-width: 640px) 180px, (max-width: 1024px) 220px, 280px"
                                   className={`object-contain transition-transform duration-500 ease-out ${showcaseStyle.scale} select-none pointer-events-none`}
                                   loading="lazy"
                                   draggable={false}

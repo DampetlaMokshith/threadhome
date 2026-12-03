@@ -6,6 +6,14 @@ import { ChevronRightIcon, PackageIcon } from '@hugeicons/core-free-icons'
 import { client } from '@/sanity/lib/client'
 import { getAllBrandsQuery } from '@/sanity/lib/queries'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildPageMetadata,
+  CORE_KEYWORDS,
+  getSiteUrl,
+  serializeJsonLd,
+} from '@/lib/seo'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 
@@ -23,22 +31,55 @@ interface Brand {
 
 export const revalidate = 60
 
-export const metadata: Metadata = {
-  title: 'Shop by Brand',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Shop by Brand — Flagship Electronics',
   description:
-    'Explore home appliances and consumer electronics by trusted flagship brands at ThreadHome.',
-  alternates: {
-    canonical: '/brands',
-  },
-}
+    'Explore authentic home appliances and consumer electronics from flagship brands like Samsung, LG, Sony, and Dyson at ThreadHome India.',
+  canonical: '/brands',
+  keywords: [
+    ...CORE_KEYWORDS,
+    'Samsung appliances India',
+    'LG home appliances',
+    'Sony Bravia TV',
+    'Dyson air purifier India',
+  ],
+})
 
 export default async function BrandsPage() {
+  const siteUrl = getSiteUrl()
   const brands = await client
     .fetch<Brand[]>(getAllBrandsQuery)
     .catch(() => [])
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildCollectionPageSchema({
+        siteUrl,
+        name: 'Shop by Brand — ThreadHome',
+        description:
+          'Authorized showcase of flagship home appliance brands available at ThreadHome.',
+        path: '/brands',
+        items: (brands || [])
+          .filter((b) => b?.slug?.current)
+          .map((b) => ({
+            name: b.name,
+            url: `/brands/${encodeURIComponent(b.slug.current)}`,
+          })),
+      }),
+      buildBreadcrumbSchema(siteUrl, [
+        { name: 'Home', path: '/' },
+        { name: 'Brands', path: '/brands' },
+      ]),
+    ],
+  }
+
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <Navbar />
 
       <main className="pt-8 sm:pt-10 pb-12">

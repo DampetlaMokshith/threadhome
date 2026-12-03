@@ -1,14 +1,20 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { HeroCarousel } from '@/components/home/hero-carousel'
-import { HomeCornerAdBanner } from '@/components/home/home-corner-ad-banner'
 import { ScratchToReveal } from '@/components/ui/scratch-to-reveal'
 import MarqueeReviews from '@/components/ui/marquee-reviews'
+import { ABOUT_FAQS } from '@/lib/store-faqs'
 import { toast } from 'sonner'
+
+const HomeCornerAdBanner = dynamic(
+  () => import('@/components/home/home-corner-ad-banner').then((m) => m.HomeCornerAdBanner),
+  { ssr: false }
+)
 
 export interface PromoCategory {
   _id: string
@@ -214,7 +220,7 @@ export function HomeClient({ initialCategories, initialCoupon }: HomeClientProps
                     <button
                       type="button"
                       onClick={handleCopyCode}
-                      aria-label={`Copy promo code ${promoCode}`}
+                      aria-label={`${promoCode} ${offerHeadline} — Click to copy promo code`}
                       className="flex flex-col items-center justify-center p-8 text-center bg-white w-full h-full cursor-pointer focus-visible:outline-none"
                     >
                       <div className="bg-white rounded-xl px-8 py-6 shadow-lg">
@@ -252,6 +258,84 @@ export function HomeClient({ initialCategories, initialCoupon }: HomeClientProps
             </p>
           </div>
           <MarqueeReviews />
+        </section>
+
+        {/* AEO / GEO Answer-First Buyer & Service Highlights */}
+        <section
+          aria-labelledby="home-aeo-guide"
+          className="py-12 sm:py-16 bg-[#fafaf9] border-t border-black/[0.06]"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 sm:mb-10">
+              <div>
+                <h2 id="home-aeo-guide" className="type-h2 text-foreground mb-2">
+                  Appliance Buying Guide &amp; Answers
+                </h2>
+                <p className="type-body text-muted-foreground max-w-2xl">
+                  Every ThreadHome appliance ships insured across India in 2–4 business days with BEE energy-efficient models, GST tax invoices, and a complimentary 2-year warranty.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 text-sm font-medium">
+                <Link href="/products" className="text-foreground hover:underline underline-offset-4">
+                  Browse All Products
+                </Link>
+                <span className="text-neutral-300" aria-hidden="true">/</span>
+                <Link href="/brands" className="text-foreground hover:underline underline-offset-4">
+                  Flagship Brands
+                </Link>
+                <span className="text-neutral-300" aria-hidden="true">/</span>
+                <Link href="/directory" className="text-foreground hover:underline underline-offset-4">
+                  Store Directory
+                </Link>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              {ABOUT_FAQS.slice(0, 4).map((faq) => (
+                <article
+                  key={faq.question}
+                  className="rounded-xl border border-black/[0.08] bg-white p-5 sm:p-6 shadow-2xs"
+                >
+                  <h3 className="text-base sm:text-lg font-medium text-foreground mb-2">
+                    {faq.question}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-muted-foreground border-t border-black/[0.06] pt-6">
+              <p>
+                Verify appliance efficiency ratings via the official{' '}
+                <a
+                  href="https://beeindia.gov.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-foreground font-medium underline underline-offset-4"
+                >
+                  Bureau of Energy Efficiency (BEE India)
+                </a>{' '}
+                and safety certifications at{' '}
+                <a
+                  href="https://www.bis.gov.in/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-foreground font-medium underline underline-offset-4"
+                >
+                  Bureau of Indian Standards (BIS)
+                </a>
+                .
+              </p>
+              <Link
+                href="/about#contact"
+                className="text-foreground font-medium hover:underline underline-offset-4"
+              >
+                Need help? Contact Indiranagar Desk →
+              </Link>
+            </div>
+          </div>
         </section>
       </main>
 

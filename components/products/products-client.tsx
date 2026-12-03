@@ -155,9 +155,9 @@ export function ProductsClient({ initialProducts }: { initialProducts: Product[]
 
         {/* Products Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
-          {sortedProducts.map((product: Product) => (
+          {sortedProducts.map((product: Product, index: number) => (
             <div key={product._id} className="transition-opacity duration-200">
-              <ProductCard product={product} />
+              <ProductCard product={product} priority={index < 4} />
             </div>
           ))}
         </div>

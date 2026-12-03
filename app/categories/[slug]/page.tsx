@@ -8,6 +8,14 @@ import { ArrowLeft01Icon, PackageIcon } from '@hugeicons/core-free-icons'
 import { client } from '@/sanity/lib/client'
 import { getCategoryBySlugQuery, getProductsByCategoryQuery } from '@/sanity/lib/queries'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  buildPageMetadata,
+  CORE_KEYWORDS,
+  getSiteUrl,
+  serializeJsonLd,
+} from '@/lib/seo'
 import { Button } from '@/components/ui/button'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
@@ -46,14 +54,24 @@ export async function generateMetadata({
   }
 
   const name = category.name.trim()
-  return {
-    title: name,
+  const categoryImage = category.image
+    ? getSanityImageUrl(category.image, { width: 1200, height: 630, fit: 'crop', quality: 85 })
+    : undefined
+
+  return buildPageMetadata({
+    title: `${name} — Buy Online in India`,
     description:
-      category.description || `Shop flagship ${name} home appliances at ThreadHome.`,
-    alternates: {
-      canonical: `/categories/${encodeURIComponent(slug)}`,
-    },
-  }
+      category.description ||
+      `Shop flagship ${name} home appliances at ThreadHome with free insured express delivery across India, 7-day returns, and a 2-year warranty.`,
+    canonical: `/categories/${encodeURIComponent(slug)}`,
+    keywords: [
+      name,
+      `buy ${name} online India`,
+      `best ${name} India`,
+      ...CORE_KEYWORDS,
+    ],
+    ...(categoryImage ? { image: categoryImage } : {}),
+  })
 }
 
 export default async function CategoryDetailPage({
@@ -62,6 +80,7 @@ export default async function CategoryDetailPage({
   params: Promise<{ slug: string }>
 }) {
   const { slug } = await params
+  const siteUrl = getSiteUrl()
 
   const [category, products] = await Promise.all([
     getCategory(slug),
@@ -73,14 +92,51 @@ export default async function CategoryDetailPage({
   }
 
   const displayName = category.name.trim()
+  const categoryPath = `/categories/${encodeURIComponent(slug)}`
+  const description =
+    category.description || `Shop flagship ${displayName} home appliances at ThreadHome India.`
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildCollectionPageSchema({
+        siteUrl,
+        name: `${displayName} — ThreadHome`,
+        description,
+        path: categoryPath,
+        items: products
+          .filter((p) => p?.slug?.current)
+          .map((p) => ({
+            name: p.title,
+            url: `/products/${encodeURIComponent(p.slug.current)}`,
+          })),
+      }),
+      buildBreadcrumbSchema(siteUrl, [
+        { name: 'Home', path: '/' },
+        { name: 'Categories', path: '/categories' },
+        { name: displayName, path: categoryPath },
+      ]),
+    ],
+  }
 
   return (
     <div className="min-h-screen bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
+      />
       <Navbar />
 
       <main className="pt-8 sm:pt-10 pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Back Button */}
+          {/* Breadcrumb + Back Navigation */}
+          <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground flex items-center gap-2">
+            <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/categories" className="hover:text-foreground transition-colors">Categories</Link>
+            <span aria-hidden="true">/</span>
+            <span className="text-foreground font-medium capitalize">{displayName}</span>
+          </nav>
           <div className="mb-8">
             <Link href="/categories">
               <Button variant="ghost" className="mb-4 group">
@@ -148,9 +204,9 @@ export default async function CategoryDetailPage({
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {products.map((product) => (
+              {products.map((product, index) => (
                 <div key={product._id}>
-                  <ProductCard product={product} />
+                  <ProductCard product={product} priority={index < 4} />
                 </div>
               ))}
             </div>

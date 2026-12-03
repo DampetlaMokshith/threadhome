@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     'threadhome.vercel.app',
     'localhost',
     '127.0.0.1',
+    '192.168.0.102',
     '192.168.0.108',
     '192.168.0.*',
     '*.devtunnels.ms',
@@ -87,6 +88,28 @@ const nextConfig: NextConfig = {
       'lucide-react',
       'sonner',
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: '/fonts/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+        ],
+      },
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
+        ],
+      },
+    ];
   },
 };
 

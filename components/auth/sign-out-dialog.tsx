@@ -35,7 +35,7 @@ export function SignOutDialog({ open, onOpenChange, onConfirm }: SignOutDialogPr
         <AlertDialogFooter className="grid grid-cols-2 gap-3 mt-4 w-full">
           <AlertDialogCancel
             onClick={() => onOpenChange(false)}
-            className="w-full rounded-[14px] border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-medium h-11 text-[15px] transition-colors"
+            className="w-full cursor-pointer rounded-[14px] border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-medium h-11 text-[15px] transition-colors"
           >
             Close
           </AlertDialogCancel>

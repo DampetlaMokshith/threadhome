@@ -33,20 +33,22 @@ interface ProductCardProps {
   onAddToCart?: (productId: string) => void
   onToggleWishlist?: (productId: string) => void
   isInWishlist?: boolean
+  priority?: boolean
 }
 
 export default function ProductCard({ 
   product, 
   onAddToCart,
   onToggleWishlist,
-  isInWishlist = false 
+  isInWishlist = false,
+  priority = false,
 }: ProductCardProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { user, isLoaded, isInWishlist: isInContextWishlist, setWishlisted } = useWishlist()
   const { triggerFlight } = useWishlistFlight()
   const imageContainerRef = useRef<HTMLDivElement>(null)
-  const [imageLoading, setImageLoading] = useState(true)
+  const [imageLoading, setImageLoading] = useState(!priority)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
 
   const isWishlisted = onToggleWishlist ? isInWishlist : isInContextWishlist(product._id)
@@ -345,7 +347,9 @@ export default function ProductCard({
                 }`}
                 onLoad={() => setImageLoading(false)}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                loading="lazy"
+                priority={priority}
+                fetchPriority={priority ? 'high' : undefined}
+                loading={priority ? 'eager' : 'lazy'}
               />
             </div>
           </Link>

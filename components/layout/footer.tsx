@@ -2,9 +2,14 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { useState, useEffect } from 'react'
-import { ProductInfiniteCanvas } from '@/components/home/product-infinite-canvas'
+import dynamic from 'next/dynamic'
+import { useState, useEffect, useRef } from 'react'
 import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
+
+const ProductInfiniteCanvas = dynamic(
+  () => import('@/components/home/product-infinite-canvas').then((m) => m.ProductInfiniteCanvas),
+  { ssr: false }
+)
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
 import { MailAtSignIcon } from '@/components/icons/mail-at-sign-icon'
 import { ButtonWithIconDemo } from '@/components/shadcn-space/button/button-01'
@@ -63,6 +68,28 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
   const [brands, setBrands] = useState<Brand[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
+  const [canvasNearViewport, setCanvasNearViewport] = useState(false)
+  const canvasSentinelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!showProductCatalog || canvasNearViewport) return
+    const node = canvasSentinelRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setCanvasNearViewport(true)
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setCanvasNearViewport(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '500px 0px' }
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [showProductCatalog, canvasNearViewport])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -167,8 +194,20 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
 
   return (
     <footer className="bg-white text-foreground font-switzer overflow-hidden">
-      {/* Product Images Catalog Section - useLayouts Infinite Canvas Replica */}
-      {showProductCatalog && <ProductInfiniteCanvas />}
+      {/* Product Images Catalog Section - mounted on scroll proximity for fast initial TBT & LCP */}
+      {showProductCatalog && (
+        <div ref={canvasSentinelRef}>
+          {canvasNearViewport ? (
+            <ProductInfiniteCanvas />
+          ) : (
+            <section className="py-12 sm:py-16 md:py-20 bg-white overflow-hidden" aria-hidden="true">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div className="w-full h-[540px] sm:h-[560px] md:h-[580px] lg:h-[610px] rounded-2xl sm:rounded-3xl bg-[#1a1b1e] border border-neutral-200" />
+              </div>
+            </section>
+          )}
+        </div>
+      )}
 
       {/* Top CTA Banner */}
       <div className="mx-auto max-w-7xl px-5 sm:px-8 pt-16 sm:pt-20 lg:pt-24 pb-6 sm:pb-8">
@@ -258,6 +297,11 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                 <li>
                   <Link href="/orders" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
                     My Orders
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/directory" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                    Store Directory
                   </Link>
                 </li>
                 <li>
@@ -361,18 +405,18 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
             alt="ThreadHome Village"
             width={2560}
             height={853}
+            sizes="100vw"
             loading="lazy"
             className="pointer-events-none w-full h-full object-cover object-bottom select-none"
-            unoptimized
           />
           <Image
             src="/image.png"
             alt="Boat"
             width={290}
             height={94}
+            sizes="(max-width: 640px) 160px, 290px"
             loading="lazy"
             className="footer-boat pointer-events-none absolute select-none"
-            unoptimized
           />
         </div>
       </div>

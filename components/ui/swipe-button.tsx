@@ -155,8 +155,9 @@ export function SwipeButton({
       className={cn(
         "relative h-11 w-[250px] overflow-hidden rounded-[10px]",
         "border border-neutral-200 bg-white shadow-xs dark:border-neutral-800 dark:bg-neutral-900",
-        "transition-colors duration-200 select-none",
-        disabled && "opacity-50 pointer-events-none",
+        "transition-colors duration-200 select-none touch-none",
+        isValidated ? "cursor-default" : "cursor-grab active:cursor-grabbing",
+        disabled && "opacity-50 cursor-not-allowed pointer-events-none",
         className
       )}
       onTouchStart={(e) => handleStart(e.touches[0].clientX)}

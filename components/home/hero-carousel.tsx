@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useRef, memo } from 'react'
 import Image from 'next/image'
-import { motion, AnimatePresence } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ChevronLeftIcon,
@@ -26,48 +25,43 @@ const heroSlides: HeroSlide[] = [
     id: 1,
     type: 'image',
     src: '/threadhomehero.webp',
-    title: '',
+    title: 'ThreadHome flagship smart TVs and home appliances showcase',
     subtitle: '',
     description: '',
-   
   },
   {
     id: 2,
     type: 'image',
     src: '/threadhomehero3.webp',
-    title: '',
+    title: 'Energy-efficient inverter refrigerators and laundry appliances at ThreadHome',
     subtitle: '',
     description: '',
-
   },
   {
     id: 3,
     type: 'image',
     src: '/threadhomehero2.jpg',
-    title: '',
+    title: 'Modern living room featuring 4K OLED television and consumer electronics',
     subtitle: '',
     description: '',
- 
   },
   {
     id: 4,
     type: 'video',
     src: '/threadhomehero4.webm',
     poster: '/threadhomehero.webp',
-    title: '',
+    title: 'ThreadHome flagship appliance showcase video',
     subtitle: '',
     description: '',
-  
   },
   {
     id: 5,
     type: 'video',
     src: '/threadhomehero5.webm',
     poster: '/threadhomehero3.webp',
-    title: '',
+    title: 'ThreadHome curated kitchen and living room electronics video',
     subtitle: '',
     description: '',
- 
   }
 ]
 
@@ -180,37 +174,29 @@ export function HeroCarousel() {
 
   return (
     <section className="relative w-full h-[calc(100vh-60px)] min-h-[500px] overflow-hidden bg-black">
-      {/* Background Slides */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentSlide}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.7, ease: 'easeInOut' }}
-          className="absolute inset-0"
-        >
-          {currentSlideData.type === 'video' ? (
-            <VideoSlide
-              src={currentSlideData.src}
-              poster={currentSlideData.poster}
-              isActive={true}
-              onVideoEnd={handleVideoEnd}
-            />
-          ) : (
-            <Image
-              src={currentSlideData.src}
-              alt={currentSlideData.title}
-              fill
-              className="object-cover"
-              priority={currentSlide === 0}
-              sizes="100vw"
-              quality={85}
-            />
-          )}
-         
-        </motion.div>
-      </AnimatePresence>
+      {/* Background Slides (SSR Slide 0 paints immediately for optimal LCP) */}
+      <div className="absolute inset-0">
+        {currentSlideData.type === 'video' ? (
+          <VideoSlide
+            src={currentSlideData.src}
+            poster={currentSlideData.poster}
+            isActive={true}
+            onVideoEnd={handleVideoEnd}
+          />
+        ) : (
+          <Image
+            key={currentSlideData.id}
+            src={currentSlideData.src}
+            alt={currentSlideData.title}
+            fill
+            className="object-cover"
+            priority={currentSlide === 0}
+            fetchPriority={currentSlide === 0 ? 'high' : undefined}
+            sizes="100vw"
+            quality={75}
+          />
+        )}
+      </div>
 
       {/* Navigation Arrows */}
       <button

@@ -345,16 +345,29 @@ export const getActiveCouponQuery = `
 `
 
 export const getSitemapDataQuery = `{
-  "products": *[_type == "productContent" && isActive == true && defined(slug.current)] {
+  "products": *[_type == "productContent" && isActive == true && defined(slug.current)] | order(isFeatured desc, publishedAt desc) {
+    _id,
+    "title": coalesce(customTitle, shopifyProduct->store.title),
     "slug": slug.current,
+    shortDescription,
+    "price": shopifyProduct->store.priceRange.minVariantPrice,
+    "imageUrl": shopifyProduct->store.previewImageUrl,
+    "brandName": brand->name,
+    "categoryName": category->name,
+    "categorySlug": category->slug.current,
     _updatedAt
   },
-  "brands": *[_type == "brand" && defined(slug.current)] {
+  "brands": *[_type == "brand" && defined(slug.current)] | order(name asc) {
+    name,
     "slug": slug.current,
+    description,
+    website,
     _updatedAt
   },
-  "categories": *[_type == "category" && defined(slug.current)] {
+  "categories": *[_type == "category" && defined(slug.current)] | order(displayOrder asc, name asc) {
+    name,
     "slug": slug.current,
+    description,
     _updatedAt
   }
 }`

@@ -1,3 +1,13 @@
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: 'Sanity Studio',
+  robots: {
+    index: false,
+    follow: false,
+  },
+}
+
 /**
  * Studio Layout
  * This layout removes the sticky banner and footer from the Sanity Studio
