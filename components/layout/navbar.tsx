@@ -218,7 +218,7 @@ export default function Navbar() {
         <div></div>
       </div>
 
-      <div className="w-full px-2 sm:px-4 md:px-6 lg:px-8 xl:px-10 relative flex items-center justify-between gap-1 sm:gap-2">
+      <div className="w-full px-2 sm:px-4 md:px-6 lg:px-8 xl:px-10 relative z-10 flex items-center justify-between gap-1 sm:gap-2">
         {/* Left Side - Home Brand Pill with Vibrant Design Logo Hover replica */}
         <VibrantBrandLogo pathname={pathname} />
 

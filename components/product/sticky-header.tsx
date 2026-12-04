@@ -145,7 +145,7 @@ export function StickyHeader({
           </div>
 
             {/* Left Dock Module — Product Title, Price & Buy Now */}
-            <div className="pointer-events-auto flex-1 min-w-0 h-[52px] sm:h-14 rounded-l-[28px] rounded-r-[5px] bg-white backdrop-blur-xl border border-black/[0.08]">
+            <div className="pointer-events-auto relative z-10 flex-1 min-w-0 h-[52px] sm:h-14 rounded-l-[28px] rounded-r-[5px] bg-white backdrop-blur-xl border border-black/[0.08]">
               <div className="flex items-center justify-between h-full pl-2 pr-1.5 sm:pl-6 sm:pr-2 gap-2 sm:gap-4">
                 {/* Mobile-only circular main image */}
                 {productImage && (
@@ -196,7 +196,7 @@ export function StickyHeader({
             </div>
 
             {/* Right Dock Module — Split Ask AI Capsule */}
-            <div className="pointer-events-auto flex-shrink-0 rounded-l-[5px] rounded-r-[28px] bg-white backdrop-blur-xl border border-black/[0.08] flex items-center h-[52px] sm:h-14 p-1.5 sm:p-2">
+            <div className="pointer-events-auto relative z-10 flex-shrink-0 rounded-l-[5px] rounded-r-[28px] bg-white backdrop-blur-xl border border-black/[0.08] flex items-center h-[52px] sm:h-14 p-1.5 sm:p-2">
               <AppTooltip content="Ask Hob AI" side="top">
                 <button
                   type="button"

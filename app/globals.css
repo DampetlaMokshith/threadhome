@@ -630,7 +630,7 @@ body[data-scroll-locked] {
   left: 0;
   right: 0;
   overflow: hidden;
-  z-index: -1;
+  z-index: 0;
 }
 
 .progressive-blur-top > div {
@@ -639,45 +639,45 @@ body[data-scroll-locked] {
 }
 
 .progressive-blur-top > div:first-child {
-  backdrop-filter: blur(0.5px);
   -webkit-backdrop-filter: blur(0.5px);
-  mask-image: linear-gradient(#0000 40%, #000 60% 80%, #0000 100%);
-  -webkit-mask-image: linear-gradient(#0000 40%, #000 60% 80%, #0000 100%);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(transparent 40%, #000 60%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(transparent 40%, #000 60%, #000 80%, transparent 100%);
 }
 
 .progressive-blur-top > div:nth-child(2) {
-  backdrop-filter: blur(1px);
   -webkit-backdrop-filter: blur(1px);
-  mask-image: linear-gradient(#0000 20%, #000 40% 60%, #0000 80%);
-  -webkit-mask-image: linear-gradient(#0000 20%, #000 40% 60%, #0000 80%);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(transparent 20%, #000 40%, #000 60%, transparent 80%);
+  mask-image: linear-gradient(transparent 20%, #000 40%, #000 60%, transparent 80%);
 }
 
 .progressive-blur-top > div:nth-child(3) {
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
-  mask-image: linear-gradient(#0000 0%, #000 20% 40%, #0000 60%);
-  -webkit-mask-image: linear-gradient(#0000 0%, #000 20% 40%, #0000 60%);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(transparent 0%, #000 20%, #000 40%, transparent 60%);
+  mask-image: linear-gradient(transparent 0%, #000 20%, #000 40%, transparent 60%);
 }
 
 .progressive-blur-top > div:nth-child(4) {
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  mask-image: linear-gradient(#000 0% 20%, #0000 40%);
-  -webkit-mask-image: linear-gradient(#000 0% 20%, #0000 40%);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(#000 0%, #000 20%, transparent 40%);
+  mask-image: linear-gradient(#000 0%, #000 20%, transparent 40%);
 }
 
 .progressive-blur-top > div:nth-child(5) {
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(#000 0%, #0000 25%);
-  -webkit-mask-image: linear-gradient(#000 0%, #0000 25%);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(#000 0%, transparent 25%);
+  mask-image: linear-gradient(#000 0%, transparent 25%);
 }
 
 .progressive-blur-top > div:nth-child(6) {
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  mask-image: linear-gradient(#000 0%, #0000 12%);
-  -webkit-mask-image: linear-gradient(#000 0%, #0000 12%);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(#000 0%, transparent 12%);
+  mask-image: linear-gradient(#000 0%, transparent 12%);
 }
 
 /* Progressive Blur for Footer (Kobbe.io Bottom Replica) */
@@ -698,45 +698,45 @@ body[data-scroll-locked] {
 }
 
 .progressive-blur-bottom > div:first-child {
-  backdrop-filter: blur(0.5px);
   -webkit-backdrop-filter: blur(0.5px);
-  mask-image: linear-gradient(to top, #0000 40%, #000 60% 80%, #0000 100%);
-  -webkit-mask-image: linear-gradient(to top, #0000 40%, #000 60% 80%, #0000 100%);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to top, transparent 40%, #000 60%, #000 80%, transparent 100%);
+  mask-image: linear-gradient(to top, transparent 40%, #000 60%, #000 80%, transparent 100%);
 }
 
 .progressive-blur-bottom > div:nth-child(2) {
-  backdrop-filter: blur(1px);
   -webkit-backdrop-filter: blur(1px);
-  mask-image: linear-gradient(to top, #0000 20%, #000 40% 60%, #0000 80%);
-  -webkit-mask-image: linear-gradient(to top, #0000 20%, #000 40% 60%, #0000 80%);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(to top, transparent 20%, #000 40%, #000 60%, transparent 80%);
+  mask-image: linear-gradient(to top, transparent 20%, #000 40%, #000 60%, transparent 80%);
 }
 
 .progressive-blur-bottom > div:nth-child(3) {
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
-  mask-image: linear-gradient(to top, #0000 0%, #000 20% 40%, #0000 60%);
-  -webkit-mask-image: linear-gradient(to top, #0000 0%, #000 20% 40%, #0000 60%);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 20%, #000 40%, transparent 60%);
+  mask-image: linear-gradient(to top, transparent 0%, #000 20%, #000 40%, transparent 60%);
 }
 
 .progressive-blur-bottom > div:nth-child(4) {
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  mask-image: linear-gradient(to top, #000 0% 20%, #0000 40%);
-  -webkit-mask-image: linear-gradient(to top, #000 0% 20%, #0000 40%);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 20%, transparent 40%);
+  mask-image: linear-gradient(to top, #000 0%, #000 20%, transparent 40%);
 }
 
 .progressive-blur-bottom > div:nth-child(5) {
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 25%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 25%);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 25%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 25%);
 }
 
 .progressive-blur-bottom > div:nth-child(6) {
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 12%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 12%);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 12%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 12%);
 }
 
 .progressive-blur-bottom::after {
@@ -749,7 +749,7 @@ body[data-scroll-locked] {
 
 /* Progressive Blur Pedestal Underlay (Bell-Skirt Shape Extending Outward Under Dock) */
 .progressive-blur-dock {
-  --dock-bell-mask: radial-gradient(ellipse 80% 115% at 50% 100%, #000 0% 65%, #0000 100%);
+  --dock-bell-mask: radial-gradient(ellipse 80% 115% at 50% 100%, #000 0%, #000 65%, transparent 100%);
   pointer-events: none;
   position: absolute;
   top: 20%;
@@ -757,12 +757,12 @@ body[data-scroll-locked] {
   left: -0.75rem;
   right: -0.75rem;
   overflow: hidden;
-  z-index: -1;
+  z-index: 0;
 }
 
 @media (min-width: 640px) {
   .progressive-blur-dock {
-    --dock-bell-mask: radial-gradient(ellipse 52% 110% at 50% 100%, #000 0% 62%, #0000 98%);
+    --dock-bell-mask: radial-gradient(ellipse 52% 110% at 50% 100%, #000 0%, #000 62%, transparent 98%);
     left: -14rem;
     right: -14rem;
   }
@@ -771,50 +771,50 @@ body[data-scroll-locked] {
 .progressive-blur-dock > div {
   position: absolute;
   inset: 0;
-  mask-composite: intersect;
   -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 .progressive-blur-dock > div:first-child {
-  backdrop-filter: blur(0.5px);
   -webkit-backdrop-filter: blur(0.5px);
-  mask-image: linear-gradient(to top, #0000 35%, #000 60% 82%, #0000 100%), var(--dock-bell-mask);
-  -webkit-mask-image: linear-gradient(to top, #0000 35%, #000 60% 82%, #0000 100%), var(--dock-bell-mask);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to top, transparent 35%, #000 60%, #000 82%, transparent 100%), var(--dock-bell-mask);
+  mask-image: linear-gradient(to top, transparent 35%, #000 60%, #000 82%, transparent 100%), var(--dock-bell-mask);
 }
 
 .progressive-blur-dock > div:nth-child(2) {
-  backdrop-filter: blur(1px);
   -webkit-backdrop-filter: blur(1px);
-  mask-image: linear-gradient(to top, #0000 18%, #000 40% 62%, #0000 84%), var(--dock-bell-mask);
-  -webkit-mask-image: linear-gradient(to top, #0000 18%, #000 40% 62%, #0000 84%), var(--dock-bell-mask);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(to top, transparent 18%, #000 40%, #000 62%, transparent 84%), var(--dock-bell-mask);
+  mask-image: linear-gradient(to top, transparent 18%, #000 40%, #000 62%, transparent 84%), var(--dock-bell-mask);
 }
 
 .progressive-blur-dock > div:nth-child(3) {
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
-  mask-image: linear-gradient(to top, #0000 0%, #000 20% 42%, #0000 65%), var(--dock-bell-mask);
-  -webkit-mask-image: linear-gradient(to top, #0000 0%, #000 20% 42%, #0000 65%), var(--dock-bell-mask);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 20%, #000 42%, transparent 65%), var(--dock-bell-mask);
+  mask-image: linear-gradient(to top, transparent 0%, #000 20%, #000 42%, transparent 65%), var(--dock-bell-mask);
 }
 
 .progressive-blur-dock > div:nth-child(4) {
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  mask-image: linear-gradient(to top, #000 0% 22%, #0000 46%), var(--dock-bell-mask);
-  -webkit-mask-image: linear-gradient(to top, #000 0% 22%, #0000 46%), var(--dock-bell-mask);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 46%), var(--dock-bell-mask);
+  mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 46%), var(--dock-bell-mask);
 }
 
 .progressive-blur-dock > div:nth-child(5) {
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 28%), var(--dock-bell-mask);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 28%), var(--dock-bell-mask);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 28%), var(--dock-bell-mask);
+  mask-image: linear-gradient(to top, #000 0%, transparent 28%), var(--dock-bell-mask);
 }
 
 .progressive-blur-dock > div:nth-child(6) {
-  backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 16%), var(--dock-bell-mask);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 16%), var(--dock-bell-mask);
+  backdrop-filter: blur(16px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 16%), var(--dock-bell-mask);
+  mask-image: linear-gradient(to top, #000 0%, transparent 16%), var(--dock-bell-mask);
 }
 
 /* Progressive Blur Edges for Scrollable Containers */
@@ -845,40 +845,40 @@ body[data-scroll-locked] {
 }
 
 .progressive-blur-scroll-top > div:first-child {
-  backdrop-filter: blur(0.5px);
   -webkit-backdrop-filter: blur(0.5px);
-  mask-image: linear-gradient(to bottom, #000 0%, #0000 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 100%);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
 }
 .progressive-blur-scroll-top > div:nth-child(2) {
-  backdrop-filter: blur(1px);
   -webkit-backdrop-filter: blur(1px);
-  mask-image: linear-gradient(to bottom, #000 0%, #0000 80%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 80%);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 80%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 80%);
 }
 .progressive-blur-scroll-top > div:nth-child(3) {
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
-  mask-image: linear-gradient(to bottom, #000 0%, #0000 60%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 60%);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 60%);
 }
 .progressive-blur-scroll-top > div:nth-child(4) {
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  mask-image: linear-gradient(to bottom, #000 0%, #0000 42%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 42%);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 42%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 42%);
 }
 .progressive-blur-scroll-top > div:nth-child(5) {
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to bottom, #000 0%, #0000 25%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 25%);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 25%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 25%);
 }
 .progressive-blur-scroll-top > div:nth-child(6) {
-  backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  mask-image: linear-gradient(to bottom, #000 0%, #0000 14%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #0000 14%);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 14%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 14%);
 }
 .progressive-blur-scroll-top::after {
   content: "";
@@ -889,40 +889,40 @@ body[data-scroll-locked] {
 }
 
 .progressive-blur-scroll-bottom > div:first-child {
-  backdrop-filter: blur(0.5px);
   -webkit-backdrop-filter: blur(0.5px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 100%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 100%);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 100%);
 }
 .progressive-blur-scroll-bottom > div:nth-child(2) {
-  backdrop-filter: blur(1px);
   -webkit-backdrop-filter: blur(1px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 80%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 80%);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 80%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 80%);
 }
 .progressive-blur-scroll-bottom > div:nth-child(3) {
-  backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 60%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 60%);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 60%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 60%);
 }
 .progressive-blur-scroll-bottom > div:nth-child(4) {
-  backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 42%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 42%);
+  backdrop-filter: blur(4px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 42%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 42%);
 }
 .progressive-blur-scroll-bottom > div:nth-child(5) {
-  backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 25%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 25%);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 25%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 25%);
 }
 .progressive-blur-scroll-bottom > div:nth-child(6) {
-  backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  mask-image: linear-gradient(to top, #000 0%, #0000 14%);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #0000 14%);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 14%);
+  mask-image: linear-gradient(to top, #000 0%, transparent 14%);
 }
 .progressive-blur-scroll-bottom::after {
   content: "";
