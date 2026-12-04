@@ -10,13 +10,14 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Copy01Icon, Tick01Icon } from '@hugeicons/core-free-icons'
+import { Copy01Icon, SentIcon, Tick01Icon } from '@hugeicons/core-free-icons'
 import { InteractiveHoverButton } from '@/components/shadcn-space/button/button-19'
 
 interface ShareProductDialogProps {
   productTitle: string
   productImage: string
   productUrl: string
+  iconOnly?: boolean
 }
 
 const SOCIAL_PLATFORMS = [
@@ -46,7 +47,7 @@ const SOCIAL_PLATFORMS = [
   },
 ]
 
-export function ShareProductDialog({ productTitle, productImage, productUrl }: ShareProductDialogProps) {
+export function ShareProductDialog({ productTitle, productImage, productUrl, iconOnly = false }: ShareProductDialogProps) {
   const [open, setOpen] = useState(false)
   const [copied, setCopied] = useState(false)
 
@@ -74,11 +75,24 @@ export function ShareProductDialog({ productTitle, productImage, productUrl }: S
 
   return (
     <>
-      <InteractiveHoverButton
-        onClick={() => setOpen(true)}
-        aria-label="Share product"
-        className="shrink-0"
-      />
+      {iconOnly ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={() => setOpen(true)}
+          aria-label="Share product"
+          className="size-11 shrink-0 rounded-[10px] border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700"
+        >
+          <HugeiconsIcon icon={SentIcon} className="size-5" />
+        </Button>
+      ) : (
+        <InteractiveHoverButton
+          onClick={() => setOpen(true)}
+          aria-label="Share product"
+          className="shrink-0"
+        />
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-2xl md:max-w-[720px]">

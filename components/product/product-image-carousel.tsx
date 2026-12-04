@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { motion, animate, useMotionValue } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
+import { X, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 import { Lens } from '@/components/ui/lens'
 
 interface ProductImage {
@@ -20,20 +21,51 @@ interface ProductImageCarouselProps {
   productTitle: string
 }
 
-const FULL_WIDTH_PX = 120
-const COLLAPSED_WIDTH_PX = 35
-const GAP_PX = 2
-const MARGIN_PX = 2
+const FULL_WIDTH_PX = 64
+const COLLAPSED_WIDTH_PX = 64
+const GAP_PX = 8
+const MARGIN_PX = 0
 
 export function ProductImageCarousel({ images, productTitle }: ProductImageCarouselProps) {
   const [index, setIndex] = useState<number>(0)
   const [isDragging, setIsDragging] = useState<boolean>(false)
   const [hovering, setHovering] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+  const [zoomOpen, setZoomOpen] = useState(false)
+  const [zoomScale, setZoomScale] = useState(1)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const thumbnailsRef = useRef<HTMLDivElement | null>(null)
+  const didDragRef = useRef(false)
+  const pinchStartDistRef = useRef<number | null>(null)
+  const pinchStartScaleRef = useRef<number>(1)
 
   const x = useMotionValue(0)
   const totalImages = images?.length ?? 0
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const update = () => setIsMobile(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    if (!zoomOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setZoomOpen(false)
+        setZoomScale(1)
+      }
+    }
+    window.addEventListener('keydown', handleEsc)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', handleEsc)
+    }
+  }, [zoomOpen])
 
   const goPrev = useCallback(() => {
     setIndex((prev) => Math.max(0, prev - 1))
@@ -122,7 +154,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
         {/* Main Carousel */}
         <div
           data-product-main-image="true"
-          className="group relative overflow-hidden bg-gray-50 aspect-square sm:aspect-[4/3]"
+          className="group relative overflow-hidden bg-gray-50 aspect-[4/3]"
           ref={containerRef}
         >
           {totalImages > 1 && (
@@ -150,15 +182,21 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
               </button>
             </>
           )}
-          <Lens hovering={hovering} setHovering={setHovering} zoomFactor={1.5} lensSize={150}>
+          <Lens hovering={hovering} setHovering={setHovering} zoomFactor={1.5} lensSize={150} disabled={isMobile}>
             <motion.div
-              className="flex"
+              className="flex h-full"
               drag="x"
               dragElastic={0.2}
               dragMomentum={false}
-              onDragStart={() => setIsDragging(true)}
+              onDragStart={() => {
+                setIsDragging(true)
+                didDragRef.current = true
+              }}
               onDragEnd={(e, info) => {
                 setIsDragging(false)
+                setTimeout(() => {
+                  didDragRef.current = false
+                }, 50)
                 const containerWidth = containerRef.current?.offsetWidth || 1
                 const offset = info.offset.x
                 const velocity = info.velocity.x
@@ -177,6 +215,12 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 // Clamp index
                 newIndex = Math.max(0, Math.min(images.length - 1, newIndex))
                 setIndex(newIndex)
+              }}
+              onClick={() => {
+                if (isMobile && !didDragRef.current) {
+                  setZoomScale(1)
+                  setZoomOpen(true)
+                }
               }}
               style={{ x }}
             >
@@ -224,10 +268,10 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
         {images.length > 1 && (
           <div
             ref={thumbnailsRef}
-            className="overflow-x-auto scrollbar-hide flex justify-center"
+            className="overflow-x-auto scrollbar-hide"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
-            <div className="flex gap-2 h-12 sm:h-16 pb-2" style={{ width: 'fit-content' }}>
+            <div className="flex gap-2 h-12 sm:h-16 pb-2 mx-auto" style={{ width: 'fit-content' }}>
               {images.map((image, i) => (
                 <motion.button
                   key={image.id}
@@ -236,18 +280,14 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                   animate={i === index ? 'active' : 'inactive'}
                   variants={{
                     active: {
-                      width: 100,
                       opacity: 1,
-                      scale: 1,
                     },
                     inactive: {
-                      width: 50,
                       opacity: 0.6,
-                      scale: 0.95,
                     },
                   }}
-                  transition={{ duration: 0.3, ease: 'easeOut' }}
-                  className={`relative shrink-0 h-full overflow-hidden border-2 transition-colors ${i === index ? 'border-neutral-900' : 'border-transparent hover:border-gray-300'
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
+                  className={`relative shrink-0 w-14 sm:w-16 h-full overflow-hidden border-2 transition-colors ${i === index ? 'border-neutral-900' : 'border-transparent hover:border-gray-300'
                     }`}
                 >
                   <Image
@@ -263,6 +303,138 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
           </div>
         )}
       </div>
+
+      {/* Mobile Fullscreen Image Zoom Modal */}
+      {zoomOpen && images[index] && (
+        <div
+          className="fixed inset-0 z-50 bg-white flex flex-col sm:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Product image zoom"
+        >
+          {/* Top Controls */}
+          <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 shrink-0">
+            <span className="text-xs font-medium text-neutral-600 tabular-nums">
+              {index + 1} / {totalImages}
+            </span>
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setZoomScale((s) => Math.max(1, Number((s - 0.5).toFixed(1))))}
+                disabled={zoomScale <= 1}
+                aria-label="Zoom out"
+                className="size-9 rounded-[10px] border border-neutral-200 bg-white flex items-center justify-center text-neutral-800 disabled:opacity-40 cursor-pointer"
+              >
+                <ZoomOut className="size-4" />
+              </button>
+              <span className="text-xs font-medium text-neutral-800 min-w-10 text-center tabular-nums">
+                {zoomScale.toFixed(1)}x
+              </span>
+              <button
+                type="button"
+                onClick={() => setZoomScale((s) => Math.min(3, Number((s + 0.5).toFixed(1))))}
+                disabled={zoomScale >= 3}
+                aria-label="Zoom in"
+                className="size-9 rounded-[10px] border border-neutral-200 bg-white flex items-center justify-center text-neutral-800 disabled:opacity-40 cursor-pointer"
+              >
+                <ZoomIn className="size-4" />
+              </button>
+              {zoomScale > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setZoomScale(1)}
+                  aria-label="Reset zoom"
+                  className="size-9 rounded-[10px] border border-neutral-200 bg-white flex items-center justify-center text-neutral-800 cursor-pointer"
+                >
+                  <RotateCcw className="size-4" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setZoomOpen(false)
+                  setZoomScale(1)
+                }}
+                aria-label="Close image zoom"
+                className="size-9 rounded-[10px] border border-neutral-200 bg-neutral-900 text-white flex items-center justify-center ml-1 cursor-pointer"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Zoomable Image Area */}
+          <div
+            className="flex-1 overflow-auto flex p-4 bg-white touch-pan-x touch-pan-y"
+            onTouchStart={(e) => {
+              if (e.touches.length === 2) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX
+                const dy = e.touches[0].clientY - e.touches[1].clientY
+                pinchStartDistRef.current = Math.hypot(dx, dy)
+                pinchStartScaleRef.current = zoomScale
+              }
+            }}
+            onTouchMove={(e) => {
+              if (e.touches.length === 2 && pinchStartDistRef.current) {
+                const dx = e.touches[0].clientX - e.touches[1].clientX
+                const dy = e.touches[0].clientY - e.touches[1].clientY
+                const dist = Math.hypot(dx, dy)
+                const next = Math.min(3, Math.max(1, pinchStartScaleRef.current * (dist / pinchStartDistRef.current)))
+                setZoomScale(Number(next.toFixed(2)))
+              }
+            }}
+            onTouchEnd={() => {
+              pinchStartDistRef.current = null
+            }}
+            onDoubleClick={() => setZoomScale((s) => (s > 1 ? 1 : 2))}
+          >
+            <div
+              className="m-auto shrink-0 transition-[width] duration-150 ease-out"
+              style={{
+                width: `${zoomScale * 100}%`,
+              }}
+            >
+              <Image
+                src={images[index].url}
+                alt={images[index].altText || productTitle || `Product image ${index + 1}`}
+                width={images[index].width}
+                height={images[index].height}
+                sizes="100vw"
+                className="w-full h-auto object-contain select-none"
+                draggable={false}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Thumbnail Strip */}
+          {totalImages > 1 && (
+            <div className="border-t border-neutral-200 px-4 py-3 overflow-x-auto scrollbar-hide shrink-0">
+              <div className="flex gap-2 mx-auto" style={{ width: 'fit-content' }}>
+                {images.map((image, i) => (
+                  <button
+                    key={image.id}
+                    type="button"
+                    onClick={() => {
+                      setIndex(i)
+                      setZoomScale(1)
+                    }}
+                    className={`relative shrink-0 w-12 h-10 overflow-hidden border-2 transition-colors ${i === index ? 'border-neutral-900' : 'border-transparent opacity-60'
+                      }`}
+                  >
+                    <Image
+                      src={image.url}
+                      alt={image.altText || `${productTitle} thumbnail ${i + 1}`}
+                      width={64}
+                      height={48}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }

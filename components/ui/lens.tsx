@@ -15,6 +15,7 @@ interface LensProps {
   isFocusing?: () => void;
   hovering?: boolean;
   setHovering?: (hovering: boolean) => void;
+  disabled?: boolean;
 }
 
 export const Lens: React.FC<LensProps> = ({
@@ -25,6 +26,7 @@ export const Lens: React.FC<LensProps> = ({
   position = { x: 200, y: 150 },
   hovering,
   setHovering,
+  disabled = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [localIsHovering, setLocalIsHovering] = useState(false);
@@ -33,6 +35,7 @@ export const Lens: React.FC<LensProps> = ({
   const setIsHovering = setHovering || setLocalIsHovering;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (disabled) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -43,6 +46,7 @@ export const Lens: React.FC<LensProps> = ({
   };
 
   const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (disabled) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
@@ -56,7 +60,7 @@ export const Lens: React.FC<LensProps> = ({
   return (
     <div
       ref={containerRef}
-      className="relative overflow-hidden rounded-lg z-20 md:cursor-zoom-in"
+      className={`relative w-full h-full overflow-hidden rounded-lg z-20 ${disabled ? "" : "md:cursor-zoom-in"}`}
       style={{
         // @ts-expect-error CSS variable
         "--lens-x": `${position.x}px`,
@@ -95,7 +99,7 @@ export const Lens: React.FC<LensProps> = ({
         </div>
       ) : (
         <AnimatePresence>
-          {isHovering && (
+          {!disabled && isHovering && (
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}

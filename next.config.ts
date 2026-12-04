@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
     'threadhome.vercel.app',
     'localhost',
     '127.0.0.1',
-    '192.168.0.102',
+    '192.168.0.104',
     '192.168.0.108',
     '192.168.0.*',
     '*.devtunnels.ms',

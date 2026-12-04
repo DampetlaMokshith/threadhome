@@ -379,14 +379,14 @@ export default async function ProductPage({ params }: ProductPageProps) {
             brandSlug={product.brand?.slug?.current}
           />
           
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-12 mb-8 sm:mb-10">
+          <div className="flex flex-col gap-4 sm:gap-6 lg:grid lg:grid-cols-2 lg:gap-12 mb-8 sm:mb-10">
             {/* Left Side - Product Images */}
-            <div className="w-full">
+            <div className="w-full order-2 lg:order-none">
               <ProductImageCarousel images={images} productTitle={product.title} />
             </div>
 
             {/* Right Side - Product Actions */}
-            <div className="w-full">
+            <div className="contents lg:block lg:w-full">
               <ProductActions 
                 productId={product._id}
                 productTitle={product.title}

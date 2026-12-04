@@ -97,17 +97,14 @@ export function ProductsClient({ initialProducts }: { initialProducts: Product[]
     <div className="min-h-screen bg-white">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12">
         {/* Page Header with Sorting */}
-        <div className="mb-6 sm:mb-10">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-2 sm:mb-3">
-            <h1 className="type-h2 text-foreground">
+        <div className="mb-5 sm:mb-10">
+          <div className="flex flex-row items-center justify-between gap-3 sm:gap-4 mb-2 sm:mb-3">
+            <h1 className="type-h2 text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-[36px] sm:leading-[1.25] sm:tracking-[-0.9px] text-foreground min-w-0 truncate">
               All Products
             </h1>
-            <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
-              <p className="type-small-body text-gray-500 whitespace-nowrap">
-                <TextMorph>{sortedProducts.length}</TextMorph> {sortedProducts.length === 1 ? 'product' : 'products'}
-              </p>
+            <div className="flex items-center justify-end shrink-0">
               <VibrantDropdown
                 isOpen={sortOpen}
                 onOpenChange={setSortOpen}
@@ -115,20 +112,24 @@ export function ProductsClient({ initialProducts }: { initialProducts: Product[]
                 align="end"
                 buttonWidth={180}
                 buttonHeight={36}
-                buttonRadius={10}
+                buttonRadius={12}
                 panelRadius={12}
                 gap={6}
                 layerZIndex={30}
                 closeOnScroll={true}
                 trigger={
                   <span
-                    className="flex h-9 w-[180px] items-center justify-between gap-2 rounded-[10px] border border-input bg-background px-3 py-2 text-start text-xs sm:text-sm font-normal text-foreground shadow-xs hover:bg-neutral-50 transition-all cursor-pointer select-none"
+                    className="flex h-9 w-[180px] items-center justify-between gap-2 rounded-[12px] border border-black/[0.06] sm:border-input bg-white sm:bg-background px-3 py-2 text-start text-xs sm:text-sm font-normal text-foreground shadow-xs hover:bg-neutral-50 transition-all cursor-pointer select-none"
                     aria-label="Sort products"
                   >
                     <span className="truncate">
                       <TextMorph>{sortOptions.find((opt) => opt.value === sortBy)?.label || 'Default Order'}</TextMorph>
                     </span>
-                    <HugeiconsIcon icon={ChevronDownIcon} size={15} className="text-muted-foreground shrink-0" />
+                    <HugeiconsIcon
+                      icon={ChevronDownIcon}
+                      size={15}
+                      className={`text-muted-foreground shrink-0 transition-transform duration-200 ${sortOpen ? 'rotate-180' : ''}`}
+                    />
                   </span>
                 }
               >

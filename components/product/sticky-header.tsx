@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
@@ -145,7 +146,20 @@ export function StickyHeader({
 
             {/* Left Dock Module — Product Title, Price & Buy Now */}
             <div className="pointer-events-auto flex-1 min-w-0 h-[52px] sm:h-14 rounded-l-[28px] rounded-r-[5px] bg-white backdrop-blur-xl border border-black/[0.08]">
-              <div className="flex items-center justify-between h-full pl-3.5 pr-1.5 sm:pl-6 sm:pr-2 gap-2 sm:gap-4">
+              <div className="flex items-center justify-between h-full pl-2 pr-1.5 sm:pl-6 sm:pr-2 gap-2 sm:gap-4">
+                {/* Mobile-only circular main image */}
+                {productImage && (
+                  <div className="sm:hidden size-9 rounded-full overflow-hidden border border-black/[0.08] bg-neutral-50 shrink-0">
+                    <Image
+                      src={productImage}
+                      alt={title}
+                      width={36}
+                      height={36}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+
                 {/* Title — truncated cleanly (use <p> so PDP has a single semantic <h1>) */}
                 <p className="type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</p>
 

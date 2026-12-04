@@ -75,11 +75,12 @@ export default async function CategoriesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
+      <div className="min-h-screen bg-white">
       <Navbar />
 
       <main className="pt-8 sm:pt-10 pb-12">
@@ -161,6 +162,7 @@ export default async function CategoriesPage() {
         </div>
       </main>
       <Footer />
-    </div>
+      </div>
+    </>
   )
 }

@@ -326,9 +326,9 @@ export function ProductActions({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="contents lg:block lg:space-y-6">
       {/* Title & Badges */}
-      <div className="space-y-2 sm:space-y-2.5">
+      <div className="order-1 lg:order-none space-y-2 sm:space-y-2.5">
         {/* Badges / Tags */}
         {tags && tags.length > 0 && (
           <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
@@ -349,8 +349,88 @@ export function ProductActions({
         </h1>
       </div>
 
-      {/* Brand, Category, Ratings & Chat with Expert */}
-      <div className="flex items-center justify-between gap-2 sm:gap-4 flex-wrap">
+      <div className="order-3 lg:order-none space-y-6">
+      {/* Mobile-only Rearranged Info, Price & Quantity */}
+      <div className="sm:hidden">
+        <div className="flex items-start justify-between gap-3">
+          {/* Left: Brand -> Category -> Quantity Stepper */}
+          <div className="type-small-body-14 flex flex-col items-start gap-2 min-w-0">
+            {brand && (
+              <span className="text-black">
+                <span className="font-medium">Brand:</span> {brand.name}
+              </span>
+            )}
+            {category && (
+              <span className="text-black">
+                <span className="font-medium">Category:</span> {category.name}
+              </span>
+            )}
+            <div className="pt-1">
+              <QuantityStepperButton
+                value={quantity}
+                min={1}
+                max={99}
+                onChange={handleQuantityChange}
+                disabled={isLoading || !activeIsAvailable}
+              />
+            </div>
+          </div>
+
+          {/* Right: Price -> Off badge beside Actual Price -> Rating Stars */}
+          <div className="flex flex-col items-end text-right shrink-0 gap-2.5">
+            <span className="type-title leading-none text-foreground tabular-nums tracking-tight">
+              <TextMorph>₹{activePrice.toLocaleString('en-IN')}</TextMorph>
+            </span>
+
+            {((activeCompareAtPrice && activeCompareAtPrice > activePrice) || !activeIsAvailable) && (
+              <div className="flex items-center justify-end gap-2.5 flex-wrap">
+                {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
+                  <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-[6px] tabular-nums">
+                    <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph> Off!
+                  </span>
+                )}
+                {!activeIsAvailable && (
+                  <span className="type-body-12 px-2.5 py-1 bg-red-50 text-red-700 border border-red-200 rounded-[6px] font-medium">
+                    Out of Stock
+                  </span>
+                )}
+                {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
+                  <span className="type-large-body leading-none text-neutral-400 tabular-nums relative inline-block after:content-[''] after:pointer-events-none after:absolute after:-inset-x-0.5 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-neutral-400">
+                    <TextMorph>₹{activeCompareAtPrice.toLocaleString('en-IN')}</TextMorph>
+                  </span>
+                )}
+              </div>
+            )}
+
+            {averageRating > 0 && (
+              <div className="flex items-center justify-end gap-1.5 pt-0.5">
+                <div className="flex items-center gap-1">
+                  {[...Array(5)].map((_, i) => (
+                    <HugeiconsIcon
+                      icon={StarIcon}
+                      key={i}
+                      size={18}
+                      className={`${i < Math.floor(averageRating)
+                        ? 'fill-[#f5b400] text-[#f5b400]'
+                        : 'text-gray-300'
+                        }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-sm font-medium text-black">
+                  <TextMorph>{averageRating.toFixed(1)}</TextMorph>
+                </span>
+                <span className="text-sm text-gray-600">
+                  (<TextMorph>{totalReviews || 0}</TextMorph>)
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Desktop Brand, Category, Ratings & Chat with Expert (unchanged) */}
+      <div className="hidden sm:flex items-center justify-between gap-2 sm:gap-4 flex-wrap">
         <div className="type-small-body-14 flex flex-wrap items-center gap-2 sm:gap-4">
           {brand && (
             <span className="text-black">
@@ -387,8 +467,8 @@ export function ProductActions({
         )}
       </div>
 
-      {/* Price, Stock Status and Share */}
-      <div className="flex items-center justify-between gap-4">
+      {/* Desktop Price, Stock Status and Share (unchanged) */}
+      <div className="hidden sm:flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
           <div className="flex items-baseline gap-2 sm:gap-2.5">
             <span className="type-title leading-none text-foreground tabular-nums tracking-tight">
@@ -447,16 +527,27 @@ export function ProductActions({
         </div>
       )}
 
-      {/* Quantity, Swipe to Add to Cart & Wishlist */}
-      <div className="flex gap-2.5 sm:gap-3 items-center">
-        {/* Quantity Stepper */}
-        <QuantityStepperButton
-          value={quantity}
-          min={1}
-          max={99}
-          onChange={handleQuantityChange}
-          disabled={isLoading || !activeIsAvailable}
-        />
+      {/* Quantity, Share (mobile), Swipe to Add to Cart & Wishlist */}
+      <div className="flex gap-2 sm:gap-3 items-center">
+        {/* Mobile-only Share Icon Button (first on left, no animation, no text) */}
+        <div className="sm:hidden shrink-0">
+          <ShareProductDialog
+            productTitle={productTitle}
+            productImage={productImage}
+            productUrl={productUrl}
+            iconOnly
+          />
+        </div>
+
+        <div className="hidden sm:block shrink-0">
+          <QuantityStepperButton
+            value={quantity}
+            min={1}
+            max={99}
+            onChange={handleQuantityChange}
+            disabled={isLoading || !activeIsAvailable}
+          />
+        </div>
 
         {/* Out-of-Stock / Swipe Button / Go to Cart Button */}
         {!activeIsAvailable ? (
@@ -559,6 +650,7 @@ export function ProductActions({
           </AccordionItem>
         )}
       </Accordion>
+      </div>
     </div>
   )
 }

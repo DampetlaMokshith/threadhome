@@ -11,7 +11,6 @@ import {
   Search01Icon,
 } from '@hugeicons/core-free-icons'
 
-import { Button } from '@/components/ui/button'
 import {
   VibrantDropdown,
   VibrantDropdownHeader,
@@ -273,15 +272,15 @@ export default function Navbar() {
               <HugeiconsIcon
                 icon={Search01Icon}
                 size={18}
-                className="text-neutral-600 group-hover:text-black transition-colors shrink-0"
+                className="text-neutral-500 group-hover:text-black transition-colors shrink-0"
               />
               <span className="sr-only md:hidden">Search products</span>
-              <span className="hidden md:inline-block flex-1 text-left text-sm font-normal text-neutral-600 group-hover:text-neutral-900 transition-colors truncate">
+              <span className="hidden md:inline-block flex-1 text-left text-sm font-normal text-neutral-400 group-hover:text-neutral-600 transition-colors truncate">
                 Search...
               </span>
               <kbd
                 aria-hidden="true"
-                className="hidden lg:inline-flex text-[11px] font-medium text-neutral-700 bg-black/[0.05] px-2 py-0.5 rounded-full shrink-0"
+                className="hidden lg:inline-flex text-[11px] font-medium text-neutral-500 bg-black/[0.05] px-2 py-0.5 rounded-full shrink-0"
               >
                 Ctrl K
               </kbd>
@@ -362,20 +361,44 @@ export default function Navbar() {
           {/* Desktop Divider between navigation links and actions */}
           <div className="hidden lg:block h-4 w-px bg-black/[0.08] mx-0.5" />
 
-          {/* Mobile Menu Toggle (< lg): always first on mobile, before Login or Profile */}
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden size-8 rounded-[6px] bg-white hover:bg-neutral-100 text-black shadow-xs p-0 transition-transform active:scale-95 cursor-pointer shrink-0"
-            aria-label="Toggle menu"
+          {/* Mobile Navigation Dropdown (< lg): same floating VibrantDropdown as Profile Circle */}
+          <VibrantDropdown
+            isOpen={mobileMenuOpen}
+            onOpenChange={setMobileMenuOpen}
+            width={180}
+            align="end"
+            buttonWidth={32}
+            buttonHeight={32}
+            buttonRadius={6}
+            panelRadius={14}
+            gap={8}
+            layerZIndex={60}
+            className="lg:hidden shrink-0"
+            trigger={
+              <span
+                className="size-8 rounded-[6px] bg-white hover:bg-neutral-100 text-black shadow-xs flex items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0"
+                aria-label="Toggle menu"
+              >
+                {mobileMenuOpen ? (
+                  <HugeiconsIcon icon={Cancel01Icon} size={16} />
+                ) : (
+                  <Menu09DuotoneIcon size={16} strokeWidth={2} />
+                )}
+              </span>
+            }
           >
-            {mobileMenuOpen ? (
-              <HugeiconsIcon icon={Cancel01Icon} size={16} />
-            ) : (
-              <Menu09DuotoneIcon size={16} strokeWidth={2} />
-            )}
-          </Button>
+            {navigationLinks.map((link) => (
+              <VibrantDropdownItem
+                key={link.href}
+                href={link.href}
+                active={pathname === link.href}
+                fontWeight="normal"
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {link.label}
+              </VibrantDropdownItem>
+            ))}
+          </VibrantDropdown>
 
           {/* Auth: Single Login button when signed out, Profile Dropdown when signed in */}
           {loading ? (
@@ -467,30 +490,6 @@ export default function Navbar() {
           )}
         </div>
       </div>
-
-      {/* Mobile Menu Panel (< lg) */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden w-full px-4 sm:px-6 pt-2">
-          <div className="bg-[#f5f3f0] rounded-[14px] p-2 shadow-lg border border-black/[0.04] flex flex-col gap-1">
-            {navigationLinks.map((link) => {
-              const isActive = pathname === link.href
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${isActive
-                    ? 'bg-white text-black shadow-xs'
-                    : 'text-neutral-700 hover:bg-white/60 hover:text-black'
-                    }`}
-                >
-                  {link.label}
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      )}
 
       {/* Sign Out Dialog (lazy-loaded on demand) */}
       {signOutOpen && (
