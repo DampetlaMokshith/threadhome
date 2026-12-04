@@ -130,7 +130,7 @@ export default function OrdersPage() {
           <div className="mb-8">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h1 className="type-h2 text-foreground font-medium tracking-tight mb-1">My Orders</h1>
+                <h1 className="type-h2 text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-[36px] sm:leading-[1.25] sm:tracking-[-0.9px] text-foreground font-medium mb-1">My Orders</h1>
                 <p className="type-small-body-14 text-muted-foreground">View and track your recent orders.</p>
               </div>
               <div className="hidden md:flex items-center gap-3">

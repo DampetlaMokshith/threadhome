@@ -361,11 +361,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(structuredData) }}
       />
+      <div className="min-h-screen bg-white">
       <Navbar />
 
       <main className="pt-4 sm:pt-6 pb-8 sm:pb-12">
@@ -446,6 +447,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         />
       </main>
       <Footer />
-    </div>
+      </div>
+    </>
   )
 }

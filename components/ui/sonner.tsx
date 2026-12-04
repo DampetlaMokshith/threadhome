@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react"
 import {
   CheckmarkCircle01Icon,
@@ -13,11 +14,20 @@ import { Toaster as Sonner, type ToasterProps } from "sonner"
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = "system" } = useTheme()
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)")
+    const update = () => setIsMobile(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [])
 
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
-      position="bottom-center"
+      position={isMobile ? "top-center" : "bottom-center"}
       className="toaster group"
       icons={{
         success: (
@@ -55,6 +65,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         } as React.CSSProperties
       }
       toastOptions={{
+        duration: isMobile ? 2800 : undefined,
         classNames: {
           toast:
             "group toast group-[.toaster]:bg-neutral-950/95 group-[.toaster]:text-white group-[.toaster]:border group-[.toaster]:border-neutral-800 group-[.toaster]:shadow-lg group-[.toaster]:shadow-black/25 group-[.toaster]:rounded-[14px] group-[.toaster]:px-4.5 group-[.toaster]:py-3 group-[.toaster]:gap-3 group-[.toaster]:backdrop-blur-md group-[.toaster]:font-sans group-[.toaster]:items-center",

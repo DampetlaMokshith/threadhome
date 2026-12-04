@@ -153,34 +153,34 @@
 @layer components {
   .type-h1 {
     font-family: var(--font-switzer);
-    font-size: var(--text-48);
+    font-size: 1.75rem;
     font-weight: 500;
-    line-height: var(--leading-h1);
-    letter-spacing: var(--tracking-h1);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
   }
 
   .type-h2 {
     font-family: var(--font-switzer);
-    font-size: var(--text-36);
+    font-size: 1.375rem;
     font-weight: 500;
-    line-height: var(--leading-h2);
-    letter-spacing: var(--tracking-h2);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
   }
 
   .type-title {
     font-family: var(--font-switzer);
-    font-size: var(--text-30);
+    font-size: 1.25rem;
     font-weight: 500;
-    line-height: var(--leading-title);
-    letter-spacing: var(--tracking-title);
+    line-height: 1.25;
+    letter-spacing: -0.015em;
   }
 
   .type-large-body {
     font-family: var(--font-switzer);
-    font-size: var(--text-18);
+    font-size: 1rem;
     font-weight: 500;
-    line-height: var(--leading-large-body);
-    letter-spacing: var(--tracking-large-body);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
   }
 
   .type-link {
@@ -192,14 +192,14 @@
 
   .type-body {
     font-family: var(--font-switzer);
-    font-size: var(--text-16);
+    font-size: 0.875rem;
     font-weight: 400;
-    line-height: var(--leading-body);
+    line-height: 1.5;
   }
 
   .type-small-body {
     font-family: var(--font-switzer);
-    font-size: var(--text-14);
+    font-size: 0.8125rem;
     font-weight: 500;
     line-height: var(--leading-small-body);
     letter-spacing: var(--tracking-small-body);
@@ -207,9 +207,48 @@
 
   .type-small-body-14 {
     font-family: var(--font-switzer);
-    font-size: var(--text-14);
+    font-size: 0.8125rem;
     font-weight: 400;
     line-height: var(--leading-small-body-14);
+  }
+
+  @media (min-width: 640px) {
+    .type-h1 {
+      font-size: var(--text-48);
+      line-height: var(--leading-h1);
+      letter-spacing: var(--tracking-h1);
+    }
+
+    .type-h2 {
+      font-size: var(--text-36);
+      line-height: var(--leading-h2);
+      letter-spacing: var(--tracking-h2);
+    }
+
+    .type-title {
+      font-size: var(--text-30);
+      line-height: var(--leading-title);
+      letter-spacing: var(--tracking-title);
+    }
+
+    .type-large-body {
+      font-size: var(--text-18);
+      line-height: var(--leading-large-body);
+      letter-spacing: var(--tracking-large-body);
+    }
+
+    .type-body {
+      font-size: var(--text-16);
+      line-height: var(--leading-body);
+    }
+
+    .type-small-body {
+      font-size: var(--text-14);
+    }
+
+    .type-small-body-14 {
+      font-size: var(--text-14);
+    }
   }
 
   .type-body-12 {
@@ -932,6 +971,96 @@ body[data-scroll-locked] {
   pointer-events: none;
 }
 
+/* Progressive Blur Edges for Horizontal Scroll Containers */
+.progressive-blur-scroll-left,
+.progressive-blur-scroll-right {
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.25rem;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.progressive-blur-scroll-left {
+  left: 0;
+}
+
+.progressive-blur-scroll-right {
+  right: 0;
+}
+
+.progressive-blur-scroll-left > div,
+.progressive-blur-scroll-right > div {
+  position: absolute;
+  inset: 0;
+}
+
+.progressive-blur-scroll-left > div:first-child {
+  -webkit-backdrop-filter: blur(0.5px);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, transparent 100%);
+}
+.progressive-blur-scroll-left > div:nth-child(2) {
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 72%);
+  mask-image: linear-gradient(to right, #000 0%, transparent 72%);
+}
+.progressive-blur-scroll-left > div:nth-child(3) {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 45%);
+  mask-image: linear-gradient(to right, #000 0%, transparent 45%);
+}
+.progressive-blur-scroll-left > div:nth-child(4) {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to right, #000 0%, transparent 22%);
+  mask-image: linear-gradient(to right, #000 0%, transparent 22%);
+}
+.progressive-blur-scroll-left::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.5) 45%, transparent 100%);
+  pointer-events: none;
+}
+
+.progressive-blur-scroll-right > div:first-child {
+  -webkit-backdrop-filter: blur(0.5px);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, transparent 100%);
+}
+.progressive-blur-scroll-right > div:nth-child(2) {
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 72%);
+  mask-image: linear-gradient(to left, #000 0%, transparent 72%);
+}
+.progressive-blur-scroll-right > div:nth-child(3) {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 45%);
+  mask-image: linear-gradient(to left, #000 0%, transparent 45%);
+}
+.progressive-blur-scroll-right > div:nth-child(4) {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to left, #000 0%, transparent 22%);
+  mask-image: linear-gradient(to left, #000 0%, transparent 22%);
+}
+.progressive-blur-scroll-right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to left, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.5) 45%, transparent 100%);
+  pointer-events: none;
+}
+
 @keyframes swipe-button-text {
   0% {
     background-position: 0 0;
@@ -978,8 +1107,8 @@ body[data-scroll-locked] {
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: 0 8px 20px -3px rgba(0, 0, 0, 0.22), 0 2px 6px -1px rgba(0, 0, 0, 0.12) !important;
-  backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(16px) !important;
 }
 
 [data-sonner-toast] [data-content] {

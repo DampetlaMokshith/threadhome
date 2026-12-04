@@ -120,11 +120,12 @@ export default async function CategoryDetailPage({
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
+      <div className="min-h-screen bg-white">
       <Navbar />
 
       <main className="pt-8 sm:pt-10 pb-12">
@@ -165,7 +166,7 @@ export default async function CategoryDetailPage({
               {/* Category Info */}
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-                  <h1 className="text-3xl md:text-4xl font-medium text-black capitalize">
+                  <h1 className="text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-3xl md:text-4xl font-medium text-black capitalize">
                     {displayName}
                   </h1>
                   <Link href="/products">
@@ -214,6 +215,7 @@ export default async function CategoryDetailPage({
         </div>
       </main>
       <Footer />
-    </div>
+      </div>
+    </>
   )
 }

@@ -6,7 +6,7 @@ import { Tick01Icon, ChevronRightIcon } from "@hugeicons/core-free-icons"
 import { cn } from "@/lib/utils"
 
 export interface SwipeButtonProps extends React.HTMLAttributes<HTMLDivElement> {
-  onSwipeComplete?: () => void
+  onSwipeComplete?: () => boolean | void | Promise<boolean | void>
   text?: string
   className?: string
   gap?: number
@@ -64,7 +64,7 @@ export function SwipeButton({
     return max
   }, [gap])
 
-  const completeSwipe = useCallback(() => {
+  const completeSwipe = useCallback(async () => {
     if (isValidatedRef.current) return
     isValidatedRef.current = true
     isDraggingRef.current = false
@@ -73,9 +73,17 @@ export function SwipeButton({
     const maxSwipe = maxSwipeRef.current || calculateMaxSwipe()
     setCurrentX(maxSwipe)
     currentXRef.current = maxSwipe
-    setIsValidated(true)
 
-    onSwipeCompleteRef.current?.()
+    const result = await onSwipeCompleteRef.current?.()
+    if (result === false) {
+      isValidatedRef.current = false
+      setIsValidated(false)
+      setCurrentX(0)
+      currentXRef.current = 0
+      return
+    }
+
+    setIsValidated(true)
   }, [calculateMaxSwipe])
 
   const handleStart = (clientX: number) => {

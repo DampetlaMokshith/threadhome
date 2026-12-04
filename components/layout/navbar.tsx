@@ -8,6 +8,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Cancel01Icon,
+  ChevronDownIcon,
   Search01Icon,
 } from '@hugeicons/core-free-icons'
 
@@ -451,6 +452,16 @@ export default function Navbar() {
                     {/* Desktop Only: Menu09DuotoneIcon layered at bottom-left of circle */}
                     <span className="hidden lg:block absolute -left-2 -bottom-1 z-10 pointer-events-none">
                       <Menu09DuotoneIcon size={20} strokeWidth={2} />
+                    </span>
+
+                    {/* Mobile Only: Down/Up toggle arrow at bottom-right of circle */}
+                    <span className="lg:hidden absolute -right-0.5 -bottom-0.5 z-10 pointer-events-none size-3.5 rounded-full bg-white border border-black/[0.12] shadow-xs flex items-center justify-center text-neutral-800">
+                      <HugeiconsIcon
+                        icon={ChevronDownIcon}
+                        size={10}
+                        strokeWidth={2.5}
+                        className={`transition-transform duration-200 ${dropdownOpen ? 'rotate-180' : ''}`}
+                      />
                     </span>
                   </span>
                 }

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
@@ -143,15 +143,44 @@ function parseUserNames(
 
 export function SettingsClient() {
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile')
-  const isFirstRenderRef = useRef(true)
+  const mobileTabsRef = useRef<HTMLDivElement | null>(null)
+  const [mobileTabEdges, setMobileTabEdges] = useState({ canScrollLeft: false, canScrollRight: false })
 
-  useLayoutEffect(() => {
-    if (isFirstRenderRef.current) {
-      isFirstRenderRef.current = false
-      return
+  const updateMobileTabEdges = () => {
+    const el = mobileTabsRef.current
+    if (!el) return
+    const { scrollLeft, scrollWidth, clientWidth } = el
+    setMobileTabEdges({
+      canScrollLeft: scrollLeft > 2,
+      canScrollRight: scrollLeft + clientWidth < scrollWidth - 2,
+    })
+  }
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const tabParam = params.get('tab') as SettingsSectionId | null
+    if (tabParam && SETTINGS_NAV.some((item) => item.id === tabParam)) {
+      setActiveSection(tabParam)
     }
+  }, [])
+
+  useEffect(() => {
+    updateMobileTabEdges()
+    window.addEventListener('resize', updateMobileTabEdges)
+    return () => window.removeEventListener('resize', updateMobileTabEdges)
+  }, [])
+
+  const handleSelectSection = (id: SettingsSectionId) => {
+    setActiveSection(id)
+    const url = new URL(window.location.href)
+    if (id === 'profile') {
+      url.searchParams.delete('tab')
+    } else {
+      url.searchParams.set('tab', id)
+    }
+    window.history.replaceState(null, '', url.toString())
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [activeSection])
+  }
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const [userEmail, setUserEmail] = useState('member@threadhome.in')
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
@@ -288,7 +317,7 @@ export function SettingsClient() {
           <div className="mb-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h1 className="type-h2 text-foreground font-medium tracking-tight mb-1">
+                <h1 className="type-h2 text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-[36px] sm:leading-[1.25] sm:tracking-[-0.9px] text-foreground font-medium mb-1">
                   Settings
                 </h1>
                 <p className="type-small-body-14 text-muted-foreground flex items-center gap-1.5 flex-wrap">
@@ -343,33 +372,64 @@ export function SettingsClient() {
           </div>
 
           {/* Mobile / Tablet Horizontal Category Tabs (< lg) */}
-          <div className="lg:hidden mb-6 -mx-4 px-4 overflow-x-auto pb-1">
+          <div className="lg:hidden mb-6 -mx-4 relative">
             <div
-              role="tablist"
-              aria-label="Settings categories"
-              className="inline-flex items-center gap-1.5 bg-[#f5f3f0] p-1.5 rounded-2xl border border-black/[0.04] min-w-full"
+              ref={mobileTabsRef}
+              onScroll={updateMobileTabEdges}
+              className="px-4 overflow-x-auto scrollbar-hide scroll-smooth"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
-              {SETTINGS_NAV.map((item) => {
-                const active = activeSection === item.id
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setActiveSection(item.id)}
-                    className={cn(
-                      'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer active:scale-[0.97]',
-                      active
-                        ? 'bg-white text-black shadow-xs'
-                        : 'text-neutral-600 hover:text-black hover:bg-white/60'
-                    )}
-                  >
-                    <HugeiconsIcon icon={item.icon} className="size-3.5 shrink-0" />
-                    {item.label}
-                  </button>
-                )
-              })}
+              <div
+                role="tablist"
+                aria-label="Settings categories"
+                className="inline-flex items-center gap-1.5 bg-[#f5f3f0] p-1.5 rounded-2xl border border-black/[0.04] min-w-full"
+              >
+                {SETTINGS_NAV.map((item) => {
+                  const active = activeSection === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => handleSelectSection(item.id)}
+                      className={cn(
+                        'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer active:scale-[0.97]',
+                        active
+                          ? 'bg-white text-black shadow-xs'
+                          : 'text-neutral-600 hover:text-black hover:bg-white/60'
+                      )}
+                    >
+                      <HugeiconsIcon icon={item.icon} className="size-3.5 shrink-0" />
+                      {item.label}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+
+            {/* Progressive Blur at Left & Right Ends */}
+            <div
+              aria-hidden="true"
+              className={`progressive-blur-scroll-left transition-opacity duration-200 ${
+                mobileTabEdges.canScrollLeft ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <div />
+              <div />
+              <div />
+              <div />
+            </div>
+            <div
+              aria-hidden="true"
+              className={`progressive-blur-scroll-right transition-opacity duration-200 ${
+                mobileTabEdges.canScrollRight ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <div />
+              <div />
+              <div />
+              <div />
             </div>
           </div>
 
@@ -406,7 +466,7 @@ export function SettingsClient() {
                     <button
                       key={item.id}
                       type="button"
-                      onClick={() => setActiveSection(item.id)}
+                      onClick={() => handleSelectSection(item.id)}
                       className={cn(
                         'w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors duration-150 cursor-pointer active:scale-[0.98]',
                         active

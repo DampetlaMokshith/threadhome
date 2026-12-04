@@ -127,11 +127,12 @@ export default async function BrandDetailPage({
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
+      <div className="min-h-screen bg-white">
       <Navbar />
 
       <main className="pt-8 sm:pt-10 pb-12">
@@ -173,10 +174,10 @@ export default async function BrandDetailPage({
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
                   <div className="flex items-center gap-4">
-                    <h1 className="text-3xl md:text-4xl font-medium text-black">
+                    <h1 className="text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-3xl md:text-4xl font-medium text-black">
                       {brand.name}
                     </h1>
-                    <p className="text-gray-500">
+                    <p className="text-sm sm:text-base text-gray-500">
                       {products.length} {products.length === 1 ? 'product' : 'products'} available
                     </p>
                   </div>
@@ -235,6 +236,7 @@ export default async function BrandDetailPage({
         </div>
       </main>
       <Footer />
-    </div>
+      </div>
+    </>
   )
 }

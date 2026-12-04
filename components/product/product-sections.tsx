@@ -770,7 +770,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                         <AccordionItem
                           key={index}
                           value={`item-${index}`}
-                          className="border-b border-black/[0.08] last:border-b-0 [&:has(+[data-state=open])]:border-b-0 px-2 sm:px-3 data-[state=open]:my-1.5 data-[state=open]:rounded-xl data-[state=open]:border data-[state=open]:border-black/[0.08] data-[state=open]:bg-white data-[state=open]:px-4 data-[state=open]:shadow-2xs transition-[background-color,border-radius,padding,box-shadow] duration-200"
+                          className="border border-transparent border-b-black/[0.08] last:border-b-transparent [&:has(+[data-state=open])]:border-b-transparent px-3.5 sm:px-4 rounded-xl data-[state=open]:border-black/[0.08] data-[state=open]:bg-white data-[state=open]:shadow-2xs transition-[background-color,border-color,box-shadow] duration-200"
                         >
                           <AccordionTrigger className="py-4 text-left text-[15px] sm:text-base font-medium text-foreground hover:no-underline cursor-pointer">
                             {faq.question}

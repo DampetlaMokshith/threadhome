@@ -173,15 +173,15 @@ export function ProductActions({
     }
   }
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = async (): Promise<boolean> => {
     if (!activeIsAvailable) {
       toast.error('This product is currently out of stock')
-      return
+      return false
     }
 
     if (!productId || !activeVariantId) {
       toast.error('Product information missing')
-      return
+      return false
     }
 
     const supabase = createClient()
@@ -195,7 +195,7 @@ export function ProductActions({
           onClick: () => router.push(getLoginUrl()),
         },
       })
-      return
+      return false
     }
 
     // Trigger Motion arc flight animation from main product image to navbar CART button
@@ -240,10 +240,12 @@ export function ProductActions({
           onClick: () => { window.location.href = '/cart' },
         },
       })
+      return true
     } catch (error) {
       console.error('Error adding to cart:', error)
       const errorMessage = error instanceof Error ? error.message : 'Failed to add to cart'
       toast.error(errorMessage)
+      return false
     } finally {
       setIsLoading(false)
     }
@@ -378,17 +380,12 @@ export function ProductActions({
 
           {/* Right: Price -> Off badge beside Actual Price -> Rating Stars */}
           <div className="flex flex-col items-end text-right shrink-0 gap-2.5">
-            <span className="type-title leading-none text-foreground tabular-nums tracking-tight">
+            <span className="type-title text-2xl sm:text-[30px] leading-none text-foreground tabular-nums tracking-tight">
               <TextMorph>₹{activePrice.toLocaleString('en-IN')}</TextMorph>
             </span>
 
             {((activeCompareAtPrice && activeCompareAtPrice > activePrice) || !activeIsAvailable) && (
               <div className="flex items-center justify-end gap-2.5 flex-wrap">
-                {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
-                  <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-[6px] tabular-nums">
-                    <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph> Off!
-                  </span>
-                )}
                 {!activeIsAvailable && (
                   <span className="type-body-12 px-2.5 py-1 bg-red-50 text-red-700 border border-red-200 rounded-[6px] font-medium">
                     Out of Stock
@@ -471,7 +468,7 @@ export function ProductActions({
       <div className="hidden sm:flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
           <div className="flex items-baseline gap-2 sm:gap-2.5">
-            <span className="type-title leading-none text-foreground tabular-nums tracking-tight">
+            <span className="type-title text-2xl sm:text-[30px] leading-none text-foreground tabular-nums tracking-tight">
               <TextMorph>₹{activePrice.toLocaleString('en-IN')}</TextMorph>
             </span>
             {activeCompareAtPrice && activeCompareAtPrice > activePrice && (

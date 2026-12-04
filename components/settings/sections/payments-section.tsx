@@ -162,10 +162,10 @@ export function PaymentsSection({
                 )}
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="size-9 rounded-lg bg-[#f5f3f0] border border-black/[0.04] flex items-center justify-center shrink-0">
+                  <div className="size-9 rounded-lg flex items-center justify-center shrink-0">
                     <HugeiconsIcon
                       icon={method.type === 'card' ? CreditCardIcon : SmartPhone01Icon}
-                      className="size-4 text-neutral-900"
+                      className="size-5 text-neutral-700"
                     />
                   </div>
                   <div className="min-w-0">

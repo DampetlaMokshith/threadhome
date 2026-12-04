@@ -75,18 +75,19 @@ export default async function BrandsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
+      <div className="min-h-screen bg-white">
       <Navbar />
 
       <main className="pt-8 sm:pt-10 pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-12">
-            <h1 className="type-h2 text-foreground mb-4">
+            <h1 className="type-h2 text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-[36px] sm:leading-[1.25] sm:tracking-[-0.9px] text-foreground mb-4">
               Shop by Brand
             </h1>
             <p className="type-body text-gray-600">
@@ -161,6 +162,7 @@ export default async function BrandsPage() {
         </div>
       </main>
       <Footer />
-    </div>
+      </div>
+    </>
   )
 }

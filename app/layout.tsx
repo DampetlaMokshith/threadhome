@@ -145,7 +145,7 @@ export default function RootLayout({
                   <PageTransition>
                     {children}
                   </PageTransition>
-                  <Toaster position="bottom-center" />
+                  <Toaster />
                   <SpeedInsights />
                 </TooltipProvider>
               </WishlistFlightProvider>

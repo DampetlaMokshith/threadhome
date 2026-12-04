@@ -49,6 +49,8 @@ export function StickyHeader({
   isAvailable = true,
 }: StickyHeaderProps) {
   const router = useRouter()
+  const saveAmount =
+    compareAtPrice && compareAtPrice > price ? compareAtPrice - price : 0
   const settleSentinelRef = useRef<HTMLDivElement>(null)
   const [isSettled, setIsSettled] = useState(false)
   const [isHobOpen, setIsHobOpen] = useState(false)
@@ -144,31 +146,42 @@ export function StickyHeader({
             <div></div>
           </div>
 
-            {/* Left Dock Module — Product Title, Price & Buy Now */}
+            {/* Left Dock Module — Product Image, Title, Price & Buy Now */}
             <div className="pointer-events-auto relative z-10 flex-1 min-w-0 h-[52px] sm:h-14 rounded-l-[28px] rounded-r-[5px] bg-white backdrop-blur-xl border border-black/[0.08]">
-              <div className="flex items-center justify-between h-full pl-2 pr-1.5 sm:pl-6 sm:pr-2 gap-2 sm:gap-4">
-                {/* Mobile-only circular main image */}
+              <div className="flex items-center justify-between h-full pl-2 pr-1.5 sm:pl-2.5 sm:pr-2 gap-2 sm:gap-3">
+                {/* Main product image (mobile & desktop) */}
                 {productImage && (
-                  <div className="sm:hidden size-9 rounded-full overflow-hidden border border-black/[0.08] bg-neutral-50 shrink-0">
+                  <div className="size-9 sm:size-10 overflow-hidden bg-neutral-50 shrink-0">
                     <Image
                       src={productImage}
                       alt={title}
-                      width={36}
-                      height={36}
+                      width={40}
+                      height={40}
                       className="w-full h-full object-cover"
                     />
                   </div>
                 )}
 
-                {/* Title — truncated cleanly (use <p> so PDP has a single semantic <h1>) */}
-                <p className="type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</p>
+                {/* Mobile title fallback only when there is no discount */}
+                {saveAmount <= 0 && (
+                  <p className="sm:hidden type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</p>
+                )}
 
-                {/* Price & Buy Now aligned right against split */}
+                {/* Desktop Title — truncated cleanly (use <p> so PDP has a single semantic <h1>) */}
+                <p className="hidden sm:block type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</p>
+
+                {/* Price (desktop) / Off! (mobile) & Buy Now aligned right against split */}
                 <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
-                  <div className="flex items-baseline gap-1.5 sm:gap-2">
+                  {saveAmount > 0 && (
+                    <span className="sm:hidden type-large-body leading-none text-foreground font-medium whitespace-nowrap tabular-nums tracking-tight">
+                      <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph> Off!
+                    </span>
+                  )}
+
+                  <div className="hidden sm:flex items-baseline gap-2">
                     {/* Strikethrough — hidden on mobile */}
                     {compareAtPrice && compareAtPrice > price && (
-                      <span className="type-small-body-14 leading-none hidden sm:inline-block text-neutral-400 whitespace-nowrap tabular-nums relative after:content-[''] after:pointer-events-none after:absolute after:-inset-x-0.5 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-neutral-400">
+                      <span className="type-small-body-14 leading-none text-neutral-400 whitespace-nowrap tabular-nums relative after:content-[''] after:pointer-events-none after:absolute after:-inset-x-0.5 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-neutral-400">
                         <TextMorph>₹{compareAtPrice.toLocaleString('en-IN')}</TextMorph>
                       </span>
                     )}

@@ -42,10 +42,14 @@ const fillVariants = {
   },
 }
 
-function getPointerDirection(e: React.PointerEvent<HTMLElement>): Direction {
-  const rect = e.currentTarget.getBoundingClientRect()
-  const x = (e.clientX - (rect.left + rect.width / 2)) / (rect.width / 2 || 1)
-  const y = (e.clientY - (rect.top + rect.height / 2)) / (rect.height / 2 || 1)
+function getDirectionFromCoords(
+  clientX: number,
+  clientY: number,
+  el: HTMLElement
+): Direction {
+  const rect = el.getBoundingClientRect()
+  const x = (clientX - (rect.left + rect.width / 2)) / (rect.width / 2 || 1)
+  const y = (clientY - (rect.top + rect.height / 2)) / (rect.height / 2 || 1)
   return Math.abs(x) > Math.abs(y)
     ? x < 0
       ? 'left'
@@ -55,8 +59,13 @@ function getPointerDirection(e: React.PointerEvent<HTMLElement>): Direction {
     : 'bottom'
 }
 
+function getPointerDirection(e: React.PointerEvent<HTMLElement>): Direction {
+  return getDirectionFromCoords(e.clientX, e.clientY, e.currentTarget)
+}
+
 export interface VibrantBrandLogoProps {
   pathname?: string
+  href?: string | null
   className?: string
   variant?: 'pill' | 'standalone'
   iconSize?: number
@@ -67,6 +76,7 @@ export interface VibrantBrandLogoProps {
 
 export function VibrantBrandLogo({
   pathname = '/',
+  href = '/',
   className,
   variant = 'pill',
   iconSize,
@@ -75,8 +85,9 @@ export function VibrantBrandLogo({
   labelClassName,
 }: VibrantBrandLogoProps) {
   const isStandalone = variant === 'standalone'
+  const isInteractiveOnly = href === null
   const iconDimension = iconSize || (isStandalone ? 32 : 24)
-  const containerRef = useRef<HTMLAnchorElement>(null)
+  const containerRef = useRef<HTMLElement>(null)
   const elementsRef = useRef<Record<string, HTMLElement | null>>({})
   const [activeLayer, setActiveLayer] = useState<ActiveLayer | null>(null)
   const [direction, setDirection] = useState<{ enter: Direction; exit: Direction }>({
@@ -84,6 +95,20 @@ export function VibrantBrandLogo({
     exit: 'right',
   })
   const [reducedMotion, setReducedMotion] = useState(false)
+  const touchMovedRef = useRef(false)
+  const wasActiveOnTouchStartRef = useRef(false)
+  const touchResetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  useEffect(() => {
+    if (!isInteractiveOnly || !activeLayer) return
+    const handleOutside = (e: PointerEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setActiveLayer(null)
+      }
+    }
+    window.addEventListener('pointerdown', handleOutside)
+    return () => window.removeEventListener('pointerdown', handleOutside)
+  }, [isInteractiveOnly, activeLayer])
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -133,24 +158,72 @@ export function VibrantBrandLogo({
 
   const isActiveRoute = pathname === '/'
 
-  return (
-    <Link
-      ref={containerRef}
-      href="/"
-      aria-label="Home"
-      onPointerLeave={() => setActiveLayer(null)}
-      onFocus={(e) => {
-        if (e.currentTarget.matches(':focus-visible')) updateActiveLayer('logo')
-      }}
-      onBlur={() => setActiveLayer(null)}
-      className={cn(
-        isStandalone
-          ? 'relative inline-flex items-center justify-center rounded-[8px] p-1 select-none transition-transform active:scale-[0.98] z-20 shrink-0 text-black'
-          : 'relative bg-[#f5f3f0] flex items-center gap-1.5 sm:gap-2.5 rounded-[10px] px-2 sm:px-3 h-10 text-sm shadow-xs border border-black/[0.03] select-none transition-transform active:scale-[0.98] z-20 shrink-0',
-        !isStandalone && (isActiveRoute ? 'text-black' : 'text-neutral-700'),
-        className
-      )}
-    >
+  const sharedClassName = cn(
+    isStandalone
+      ? 'relative inline-flex items-center justify-center rounded-[8px] p-1 select-none transition-transform active:scale-[0.98] z-20 shrink-0 text-black'
+      : 'relative bg-[#f5f3f0] flex items-center gap-1.5 sm:gap-2.5 rounded-[10px] px-2 sm:px-3 h-10 text-sm shadow-xs border border-black/[0.03] select-none transition-transform active:scale-[0.98] z-20 shrink-0',
+    !isStandalone && (isActiveRoute ? 'text-black' : 'text-neutral-700'),
+    isInteractiveOnly && 'touch-none',
+    className
+  )
+
+  const touchProps = isInteractiveOnly
+    ? {
+        onTouchStart: (e: React.TouchEvent<HTMLElement>) => {
+          if (touchResetTimerRef.current) {
+            clearTimeout(touchResetTimerRef.current)
+            touchResetTimerRef.current = null
+          }
+          touchMovedRef.current = false
+          wasActiveOnTouchStartRef.current = activeLayer !== null
+          const touch = e.touches[0]
+          if (touch && containerRef.current) {
+            const dir = getDirectionFromCoords(touch.clientX, touch.clientY, containerRef.current)
+            setDirection((prev) => ({ ...prev, enter: dir }))
+          }
+          updateActiveLayer('logo')
+        },
+        onTouchMove: (e: React.TouchEvent<HTMLElement>) => {
+          touchMovedRef.current = true
+          const touch = e.touches[0]
+          if (!touch || !containerRef.current) return
+          const rect = containerRef.current.getBoundingClientRect()
+          const inside =
+            touch.clientX >= rect.left &&
+            touch.clientX <= rect.right &&
+            touch.clientY >= rect.top &&
+            touch.clientY <= rect.bottom
+          if (inside) {
+            if (!activeLayer) {
+              const dir = getDirectionFromCoords(touch.clientX, touch.clientY, containerRef.current)
+              setDirection((prev) => ({ ...prev, enter: dir }))
+              updateActiveLayer('logo')
+            }
+          } else if (activeLayer) {
+            const dir = getDirectionFromCoords(touch.clientX, touch.clientY, containerRef.current)
+            setDirection((prev) => ({ ...prev, exit: dir }))
+            setActiveLayer(null)
+          }
+        },
+        onTouchEnd: (e: React.TouchEvent<HTMLElement>) => {
+          const touch = e.changedTouches[0]
+          if (touch && containerRef.current) {
+            const dir = getDirectionFromCoords(touch.clientX, touch.clientY, containerRef.current)
+            setDirection((prev) => ({ ...prev, exit: dir }))
+          }
+          if (touchMovedRef.current) {
+            touchResetTimerRef.current = setTimeout(() => {
+              setActiveLayer(null)
+            }, 350)
+          } else if (wasActiveOnTouchStartRef.current) {
+            setActiveLayer(null)
+          }
+        },
+      }
+    : {}
+
+  const content = (
+    <>
       {/* Layer 1: Cabinet Icon */}
       <span
         {...registerLayer('logo')}
@@ -317,6 +390,36 @@ export function VibrantBrandLogo({
           </motion.span>
         )}
       </AnimatePresence>
+    </>
+  )
+
+  if (isInteractiveOnly) {
+    return (
+      <div
+        ref={containerRef as React.RefObject<HTMLDivElement>}
+        aria-label="ThreadHome"
+        onPointerLeave={() => setActiveLayer(null)}
+        className={sharedClassName}
+        {...touchProps}
+      >
+        {content}
+      </div>
+    )
+  }
+
+  return (
+    <Link
+      ref={containerRef as React.RefObject<HTMLAnchorElement>}
+      href={href}
+      aria-label="Home"
+      onPointerLeave={() => setActiveLayer(null)}
+      onFocus={(e) => {
+        if (e.currentTarget.matches(':focus-visible')) updateActiveLayer('logo')
+      }}
+      onBlur={() => setActiveLayer(null)}
+      className={sharedClassName}
+    >
+      {content}
     </Link>
   )
 }
