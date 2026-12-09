@@ -77,7 +77,6 @@ const nextConfig: NextConfig = {
     },
     optimizePackageImports: [
       'framer-motion',
-      'motion',
       '@radix-ui/react-icons',
       '@radix-ui/react-dialog',
       '@radix-ui/react-tooltip',

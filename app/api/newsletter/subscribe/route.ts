@@ -1,42 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getServerSupabaseClient } from '@/lib/supabase/server'
+import { checkDistributedRateLimit, getClientIp } from '@/lib/rate-limit'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const NEWSLETTER_NOTE_TAG = 'newsletter_subscription'
 
-const RATE_LIMIT_WINDOW_MS = 60_000
-const RATE_LIMIT_MAX_REQUESTS = 10
-const ipRateLimits = new Map<string, { count: number; resetAt: number }>()
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now()
-  if (ipRateLimits.size > 1000) {
-    for (const [key, entry] of ipRateLimits.entries()) {
-      if (now >= entry.resetAt) ipRateLimits.delete(key)
-    }
-  }
-
-  const current = ipRateLimits.get(ip)
-  if (!current || now >= current.resetAt) {
-    ipRateLimits.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS })
-    return true
-  }
-
-  if (current.count >= RATE_LIMIT_MAX_REQUESTS) {
-    return false
-  }
-
-  current.count += 1
-  return true
-}
-
 export async function POST(request: NextRequest) {
-  const clientIp =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown'
+  const clientIp = getClientIp(request)
 
-  if (!checkRateLimit(clientIp)) {
+  if (!(await checkDistributedRateLimit('newsletter-subscribe', clientIp, 10, 60_000))) {
     return NextResponse.json(
       { error: 'Too many requests. Please try again in a moment.' },
       { status: 429 }

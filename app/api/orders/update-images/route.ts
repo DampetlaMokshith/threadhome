@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, getServerSupabaseClient } from '@/lib/supabase/server'
 import { updateOrderItemImages } from '@/lib/orders/update-order-images'
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
 async function getAuthenticatedUserOrderIds(userId: string): Promise<string[]> {
   const supabaseAdmin = await getServerSupabaseClient()
@@ -20,6 +21,10 @@ async function getAuthenticatedUserOrderIds(userId: string): Promise<string[]> {
  * POST handler to update missing images for the authenticated user's order items.
  */
 export async function POST(request: NextRequest) {
+  if (!checkRateLimit('orders-update-images', getClientIp(request), 12)) {
+    return NextResponse.json({ success: false, error: 'Too many requests' }, { status: 429 })
+  }
+
   try {
     const supabase = await createClient()
     const {

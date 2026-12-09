@@ -8,7 +8,6 @@ import {
   getProductSlugByIdQuery,
 } from '@/sanity/lib/queries'
 import { getProductMediaByHandle } from '@/lib/shopify-storefront'
-import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
 import { getAvatarsByEmails } from '@/lib/supabase/avatars'
 import {
   buildBreadcrumbSchema,
@@ -131,16 +130,6 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   })
 }
 
-async function getCurrentUserEmail(): Promise<string | null> {
-  try {
-    const supabase = await createSupabaseServerClient()
-    const { data: { user } } = await supabase.auth.getUser()
-    return user?.email?.toLowerCase() ?? null
-  } catch {
-    return null
-  }
-}
-
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params
 
@@ -165,16 +154,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
     product.shopifyProduct?.store?.slug?.current || 
     product.slug?.current
 
-  // Parallel fetch: Shopify media, fresh Sanity reviews, and optional current user email
+  // Parallel fetch: Shopify media and fresh Sanity reviews (cookie-free so Edge ISR stays enabled)
   const uncachedClient = client.withConfig({ useCdn: false })
-  const [productMedia, reviewsData, currentUserEmail] = await Promise.all([
+  const [productMedia, reviewsData] = await Promise.all([
     shopifyHandle
       ? getProductMediaByHandle(shopifyHandle).catch(() => null)
       : Promise.resolve(null),
     uncachedClient
       .fetch<RawReview[]>(getProductReviewsQuery, { productId: product._id })
       .catch(() => []),
-    getCurrentUserEmail(),
   ])
 
   let images: ProductImage[] = []
@@ -194,7 +182,18 @@ export default async function ProductPage({ params }: ProductPageProps) {
     }))
   }
 
-  // If no images found, use placeholder
+  // Fallback to Shopify previewImageUrl before generic placeholder if Media API returned empty
+  if (images.length === 0 && product.shopifyProduct?.store?.previewImageUrl) {
+    images = [{
+      id: 'preview',
+      url: product.shopifyProduct.store.previewImageUrl,
+      altText: product.title,
+      width: 800,
+      height: 800,
+    }]
+  }
+
+  // If still no images found, use placeholder
   if (images.length === 0) {
     images = [{
       id: 'placeholder',
@@ -246,11 +245,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         images: review.reviewImages,
         verifiedPurchase: Boolean(review.isVerifiedPurchase),
         userAvatar: normalizedEmail ? (reviewerAvatars.get(normalizedEmail) ?? null) : null,
-        isOwner: Boolean(
-          currentUserEmail &&
-            normalizedEmail &&
-            normalizedEmail === currentUserEmail
-        ),
+        isOwner: false,
       }
     }),
     averageRating,

@@ -2,14 +2,14 @@
 
 import React from "react";
 
-type CardT = {
-  image: string;
+export type MarqueeReviewCard = {
+  image?: string | null;
   name: string;
   handle: string;
   review: string;
 };
 
-const DEFAULT_DATA: CardT[] = [
+const DEFAULT_DATA: MarqueeReviewCard[] = [
   {
     image:
       "https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=96&h=96&fit=crop&auto=format&q=75",
@@ -59,39 +59,48 @@ const VerifyIcon = () => (
   </svg>
 );
 
-const Card = ({ card }: { card: CardT }) => (
-  <div className="p-4 rounded-lg mx-4 shadow hover:shadow-lg transition-all duration-200 w-72 shrink-0 bg-white">
-    <div className="flex gap-2">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className="size-11 rounded-full object-cover"
-        src={card.image}
-        alt={card.name}
-        width={44}
-        height={44}
-        loading="lazy"
-        decoding="async"
-      />
-      <div className="flex flex-col">
-        <div className="flex items-center gap-1">
-          <p className="type-small-body text-black">{card.name}</p>
-          <VerifyIcon />
+const Card = ({ card }: { card: MarqueeReviewCard }) => {
+  const initial = card.name?.trim().charAt(0).toUpperCase() || "T";
+  return (
+    <div className="p-4 rounded-lg mx-4 shadow hover:shadow-lg transition-all duration-200 w-72 shrink-0 bg-white">
+      <div className="flex gap-2">
+        {card.image ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            className="size-11 rounded-full object-cover shrink-0"
+            src={card.image}
+            alt={card.name}
+            width={44}
+            height={44}
+            loading="lazy"
+            decoding="async"
+          />
+        ) : (
+          <div className="size-11 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium shrink-0">
+            {initial}
+          </div>
+        )}
+        <div className="flex flex-col min-w-0">
+          <div className="flex items-center gap-1">
+            <p className="type-small-body text-black truncate">{card.name}</p>
+            <VerifyIcon />
+          </div>
+          <span className="type-body-12-400 text-slate-500 truncate">{card.handle}</span>
         </div>
-        <span className="type-body-12-400 text-slate-500">{card.handle}</span>
       </div>
+      <p className="type-small-body-14 pt-4 text-gray-800 line-clamp-4">
+        {card.review}
+      </p>
     </div>
-    <p className="type-small-body-14 pt-4 text-gray-800">
-      {card.review}
-    </p>
-  </div>
-);
+  );
+};
 
 function MarqueeRow({
   data,
   reverse = false,
   speed = 25,
 }: {
-  data: CardT[];
+  data: MarqueeReviewCard[];
   reverse?: boolean;
   speed?: number;
 }) {
@@ -121,8 +130,8 @@ export default function MarqueeReviews({
   row1 = DEFAULT_DATA,
   row2 = DEFAULT_DATA,
 }: {
-  row1?: CardT[];
-  row2?: CardT[];
+  row1?: MarqueeReviewCard[];
+  row2?: MarqueeReviewCard[];
 }) {
   return (
     <>

@@ -1,7 +1,7 @@
 "use client"
 
 import { ElementType, forwardRef, useImperativeHandle, useRef, useState } from "react"
-import { motion, useInView, UseInViewOptions, Variants } from "motion/react"
+import { motion, useInView, UseInViewOptions, Variants } from "framer-motion"
 import Image from "next/image"
 
 import { cn } from "@/lib/utils"

@@ -66,10 +66,8 @@ export interface Order {
 export async function getUserOrders(): Promise<Order[]> {
   try {
     const supabase = createClient()
-    
-    // Get current user
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
+    const { data: { session }, error: authError } = await supabase.auth.getSession()
+    const user = session?.user
     if (authError || !user) {
       return []
     }
@@ -110,10 +108,8 @@ export async function getUserOrders(): Promise<Order[]> {
 export async function getOrderById(orderId: string): Promise<Order | null> {
   try {
     const supabase = createClient()
-    
-    // Get current user
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
+    const { data: { session }, error: authError } = await supabase.auth.getSession()
+    const user = session?.user
     if (authError || !user) {
       return null
     }
@@ -157,10 +153,8 @@ export async function getOrderById(orderId: string): Promise<Order | null> {
 export async function getOrderByShopifyId(shopifyOrderId: string): Promise<Order | null> {
   try {
     const supabase = createClient()
-    
-    // Get current user
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
+    const { data: { session }, error: authError } = await supabase.auth.getSession()
+    const user = session?.user
     if (authError || !user) {
       return null
     }
@@ -202,10 +196,8 @@ export async function getOrderByShopifyId(shopifyOrderId: string): Promise<Order
 export async function getOrderCount(): Promise<number> {
   try {
     const supabase = createClient()
-    
-    // Get current user
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
+    const { data: { session }, error: authError } = await supabase.auth.getSession()
+    const user = session?.user
     if (authError || !user) {
       return 0
     }
@@ -231,10 +223,8 @@ export async function getOrderCount(): Promise<number> {
 export async function getRecentOrders(limit: number = 5): Promise<Order[]> {
   try {
     const supabase = createClient()
-    
-    // Get current user
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
-    
+    const { data: { session }, error: authError } = await supabase.auth.getSession()
+    const user = session?.user
     if (authError || !user) {
       return []
     }

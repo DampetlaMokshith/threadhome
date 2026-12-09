@@ -225,7 +225,11 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
               style={{ x }}
             >
               {images.map((image, imgIndex) => (
-                <div key={image.id} className="shrink-0 w-full h-full flex items-center justify-center">
+                <div
+                  key={image.id}
+                  data-active-slide={imgIndex === index ? 'true' : undefined}
+                  className="shrink-0 w-full h-full flex items-center justify-center"
+                >
                   <Image
                     src={image.url}
                     alt={image.altText || productTitle || `Product image ${imgIndex + 1}`}
@@ -237,6 +241,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                     priority={imgIndex === 0}
                     fetchPriority={imgIndex === 0 ? 'high' : undefined}
                     loading={imgIndex === 0 ? 'eager' : 'lazy'}
+                    decoding={imgIndex === 0 ? 'sync' : 'async'}
                   />
                 </div>
               ))}

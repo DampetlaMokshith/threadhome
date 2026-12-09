@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -15,25 +15,24 @@ import Link from 'next/link'
 
 export default function CheckoutSuccessPage() {
   const [isClearing, setIsClearing] = useState(true)
+  const didRunRef = useRef(false)
 
   useEffect(() => {
+    if (didRunRef.current) return
+    didRunRef.current = true
+
     const clearCart = async () => {
       try {
-        // Clear the cart after successful checkout
         const response = await fetch('/api/cart/clear', {
           method: 'POST',
         })
 
-        if (!response.ok) {
-          console.error('Failed to clear cart')
-        } else {
-          // Immediately notify navbar & listeners that the cart has been cleared
+        if (response.ok) {
           window.dispatchEvent(new Event('cartUpdated'))
         }
       } catch (error) {
-        console.error('Error clearing cart:', error)
+        if (process.env.NODE_ENV === 'development') console.error('Error clearing cart:', error)
       } finally {
-        window.dispatchEvent(new Event('cartUpdated'))
         setIsClearing(false)
       }
     }

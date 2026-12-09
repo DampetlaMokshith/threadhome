@@ -372,3 +372,15 @@ export const getSitemapDataQuery = `{
   }
 }`
 
+export const getHomeFeaturedReviewsQuery = `
+  *[_type == "review" && rating >= 4 && defined(comment)] | order(isVerifiedPurchase desc, rating desc, reviewDate desc)[0...8] {
+    _id,
+    userName,
+    userEmail,
+    rating,
+    comment,
+    isVerifiedPurchase,
+    "productTitle": coalesce(productContent->customTitle, productContent->shopifyProduct->store.title)
+  }
+`
+

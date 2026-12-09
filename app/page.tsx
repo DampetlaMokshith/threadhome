@@ -1,6 +1,11 @@
 import type { Metadata } from 'next'
 import { client } from '@/sanity/lib/client'
-import { getActiveCouponQuery, getHomePromoCategoriesQuery } from '@/sanity/lib/queries'
+import {
+  getActiveCouponQuery,
+  getHomeFeaturedReviewsQuery,
+  getHomePromoCategoriesQuery,
+} from '@/sanity/lib/queries'
+import { getAvatarsByEmails } from '@/lib/supabase/avatars'
 import {
   buildFaqSchema,
   buildOrganizationSchema,
@@ -11,8 +16,18 @@ import {
 } from '@/lib/seo'
 import { ABOUT_FAQS } from '@/lib/store-faqs'
 import { HomeClient, type ActiveCoupon, type PromoCategory } from '@/components/home/home-client'
+import type { MarqueeReviewCard } from '@/components/ui/marquee-reviews'
 
 export const revalidate = 60
+
+interface RawHomeReview {
+  _id: string
+  userName?: string
+  userEmail?: string
+  comment?: string
+  isVerifiedPurchase?: boolean
+  productTitle?: string
+}
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'ThreadHome — Flagship Home Appliances & Smart TVs India',
@@ -31,14 +46,44 @@ export const metadata: Metadata = buildPageMetadata({
 export default async function HomePage() {
   const siteUrl = getSiteUrl()
 
-  const [categories, activeCoupon] = await Promise.all([
+  const [categories, activeCoupon, rawReviews] = await Promise.all([
     client
       .fetch<PromoCategory[]>(getHomePromoCategoriesQuery)
       .catch(() => []),
     client
       .fetch<ActiveCoupon | null>(getActiveCouponQuery)
       .catch(() => null),
+    client
+      .fetch<RawHomeReview[]>(getHomeFeaturedReviewsQuery)
+      .catch(() => []),
   ])
+
+  const validReviews = (rawReviews || []).filter(
+    (r) => typeof r.userName === 'string' && typeof r.comment === 'string' && r.comment.trim().length > 0
+  )
+  const avatarMap = validReviews.length > 0
+    ? await getAvatarsByEmails(validReviews.map((r) => r.userEmail))
+    : new Map<string, string | null>()
+
+  // Strip userEmail cleanly before passing public review cards to HomeClient
+  const initialReviews: MarqueeReviewCard[] = validReviews.map((r) => {
+    const email = r.userEmail?.trim().toLowerCase()
+    const avatar = email ? (avatarMap.get(email) ?? null) : null
+    const productSuffix = r.productTitle
+      ? r.productTitle.length > 26
+        ? `${r.productTitle.slice(0, 26)}…`
+        : r.productTitle
+      : r.isVerifiedPurchase
+        ? 'Verified Buyer'
+        : 'ThreadHome Customer'
+
+    return {
+      image: avatar,
+      name: r.userName!.trim(),
+      handle: productSuffix,
+      review: r.comment!.trim(),
+    }
+  })
 
   const normalizedCategories = (categories || [])
     .filter((c) => c.slug && c.name)
@@ -80,6 +125,7 @@ export default async function HomePage() {
       <HomeClient
         initialCategories={normalizedCategories}
         initialCoupon={activeCoupon}
+        initialReviews={initialReviews}
       />
     </>
   )

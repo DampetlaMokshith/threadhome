@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { PageTransition } from "@/components/page-transition";
 import { WishlistProvider } from "@/components/wishlist/wishlist-context";
 import { CartProvider } from "@/components/cart/cart-context";
 import { WishlistFlightProvider } from "@/components/wishlist/wishlist-flight-provider";
@@ -91,7 +90,7 @@ export const metadata: Metadata = {
 };
 
 const speculationRulesJson = JSON.stringify({
-  prerender: [
+  prefetch: [
     {
       where: {
         and: [
@@ -117,7 +116,7 @@ const speculationRulesJson = JSON.stringify({
           { not: { href_matches: "/studio*" } },
         ],
       },
-      eagerness: "moderate",
+      eagerness: "conservative",
     },
   ],
 });
@@ -142,9 +141,7 @@ export default function RootLayout({
             <CartProvider>
               <WishlistFlightProvider>
                 <TooltipProvider delayDuration={200} skipDelayDuration={300}>
-                  <PageTransition>
-                    {children}
-                  </PageTransition>
+                  {children}
                   <Toaster />
                   <SpeedInsights />
                 </TooltipProvider>

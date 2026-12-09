@@ -119,10 +119,12 @@ export default function WishlistPage() {
     
     window.addEventListener('wishlistUpdated', handleWishlistUpdate)
 
-    // Listen for auth state changes to reload wishlist seamlessly
+    // Listen for auth state changes to reload wishlist only on actual sign-in/out
     const supabase = createClient()
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      loadWishlist()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        loadWishlist()
+      }
     })
     
     return () => {

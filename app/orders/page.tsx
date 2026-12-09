@@ -59,21 +59,13 @@ export default function OrdersPage() {
         const userOrders = await getUserOrders()
         setOrders(userOrders)
         
-        // Trigger automatic image update for any orders without images
-        if (userOrders.length > 0) {
-          const ordersNeedingImages = userOrders.filter(order => 
-            order.items?.some(item => !item.image_url)
-          )
-          
-          if (ordersNeedingImages.length > 0) {
-            ordersNeedingImages.forEach(order => {
-              fetch('/api/orders/update-images', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ orderId: order.id })
-              }).catch(() => {})
-            })
-          }
+        // Trigger a single batched image backfill if any order has missing item images
+        if (userOrders.some(order => order.items?.some(item => !item.image_url))) {
+          fetch('/api/orders/update-images', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({})
+          }).catch(() => {})
         }
       } catch {
         // Error handled silently
@@ -84,10 +76,12 @@ export default function OrdersPage() {
 
     loadOrders()
 
-    // Listen for auth state changes to reload orders seamlessly
+    // Listen for auth state changes to reload orders only on actual sign-in/out
     const supabase = createClient()
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      loadOrders()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        loadOrders()
+      }
     })
 
     return () => {

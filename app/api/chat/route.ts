@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "next-sanity";
 import { apiVersion, dataset, projectId } from "@/sanity/env";
+import { checkDistributedRateLimit, getClientIp } from "@/lib/rate-limit";
 
 interface ChatMessage {
   role: "user" | "assistant" | "system";
@@ -29,38 +30,6 @@ const sanityClient = createClient({
   perspective: "published",
 });
 
-// Simple sliding-window per-IP rate limiter (20 requests per 60 seconds)
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_MAX_REQUESTS = 20;
-const requestTimestampsByIp = new Map<string, number[]>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const windowStart = now - RATE_LIMIT_WINDOW_MS;
-  const timestamps = (requestTimestampsByIp.get(ip) ?? []).filter(
-    (t) => t > windowStart
-  );
-
-  if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
-    requestTimestampsByIp.set(ip, timestamps);
-    return true;
-  }
-
-  timestamps.push(now);
-  requestTimestampsByIp.set(ip, timestamps);
-
-  // Prune old IPs periodically
-  if (requestTimestampsByIp.size > 1000) {
-    for (const [key, list] of requestTimestampsByIp.entries()) {
-      if (list.every((t) => t <= windowStart)) {
-        requestTimestampsByIp.delete(key);
-      }
-    }
-  }
-
-  return false;
-}
-
 function extractProductSlug(ctx?: ProductContext): string | null {
   if (!ctx) return null;
   if (typeof ctx.productSlug === "string" && ctx.productSlug.trim()) {
@@ -88,13 +57,9 @@ export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
   try {
-    const forwardedFor = req.headers.get("x-forwarded-for");
-    const clientIp =
-      forwardedFor?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip") ||
-      "anonymous";
+    const clientIp = getClientIp(req);
 
-    if (isRateLimited(clientIp)) {
+    if (!(await checkDistributedRateLimit("hob-chat-ip", clientIp, 20, 60_000))) {
       return NextResponse.json(
         {
           error:

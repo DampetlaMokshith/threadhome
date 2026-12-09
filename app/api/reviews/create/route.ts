@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { createClient as createSanityClient } from '@sanity/client'
 import { createClient as createSupabaseServerClient, getServerSupabaseClient } from '@/lib/supabase/server'
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 const MAX_IMAGES = 5
@@ -62,6 +63,13 @@ async function uploadImageToSanity(image: File) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!checkRateLimit('reviews-create-ip', getClientIp(request), 12)) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please wait a moment before submitting another review.' },
+      { status: 429 }
+    )
+  }
+
   try {
     // ─── Step 1: Auth — verify session server-side ────────────────────────────
     // Email is read from the verified Supabase session cookie.

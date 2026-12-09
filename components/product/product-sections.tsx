@@ -33,9 +33,8 @@ import { Book } from '@/components/support/book'
 import { WriteReviewDialog } from './write-review-dialog'
 import { Button } from '@/components/ui/button'
 import { TextMorph } from '@/components/ui/text-morph'
-import { createClient } from '@/lib/supabase/client'
+import { useWishlist } from '@/components/wishlist/wishlist-context'
 import { toast } from 'sonner'
-import type { User } from '@supabase/supabase-js'
 
 interface ProductData {
   _id: string
@@ -211,7 +210,8 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
   const initialTab = hasFeatures ? 'features' : hasSpecs ? 'specs' : 'reviews'
   const [activeTab, setActiveTab] = useState(initialTab)
   const [writeReviewOpen, setWriteReviewOpen] = useState(false)
-  const [user, setUser] = useState<User | null>(null)
+  const { user } = useWishlist()
+  const [ownedReviewIds, setOwnedReviewIds] = useState<Set<string>>(() => new Set())
   const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [reviewToDelete, setReviewToDelete] = useState<string | null>(null)
@@ -219,7 +219,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
   const activeTabRef = useRef(activeTab)
   const isClickScrollingRef = useRef(false)
   const clickScrollTimeoutRef = useRef<NodeJS.Timeout | null>(null)
-  const supabase = createClient()
 
   const setActiveTabIfChanged = useCallback((tabId: string) => {
     if (activeTabRef.current !== tabId) {
@@ -228,28 +227,27 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
     }
   }, [])
 
-  // Check for user session and sync server-computed review ownership when auth state changes
+  // Fetch user's own review IDs client-side only when signed in (preserves PDP Edge ISR)
   useEffect(() => {
-    let currentUserId: string | null = null
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      currentUserId = user?.id ?? null
-      setUser(user)
+    let active = true
+    if (!user?.id) {
+      setOwnedReviewIds(new Set())
+      return
     }
-    getUser()
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      const nextUserId = session?.user?.id ?? null
-      setUser(session?.user ?? null)
-      if (nextUserId !== currentUserId) {
-        currentUserId = nextUserId
-        router.refresh()
-      }
-    })
+    fetch(`/api/reviews/ownership?productId=${encodeURIComponent(product._id)}`)
+      .then((res) => (res.ok ? res.json() : { ownedReviewIds: [] }))
+      .then((data: { ownedReviewIds?: string[] }) => {
+        if (active && Array.isArray(data.ownedReviewIds)) {
+          setOwnedReviewIds(new Set(data.ownedReviewIds))
+        }
+      })
+      .catch(() => {})
 
-    return () => subscription.unsubscribe()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    return () => {
+      active = false
+    }
+  }, [user?.id, product._id, product.reviews?.length])
 
   const handleWriteReview = () => {
     if (!user) {
@@ -265,7 +263,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
 
     // Check if user has already reviewed this product (computed server-side without exposing emails)
     const hasReviewed = product.reviews && product.reviews.some(
-      review => review.isOwner
+      review => review.isOwner || ownedReviewIds.has(review._id)
     )
 
     if (hasReviewed) {
@@ -313,6 +311,11 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
       }
 
       toast.success('Review removed successfully')
+      setOwnedReviewIds((prev) => {
+        const next = new Set(prev)
+        next.delete(reviewToDelete)
+        return next
+      })
       router.refresh()
     } catch (error) {
       console.error('Error deleting review:', error)
@@ -704,7 +707,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                       )}
 
                       {/* Delete Button - Icon Only (server-computed ownership, no email exposed) */}
-                      {user && review.isOwner && (
+                      {user && (review.isOwner || ownedReviewIds.has(review._id)) && (
                         <div className="mt-auto pt-2 flex justify-end">
                           <Button
                             variant="ghost"

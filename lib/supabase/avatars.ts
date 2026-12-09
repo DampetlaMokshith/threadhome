@@ -67,11 +67,17 @@ export async function getAvatarsByEmails(
       )
     }
 
-    // Fallback: scan Supabase Auth users for OAuth accounts that have not triggered a `public.users` row yet
+    // Fallback: bounded scan of Supabase Auth users with timeout so slow auth calls never stall ISR
     let page = 1
     const perPage = 200
-    while (missing.size > 0 && page <= 10) {
-      const { data, error } = await supabase.auth.admin.listUsers({ page, perPage })
+    const fallbackDeadline = Date.now() + 2000
+    while (missing.size > 0 && page <= 3 && Date.now() < fallbackDeadline) {
+      const { data, error } = await Promise.race([
+        supabase.auth.admin.listUsers({ page, perPage }),
+        new Promise<{ data: null; error: Error }>((resolve) =>
+          setTimeout(() => resolve({ data: null, error: new Error('Avatar lookup timeout') }), 1500)
+        ),
+      ])
       if (error || !data?.users?.length) break
 
       for (const user of data.users) {

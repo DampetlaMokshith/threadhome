@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
@@ -85,6 +85,8 @@ export function ProductActions({
   const [cartItemQuantity, setCartItemQuantity] = useState<number>(0)
   const [isInWishlist, setIsInWishlist] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const quantitySeqRef = useRef(0)
+  const wishlistBusyRef = useRef(false)
 
   const selectedVariant = variants.find((v) => v.gid === selectedVariantId)
   const activeVariantId = selectedVariant?.gid || variantId || ''
@@ -97,17 +99,22 @@ export function ProductActions({
 
   // Check wishlist and cart status on mount & updates
   useEffect(() => {
+    let active = true
     const checkStatus = async () => {
       if (!productId) return
       try {
         const supabase = createClient()
-        const { data: { user } } = await supabase.auth.getUser()
+        const { data: { session } } = await supabase.auth.getSession()
+        if (!active) return
 
-        if (user) {
-          const inWishlist = await checkIsInWishlist(productId)
+        if (session?.user) {
+          const [inWishlist, items] = await Promise.all([
+            checkIsInWishlist(productId),
+            getCartItems(),
+          ])
+          if (!active) return
           setIsInWishlist(inWishlist)
 
-          const items = await getCartItems()
           const found = items.find(
             (i) =>
               i.product_id === productId &&
@@ -141,11 +148,14 @@ export function ProductActions({
     window.addEventListener('wishlistUpdated', handleUpdate)
 
     const supabase = createClient()
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      checkStatus()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        checkStatus()
+      }
     })
 
     return () => {
+      active = false
       window.removeEventListener('cartUpdated', handleUpdate)
       window.removeEventListener('wishlistUpdated', handleUpdate)
       subscription.unsubscribe()
@@ -160,12 +170,15 @@ export function ProductActions({
   const handleQuantityChange = async (newVal: number) => {
     setQuantity(newVal)
 
-    // If product variant is already in cart, instantly update Supabase & dispatch cart update
+    // If product variant is already in cart, update Supabase with last-write-wins sequence guard
     if (isInCart && productId) {
+      const seq = ++quantitySeqRef.current
       setCartItemQuantity(newVal)
       try {
         await updateCartItemQuantity(productId, newVal, activeVariantId || undefined)
-        window.dispatchEvent(new Event('cartUpdated'))
+        if (seq === quantitySeqRef.current) {
+          window.dispatchEvent(new Event('cartUpdated'))
+        }
       } catch (error) {
         if (process.env.NODE_ENV === 'development') console.error('Error updating cart quantity:', error)
         toast.error('Failed to update cart quantity')
@@ -174,6 +187,8 @@ export function ProductActions({
   }
 
   const handleAddToCart = async (): Promise<boolean> => {
+    if (isLoading) return false
+
     if (!activeIsAvailable) {
       toast.error('This product is currently out of stock')
       return false
@@ -185,9 +200,9 @@ export function ProductActions({
     }
 
     const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { session } } = await supabase.auth.getSession()
 
-    if (!user) {
+    if (!session?.user) {
       toast.error('Please log in', {
         description: 'You need to be logged in to add items to cart',
         action: {
@@ -208,6 +223,8 @@ export function ProductActions({
         productId,
         title: productTitle,
         target: 'cart',
+        sourceElement: mainImgEl,
+        objectFit: 'contain',
       })
     }
 
@@ -247,6 +264,7 @@ export function ProductActions({
       toast.error(errorMessage)
       return false
     } finally {
+      wishlistBusyRef.current = false
       setIsLoading(false)
     }
   }
@@ -256,12 +274,12 @@ export function ProductActions({
   }
 
   const handleWishlist = async () => {
-    if (!productId || !productHandle) return
+    if (!productId || !productHandle || wishlistBusyRef.current) return
 
     const supabase = createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { session } } = await supabase.auth.getSession()
 
-    if (!user) {
+    if (!session?.user) {
       toast.error('Please log in', {
         description: 'You need to be logged in to add items to your wishlist',
         action: {
@@ -271,6 +289,8 @@ export function ProductActions({
       })
       return
     }
+
+    wishlistBusyRef.current = true
 
     if (!isInWishlist) {
       const mainImgEl = document.querySelector('[data-product-main-image="true"]')
@@ -282,6 +302,8 @@ export function ProductActions({
           productId,
           title: productTitle,
           target: 'wishlist',
+          sourceElement: mainImgEl,
+          objectFit: 'contain',
         })
       }
     }
@@ -323,6 +345,7 @@ export function ProductActions({
       const errorMessage = error instanceof Error ? error.message : 'Failed to update wishlist'
       toast.error(errorMessage)
     } finally {
+      wishlistBusyRef.current = false
       setIsLoading(false)
     }
   }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
-import { motion } from "motion/react";
+import { motion } from "framer-motion";
 
 const VIDEO_SOURCES = [
   "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm",

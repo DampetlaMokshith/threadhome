@@ -48,8 +48,12 @@ export default function ProductCard({
   const { user, isLoaded, isInWishlist: isInContextWishlist, setWishlisted } = useWishlist()
   const { triggerFlight } = useWishlistFlight()
   const imageContainerRef = useRef<HTMLDivElement>(null)
+  const wishlistBusyRef = useRef(false)
+  const cartBusyRef = useRef(false)
   const [imageLoading, setImageLoading] = useState(!priority)
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
+  const [isWishlistPending, setIsWishlistPending] = useState(false)
+  const [isCartPending, setIsCartPending] = useState(false)
 
   const isWishlisted = onToggleWishlist ? isInWishlist : isInContextWishlist(product._id)
 
@@ -91,12 +95,14 @@ export default function ProductCard({
       return
     }
 
+    if (wishlistBusyRef.current) return
+
     // Check if user is logged in (reuse shared context user when loaded)
     let activeUser = user
     if (!activeUser && !isLoaded) {
       const supabase = createClient()
-      const { data } = await supabase.auth.getUser()
-      activeUser = data.user
+      const { data } = await supabase.auth.getSession()
+      activeUser = data.session?.user ?? null
     }
 
     if (!activeUser) {
@@ -124,11 +130,15 @@ export default function ProductCard({
         imageUrl: store.previewImageUrl || '/placeholder.png',
         productId: product._id,
         title: product.title,
+        sourceElement: imageContainerRef.current,
+        objectFit: 'cover',
       })
     }
 
     // Optimistically update shared wishlist context
     setWishlisted(product._id, true)
+    wishlistBusyRef.current = true
+    setIsWishlistPending(true)
 
     // Add to wishlist directly in Supabase
     try {
@@ -156,16 +166,22 @@ export default function ProductCard({
       toast.error('Failed to add to wishlist', {
         description: errorMessage
       })
+    } finally {
+      wishlistBusyRef.current = false
+      setIsWishlistPending(false)
     }
   }
 
   const confirmRemoveFromWishlist = async () => {
+    if (wishlistBusyRef.current) return
+    wishlistBusyRef.current = true
+    setIsWishlistPending(true)
     try {
       let activeUser = user
       if (!activeUser && !isLoaded) {
         const supabase = createClient()
-        const { data } = await supabase.auth.getUser()
-        activeUser = data.user
+        const { data } = await supabase.auth.getSession()
+        activeUser = data.session?.user ?? null
       }
 
       if (activeUser) {
@@ -192,6 +208,8 @@ export default function ProductCard({
       if (process.env.NODE_ENV === 'development') console.error('Error removing from wishlist:', error)
       toast.error('Failed to remove from wishlist')
     } finally {
+      wishlistBusyRef.current = false
+      setIsWishlistPending(false)
       setConfirmDialogOpen(false)
     }
   }
@@ -205,6 +223,8 @@ export default function ProductCard({
     e.preventDefault()
     e.stopPropagation()
 
+    if (cartBusyRef.current) return
+
     if (!isAvailable) {
       toast.error('This product is currently out of stock')
       return
@@ -214,8 +234,8 @@ export default function ProductCard({
     let activeUser = user
     if (!activeUser && !isLoaded) {
       const supabase = createClient()
-      const { data } = await supabase.auth.getUser()
-      activeUser = data.user
+      const { data } = await supabase.auth.getSession()
+      activeUser = data.session?.user ?? null
     }
 
     if (!activeUser) {
@@ -245,9 +265,13 @@ export default function ProductCard({
         productId: product._id,
         title: product.title,
         target: 'cart',
+        sourceElement: imageContainerRef.current,
+        objectFit: 'cover',
       })
     }
 
+    cartBusyRef.current = true
+    setIsCartPending(true)
     try {
       await addToCart({
         product_id: product._id,
@@ -274,6 +298,9 @@ export default function ProductCard({
       if (process.env.NODE_ENV === 'development') console.error('❌ Error adding to cart:', error)
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       toast.error('Failed to add to cart', { description: errorMessage })
+    } finally {
+      cartBusyRef.current = false
+      setIsCartPending(false)
     }
   }
 
@@ -317,7 +344,9 @@ export default function ProductCard({
             <button
               type="button"
               onClick={handleWishlistClick}
-              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md hover:shadow-lg transition-all active:scale-90 cursor-pointer ${
+              disabled={isWishlistPending}
+              aria-busy={isWishlistPending}
+              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md hover:shadow-lg transition-all active:scale-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait ${
                 isWishlisted ? 'opacity-100' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100'
               }`}
               aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
@@ -346,7 +375,7 @@ export default function ProductCard({
                   imageLoading ? 'opacity-0' : 'opacity-100'
                 }`}
                 onLoad={() => setImageLoading(false)}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
                 priority={priority}
                 fetchPriority={priority ? 'high' : undefined}
                 loading={priority ? 'eager' : 'lazy'}
@@ -429,7 +458,8 @@ export default function ProductCard({
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  disabled={!isAvailable}
+                  disabled={!isAvailable || isCartPending}
+                  aria-busy={isCartPending}
                   className="bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer"
                   aria-label={`Add ${product.title} to cart`}
                 >

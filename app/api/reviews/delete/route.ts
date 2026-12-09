@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { revalidatePath } from 'next/cache'
 import { createClient as createSanityClient } from '@sanity/client'
 import { createClient as createSupabaseServerClient } from '@/lib/supabase/server'
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit'
 
 // ─── Sanity write client (server-only) ────────────────────────────────────────
 const sanityWriteClient = createSanityClient({
@@ -36,6 +37,13 @@ async function syncProductRatingStats(productContentId: string) {
 }
 
 export async function DELETE(request: NextRequest) {
+  if (!checkRateLimit('reviews-delete-ip', getClientIp(request), 20)) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please try again shortly.' },
+      { status: 429 }
+    )
+  }
+
   try {
     // ─── Step 1: Auth — verify session server-side ────────────────────────────
     // Email is read from the verified Supabase session cookie.

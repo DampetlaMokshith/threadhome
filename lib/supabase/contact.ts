@@ -15,23 +15,33 @@ export interface ContactSubmission {
  * Submit a contact form
  */
 export async function submitContactForm(data: Omit<ContactSubmission, 'id' | 'status' | 'created_at'>) {
-  const supabase = createClient()
+  const firstName = data.first_name?.trim().slice(0, 100) || ''
+  const lastName = data.last_name?.trim().slice(0, 100) || ''
+  const email = data.email?.trim().toLowerCase().slice(0, 255) || ''
+  const message = data.message?.trim().slice(0, 2000) || ''
 
-  const { data: submission, error } = await supabase
-    .from('contact_submissions')
-    .insert({
-      first_name: data.first_name,
-      last_name: data.last_name,
-      email: data.email,
+  if (!firstName || !lastName || !email || !message) {
+    throw new Error('All required fields must be filled in')
+  }
+
+  const response = await fetch('/api/contact', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      first_name: firstName,
+      last_name: lastName,
+      email,
       help_category: data.help_category,
-      message: data.message,
-      status: 'new'
-    })
-    .select()
-    .single()
+      message,
+    }),
+  })
 
-  if (error) throw error
-  return submission
+  const payload = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(typeof payload?.error === 'string' ? payload.error : 'Failed to submit inquiry')
+  }
+
+  return payload.submission as ContactSubmission
 }
 
 /**
@@ -40,9 +50,10 @@ export async function submitContactForm(data: Omit<ContactSubmission, 'id' | 'st
 export async function getUserSubmissions(): Promise<ContactSubmission[]> {
   const supabase = createClient()
   
-  const { data: { user }, error: userError } = await supabase.auth.getUser()
+  const { data: { session }, error: userError } = await supabase.auth.getSession()
+  const user = session?.user
   
-  if (userError || !user) {
+  if (userError || !user?.email) {
     return []
   }
 

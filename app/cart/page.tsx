@@ -90,23 +90,34 @@ function CheckoutSuccessHandler({
 }) {
   const searchParams = useSearchParams()
   const router = useRouter()
+  const handledRef = useRef(false)
 
   useEffect(() => {
     const fromCheckout = searchParams.get('from')
-    if (fromCheckout === 'checkout') {
-      // Clear cart in backend & update navbar count
-      fetch('/api/cart/clear', { method: 'POST' })
-        .then(() => {
-          window.dispatchEvent(new Event('cartUpdated'))
-        })
-        .catch(() => {})
+    if (fromCheckout === 'checkout' && !handledRef.current) {
+      handledRef.current = true
+      let cancelled = false
 
-      const timeoutId = setTimeout(() => {
-        setShowSuccessDialog(true)
-        router.replace('/cart', { scroll: false })
-      }, 500)
+      const finalizeCheckoutReturn = async () => {
+        try {
+          const res = await fetch('/api/cart/clear', { method: 'POST' })
+          if (res.ok) {
+            window.dispatchEvent(new Event('cartUpdated'))
+          }
+        } catch {
+          // Non-blocking: Shopify webhook also clears cart_items
+        }
+        if (!cancelled) {
+          setShowSuccessDialog(true)
+          router.replace('/cart', { scroll: false })
+        }
+      }
 
-      return () => clearTimeout(timeoutId)
+      const timeoutId = window.setTimeout(finalizeCheckoutReturn, 300)
+      return () => {
+        cancelled = true
+        window.clearTimeout(timeoutId)
+      }
     }
   }, [searchParams, router, setShowSuccessDialog])
 
@@ -257,6 +268,8 @@ export default function CartPage() {
   const router = useRouter()
   const summaryPaySourceRef = useRef<HTMLDivElement>(null)
   const checkoutRedirectTimerRef = useRef<number | null>(null)
+  const quantitySeqRef = useRef(0)
+  const removingRef = useRef(false)
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [itemToRemove, setItemToRemove] = useState<CartItem | null>(null)
@@ -381,10 +394,12 @@ export default function CartPage() {
     
     window.addEventListener('cartUpdated', handleCartUpdate)
 
-    // Listen for auth state changes to reload cart seamlessly
+    // Listen for auth state changes to reload cart only on actual sign-in/out
     const supabase = createClient()
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(() => {
-      loadCart()
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        loadCart()
+      }
     })
     
     return () => {
@@ -399,6 +414,7 @@ export default function CartPage() {
   const updateQuantity = async (productId: string, newQuantity: number, variantId?: string) => {
     if (newQuantity < 1) return
 
+    const seq = ++quantitySeqRef.current
     // Optimistic UI update for instant feedback
     const previousCart = cartItems
     const updatedCart = cartItems.map(item =>
@@ -408,13 +424,15 @@ export default function CartPage() {
 
     try {
       await updateCartItemQuantity(productId, newQuantity, variantId)
-      
-      // Dispatch event to update navbar badge
-      window.dispatchEvent(new Event('cartUpdated'))
+      if (seq === quantitySeqRef.current) {
+        window.dispatchEvent(new Event('cartUpdated'))
+      }
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('Error updating quantity:', error)
       toast.error('Failed to update quantity')
-      setCartItems(previousCart)
+      if (seq === quantitySeqRef.current) {
+        setCartItems(previousCart)
+      }
     }
   }
 
@@ -427,7 +445,8 @@ export default function CartPage() {
   }
 
   const confirmRemove = async () => {
-    if (!itemToRemove) return
+    if (!itemToRemove || removingRef.current) return
+    removingRef.current = true
 
     const backupItem = { ...itemToRemove }
     try {
@@ -478,6 +497,7 @@ export default function CartPage() {
       if (process.env.NODE_ENV === 'development') console.error('Error removing from cart:', error)
       toast.error('Failed to remove from cart')
     } finally {
+      removingRef.current = false
       setConfirmDialogOpen(false)
       setItemToRemove(null)
     }

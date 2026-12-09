@@ -7,7 +7,7 @@ import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { HeroCarousel } from '@/components/home/hero-carousel'
 import { ScratchToReveal } from '@/components/ui/scratch-to-reveal'
-import MarqueeReviews from '@/components/ui/marquee-reviews'
+import MarqueeReviews, { type MarqueeReviewCard } from '@/components/ui/marquee-reviews'
 import { ABOUT_FAQS } from '@/lib/store-faqs'
 import { toast } from 'sonner'
 
@@ -76,28 +76,53 @@ function formatRemaining(targetMs: number) {
   return { hours: pad(hours), minutes: pad(minutes), seconds: pad(seconds) }
 }
 
-interface HomeClientProps {
-  initialCategories: PromoCategory[]
-  initialCoupon: ActiveCoupon | null
-}
-
-export function HomeClient({ initialCategories, initialCoupon }: HomeClientProps) {
-  const categories = initialCategories.length > 0 ? initialCategories : DEFAULT_PROMO_CATEGORIES
-  const coupon = initialCoupon?.code ? initialCoupon : DEFAULT_COUPON
-
+function DealCountdown({ endDate }: { endDate?: string }) {
   const [timeLeft, setTimeLeft] = useState({ hours: '00', minutes: '00', seconds: '00' })
-  const [scratched, setScratched] = useState(false)
 
   useEffect(() => {
     const updateClock = () => {
-      const target = getCountdownTargetMs(coupon.endDate)
+      const target = getCountdownTargetMs(endDate)
       setTimeLeft(formatRemaining(target))
     }
 
     updateClock()
     const timer = setInterval(updateClock, 1000)
     return () => clearInterval(timer)
-  }, [coupon.endDate])
+  }, [endDate])
+
+  return (
+    <div className="flex items-center gap-3 mb-6" aria-live="off">
+      <div className="text-center">
+        <div className="type-h1 text-white tabular-nums">{timeLeft.hours}</div>
+        <div className="type-body-12 text-white/80 tracking-wider mt-1">HOURS</div>
+      </div>
+      <div className="text-3xl text-white font-medium">:</div>
+      <div className="text-center">
+        <div className="type-h1 text-white tabular-nums">{timeLeft.minutes}</div>
+        <div className="type-body-12 text-white/80 tracking-wider mt-1">MINS</div>
+      </div>
+      <div className="text-3xl text-white font-medium">:</div>
+      <div className="text-center">
+        <div className="type-h1 text-white tabular-nums">{timeLeft.seconds}</div>
+        <div className="type-body-12 text-white/80 tracking-wider mt-1">SECS</div>
+      </div>
+    </div>
+  )
+}
+
+interface HomeClientProps {
+  initialCategories: PromoCategory[]
+  initialCoupon: ActiveCoupon | null
+  initialReviews?: MarqueeReviewCard[]
+}
+
+export function HomeClient({ initialCategories, initialCoupon, initialReviews = [] }: HomeClientProps) {
+  const marqueeRow1 = initialReviews.length >= 4 ? initialReviews : undefined
+  const marqueeRow2 = initialReviews.length >= 4 ? [...initialReviews].reverse() : undefined
+  const categories = initialCategories.length > 0 ? initialCategories : DEFAULT_PROMO_CATEGORIES
+  const coupon = initialCoupon?.code ? initialCoupon : DEFAULT_COUPON
+
+  const [scratched, setScratched] = useState(false)
 
   const promoCode = coupon.code || 'NEWYEAR26'
   const offerHeadline =
@@ -160,22 +185,7 @@ export function HomeClient({ initialCategories, initialCoupon }: HomeClientProps
                 <div className="animate-fade-in-left">
                   <div>
                     {/* Live Flash Deal Countdown Timer */}
-                    <div className="flex items-center gap-3 mb-6" aria-live="off">
-                      <div className="text-center">
-                        <div className="type-h1 text-white tabular-nums">{timeLeft.hours}</div>
-                        <div className="type-body-12 text-white/80 tracking-wider mt-1">HOURS</div>
-                      </div>
-                      <div className="text-3xl text-white font-medium">:</div>
-                      <div className="text-center">
-                        <div className="type-h1 text-white tabular-nums">{timeLeft.minutes}</div>
-                        <div className="type-body-12 text-white/80 tracking-wider mt-1">MINS</div>
-                      </div>
-                      <div className="text-3xl text-white font-medium">:</div>
-                      <div className="text-center">
-                        <div className="type-h1 text-white tabular-nums">{timeLeft.seconds}</div>
-                        <div className="type-body-12 text-white/80 tracking-wider mt-1">SECS</div>
-                      </div>
-                    </div>
+                    <DealCountdown endDate={coupon.endDate} />
 
                     <p className="type-large-body text-white mb-6 font-normal">
                       Limited-time savings on flagship refrigerators, smart TVs, and washing machines with free insured delivery across India.
@@ -257,7 +267,7 @@ export function HomeClient({ initialCategories, initialCoupon }: HomeClientProps
               Join thousands of happy customers who love shopping with ThreadHome
             </p>
           </div>
-          <MarqueeReviews />
+          <MarqueeReviews row1={marqueeRow1} row2={marqueeRow2} />
         </section>
 
         {/* AEO / GEO Answer-First Buyer & Service Highlights */}
