@@ -6,6 +6,7 @@ import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import { TextMorph } from '@/components/ui/text-morph'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import {
@@ -143,6 +144,7 @@ function parseUserNames(
 
 export function SettingsClient() {
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile')
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const mobileTabsRef = useRef<HTMLDivElement | null>(null)
   const [mobileTabEdges, setMobileTabEdges] = useState({ canScrollLeft: false, canScrollRight: false })
 
@@ -168,7 +170,7 @@ export function SettingsClient() {
     updateMobileTabEdges()
     window.addEventListener('resize', updateMobileTabEdges)
     return () => window.removeEventListener('resize', updateMobileTabEdges)
-  }, [])
+  }, [isAuthenticated])
 
   const handleSelectSection = (id: SettingsSectionId) => {
     setActiveSection(id)
@@ -181,7 +183,6 @@ export function SettingsClient() {
     window.history.replaceState(null, '', url.toString())
     window.scrollTo({ top: 0, behavior: 'instant' })
   }
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const [userEmail, setUserEmail] = useState('member@threadhome.in')
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
   const [memberSince, setMemberSince] = useState('2025')
@@ -302,6 +303,26 @@ export function SettingsClient() {
   const activeNav =
     SETTINGS_NAV.find((item) => item.id === activeSection) || SETTINGS_NAV[0]
 
+  if (isAuthenticated === null) {
+    return (
+      <div className="min-h-screen bg-white font-switzer">
+        <Navbar />
+        <div className="pt-8 sm:pt-10 pb-12">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="animate-pulse">
+              <div className="h-8 bg-gray-200 rounded-[10px] w-1/4 mb-8"></div>
+              <div className="space-y-4">
+                {[...Array(3)].map((_, i) => (
+                  <div key={i} className="h-24 bg-gray-100 rounded-[10px]"></div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-white font-switzer">
       <Navbar />
@@ -354,23 +375,25 @@ export function SettingsClient() {
               </div>
             </div>
 
-            {/* Non-blocking sign-in notice when viewing logged out */}
-            {isAuthenticated === false && (
-              <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-gray-200/80 bg-[#f5f3f0]/75 px-4 py-3 sm:px-5">
-                <p className="text-xs sm:text-sm text-neutral-700">
-                  Previewing ThreadHome Settings layout. Sign in to sync with your member profile and orders.
-                </p>
-                <Button
-                  asChild
-                  size="sm"
-                  className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-4 h-8 text-xs shrink-0 cursor-pointer"
-                >
-                  <Link href={getLoginUrl('/settings')}>Login</Link>
-                </Button>
-              </div>
-            )}
           </div>
 
+          {!isAuthenticated ? (
+            /* Not Authenticated State matching /orders, /wishlist, and /cart */
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.25 }}
+            >
+              <EmptyState
+                icon={UserIcon}
+                titlePrimary="Sign in"
+                titleMuted="to view your settings"
+                description="Sign in to your account to manage your profile, delivery addresses, payments, and preferences."
+                action={{ label: 'Login', href: getLoginUrl('/settings') }}
+              />
+            </motion.div>
+          ) : (
+            <>
           {/* Mobile / Tablet Horizontal Category Tabs (< lg) */}
           <div className="lg:hidden mb-6 -mx-4 relative">
             <div
@@ -450,7 +473,7 @@ export function SettingsClient() {
                     <TextMorph>{displayName}</TextMorph>
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
-                    <TextMorph>{userEmail}</TextMorph>
+                    {userEmail}
                   </p>
                 </div>
               </div>
@@ -588,6 +611,8 @@ export function SettingsClient() {
               )}
             </motion.div>
           </div>
+            </>
+          )}
         </div>
       </motion.main>
 

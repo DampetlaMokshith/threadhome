@@ -5,6 +5,8 @@ import { PackageIcon, Search01Icon } from '@hugeicons/core-free-icons'
 import { client } from '@/sanity/lib/client'
 import { getAllProductsQuery, searchProductsQuery } from '@/sanity/lib/queries'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
+import { TextMorph } from '@/components/ui/text-morph'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
@@ -82,24 +84,19 @@ export default async function SearchPage({
 
           {query && (
             <p className="type-small-body text-gray-500 mt-3 tabular-nums">
-              {`${products.length} ${products.length === 1 ? 'result' : 'results'} found`}
+              <TextMorph>{products.length}</TextMorph> {products.length === 1 ? 'result' : 'results'} found
             </p>
           )}
         </div>
 
         {products.length === 0 ? (
-          <div className="text-center py-16">
-            <HugeiconsIcon icon={PackageIcon} className="mx-auto h-20 w-20 text-gray-300 mb-4" />
-            <h2 className="type-title text-foreground mb-2">
-              No matching products found
-            </h2>
-            <p className="type-body text-gray-600 mb-6">
-              Try a different keyword or browse all appliances.
-            </p>
-            <Button asChild variant="outline">
-              <Link href="/products">Browse All Products</Link>
-            </Button>
-          </div>
+          <EmptyState
+            icon={Search01Icon}
+            titlePrimary="No matching products"
+            titleMuted="found"
+            description="Try a different keyword or browse all appliances."
+            action={{ label: 'Browse All Products', href: '/products' }}
+          />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5 lg:gap-6">
             {products.map((product) => (

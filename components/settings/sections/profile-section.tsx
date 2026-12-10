@@ -91,7 +91,7 @@ export function ProfileSection({
                 </p>
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#f5f3f0] text-neutral-700 border border-black/[0.04]">
                   <span>Since</span>
-                  <TextMorph>{memberSince}</TextMorph>
+                  <span>{memberSince}</span>
                 </span>
               </div>
               <div className="flex items-center gap-1.5 text-sm text-muted-foreground truncate">

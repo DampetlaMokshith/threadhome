@@ -12,6 +12,7 @@ import {
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ChevronDownIcon, PackageIcon } from '@hugeicons/core-free-icons'
 import { TextMorph } from '@/components/ui/text-morph'
+import { EmptyState } from '@/components/ui/empty-state'
 
 type SortOption = 'default' | 'newest' | 'price-low' | 'price-high' | 'rating'
 
@@ -76,17 +77,12 @@ export function ProductsClient({ initialProducts }: { initialProducts: Product[]
         <Navbar />
         <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-12 w-full">
           <h1 className="type-h2 text-foreground mb-6">All Products</h1>
-          <div className="text-center py-20">
-            <div className="max-w-md mx-auto">
-              <HugeiconsIcon icon={PackageIcon} className="mx-auto h-16 w-16 text-gray-300 mb-4" />
-              <h2 className="type-title text-foreground mb-2">
-                No Products Yet
-              </h2>
-              <p className="type-body text-gray-600">
-                Products will appear here once they are added to your catalog.
-              </p>
-            </div>
-          </div>
+          <EmptyState
+            icon={PackageIcon}
+            titlePrimary="No Products"
+            titleMuted="Yet"
+            description="Products will appear here once they are added to your catalog."
+          />
         </main>
         <Footer />
       </div>

@@ -1,9 +1,11 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
-import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
+import { TextMorph } from '@/components/ui/text-morph'
+import { Alert02Icon } from '@hugeicons/core-free-icons'
 
 export default function Error({
   error,
@@ -12,21 +14,32 @@ export default function Error({
   error: Error & { digest?: string }
   reset: () => void
 }) {
+  const [isRetrying, setIsRetrying] = useState(false)
+
   useEffect(() => {
     console.error('App Error:', error)
+    setIsRetrying(false)
   }, [error])
+
+  const handleRetry = () => {
+    setIsRetrying(true)
+    reset()
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <Navbar />
-      <main className="flex-1 flex flex-col items-center justify-center px-4 py-16 text-center">
-        <h1 className="type-title text-foreground mb-4">Something went wrong</h1>
-        <p className="type-body text-gray-600 max-w-md mb-6">
-          An unexpected error occurred. Please try again.
-        </p>
-        <Button onClick={() => reset()} className="type-link font-medium">
-          Try Again
-        </Button>
+      <main className="flex-1 flex flex-col items-center justify-center px-4 py-12">
+        <EmptyState
+          icon={Alert02Icon}
+          titlePrimary="Something"
+          titleMuted="went wrong"
+          description="An unexpected error occurred. Please try again."
+          action={{
+            label: <TextMorph>{isRetrying ? 'Retrying...' : 'Try Again'}</TextMorph>,
+            onClick: handleRetry,
+          }}
+        />
       </main>
       <Footer />
     </div>

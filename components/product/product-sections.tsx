@@ -119,6 +119,9 @@ function ReviewerAvatar({
   verifiedPurchase?: boolean
 }) {
   const [imgFailed, setImgFailed] = useState(false)
+  useEffect(() => {
+    setImgFailed(false)
+  }, [avatarUrl])
   const initials = useMemo(() => {
     const parts = name.trim().split(/\s+/).filter(Boolean)
     if (parts.length === 0) return '?'
@@ -134,8 +137,8 @@ function ReviewerAvatar({
           alt={name}
           fill
           sizes="36px"
+          referrerPolicy="no-referrer"
           className="object-cover"
-          unoptimized
           onError={() => setImgFailed(true)}
         />
       </div>

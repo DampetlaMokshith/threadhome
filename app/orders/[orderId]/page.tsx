@@ -15,6 +15,8 @@ import {
   CreditCard as CreditCardIcon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
+import { TextMorph } from '@/components/ui/text-morph'
 import { Separator } from '@/components/ui/separator'
 import { CreditCardGlass } from '@/components/ui/credit-card-glass'
 import { OrderStatusTimeline } from '@/components/orders/order-status-timeline'
@@ -88,6 +90,35 @@ const statusColorStyles: Record<string, { bg: string; text: string; border: stri
   gray: { bg: 'bg-neutral-50', text: 'text-neutral-700', border: 'border-neutral-200/60', dot: 'bg-neutral-400' },
 }
 
+function OrderItemThumbnail({
+  imageUrl,
+  alt,
+}: {
+  imageUrl?: string | null
+  alt: string
+}) {
+  const [imgFailed, setImgFailed] = useState(false)
+
+  useEffect(() => {
+    setImgFailed(false)
+  }, [imageUrl])
+
+  if (!imageUrl || imgFailed) {
+    return <HugeiconsIcon icon={PackageIcon} className="h-7 w-7 text-gray-300" />
+  }
+
+  return (
+    <Image
+      src={imageUrl}
+      alt={alt}
+      fill
+      sizes="72px"
+      className="object-contain p-1"
+      onError={() => setImgFailed(true)}
+    />
+  )
+}
+
 export default function OrderDetailPage({ params }: { params: Promise<{ orderId: string }> }) {
   const resolvedParams = use(params)
   const [order, setOrder] = useState<Order | null>(null)
@@ -145,21 +176,17 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
         <Navbar />
         <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center py-20 bg-neutral-50/50 rounded-2xl border border-gray-100">
-              <HugeiconsIcon icon={PackageIcon} className="mx-auto h-20 w-20 text-gray-300 mb-5 stroke-[1.5]" />
-              <h2 className="type-title font-medium text-foreground tracking-tight mb-2">
-                Order not found
-              </h2>
-              <p className="type-body text-muted-foreground mb-6 max-w-sm mx-auto">
-                This order doesn&apos;t exist or you don&apos;t have permission to view it.
-              </p>
-              <Link href="/orders">
-                <Button variant="outline" className="rounded-[10px]">
-                  <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
-                  Back to Orders
-                </Button>
-              </Link>
-            </div>
+            <EmptyState
+              icon={PackageIcon}
+              titlePrimary="Order"
+              titleMuted="not found"
+              description="This order doesn't exist or you don't have permission to view it."
+              action={{
+                label: 'Back to Orders',
+                href: '/orders',
+                icon: ArrowLeft01Icon,
+              }}
+            />
           </div>
         </div>
       </div>
@@ -214,7 +241,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                   )}
                 >
                   <span className={cn("size-1.5 rounded-full", payStyle.dot)} />
-                  {paymentStatus.label}
+                  <TextMorph>{paymentStatus.label}</TextMorph>
                 </span>
                 <span
                   className={cn(
@@ -225,7 +252,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                   )}
                 >
                   <span className={cn("size-1.5 rounded-full", fulfillStyle.dot)} />
-                  {fulfillmentStatus.label}
+                  <TextMorph>{fulfillmentStatus.label}</TextMorph>
                 </span>
               </div>
             </div>
@@ -302,17 +329,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                     <div key={item.id} className="flex gap-4 pb-4 border-b border-gray-100 last:border-0 last:pb-0 items-center">
                       {/* Product Image */}
                       <div className="w-18 h-18 bg-neutral-50 rounded-lg border border-gray-100 flex-shrink-0 relative overflow-hidden flex items-center justify-center">
-                        {item.image_url ? (
-                          <Image
-                            src={item.image_url}
-                            alt={item.product_title}
-                            fill
-                            className="object-contain p-1"
-                            unoptimized
-                          />
-                        ) : (
-                          <HugeiconsIcon icon={PackageIcon} className="h-7 w-7 text-gray-300" />
-                        )}
+                        <OrderItemThumbnail imageUrl={item.image_url} alt={item.product_title} />
                       </div>
                       
                       {/* Product Details */}
@@ -447,7 +464,9 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
 
                   <div className="flex justify-between type-small-body font-medium text-foreground pt-1">
                     <span>Total</span>
-                    <span className="tabular-nums text-base">{formatCurrency(order.total_amount, order.currency)}</span>
+                    <span className="tabular-nums text-base">
+                      <TextMorph>{formatCurrency(order.total_amount, order.currency)}</TextMorph>
+                    </span>
                   </div>
                 </div>
 

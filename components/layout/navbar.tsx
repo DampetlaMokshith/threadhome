@@ -78,6 +78,7 @@ export default function Navbar() {
   const [impactKey, setImpactKey] = useState(0)
   const [cartImpact, setCartImpact] = useState(false)
   const [cartImpactKey, setCartImpactKey] = useState(0)
+  const [avatarLoadError, setAvatarLoadError] = useState(false)
 
   const {
     user,
@@ -177,6 +178,12 @@ export default function Navbar() {
     }
     return null
   }
+
+  const userAvatarUrl = getUserAvatar()
+
+  useEffect(() => {
+    setAvatarLoadError(false)
+  }, [userAvatarUrl])
 
   const handleSignOut = async () => {
     try {
@@ -362,11 +369,11 @@ export default function Navbar() {
           {/* Desktop Divider between navigation links and actions */}
           <div className="hidden lg:block h-4 w-px bg-black/[0.08] mx-0.5" />
 
-          {/* Mobile Navigation Dropdown (< lg): same floating VibrantDropdown as Profile Circle */}
+          {/* Mobile Navigation Dropdown (< lg): 2-column menu (Products/Brands/Categories | About Us/My Orders/Settings) */}
           <VibrantDropdown
             isOpen={mobileMenuOpen}
             onOpenChange={setMobileMenuOpen}
-            width={180}
+            width={264}
             align="end"
             buttonWidth={32}
             buttonHeight={32}
@@ -388,17 +395,66 @@ export default function Navbar() {
               </span>
             }
           >
-            {navigationLinks.map((link) => (
-              <VibrantDropdownItem
-                key={link.href}
-                href={link.href}
-                active={pathname === link.href}
-                fontWeight="normal"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {link.label}
-              </VibrantDropdownItem>
-            ))}
+            <div className="grid grid-cols-2 gap-1">
+              <div className="flex flex-col">
+                <VibrantDropdownItem
+                  href="/products"
+                  active={pathname === '/products'}
+                  fontWeight="normal"
+                  className="justify-start gap-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Products
+                </VibrantDropdownItem>
+                <VibrantDropdownItem
+                  href="/brands"
+                  active={pathname === '/brands'}
+                  fontWeight="normal"
+                  className="justify-start gap-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Brands
+                </VibrantDropdownItem>
+                <VibrantDropdownItem
+                  href="/categories"
+                  active={pathname === '/categories'}
+                  fontWeight="normal"
+                  className="justify-start gap-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Categories
+                </VibrantDropdownItem>
+              </div>
+              <div className="flex flex-col">
+                <VibrantDropdownItem
+                  href="/about"
+                  active={pathname === '/about'}
+                  fontWeight="normal"
+                  className="justify-start gap-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  About Us
+                </VibrantDropdownItem>
+                <VibrantDropdownItem
+                  href="/orders"
+                  active={pathname === '/orders' || pathname?.startsWith('/orders/')}
+                  fontWeight="normal"
+                  className="justify-start gap-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  My Orders
+                </VibrantDropdownItem>
+                <VibrantDropdownItem
+                  href="/settings"
+                  active={pathname === '/settings' || pathname?.startsWith('/settings/')}
+                  fontWeight="normal"
+                  className="justify-start gap-2"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Settings
+                </VibrantDropdownItem>
+              </div>
+            </div>
           </VibrantDropdown>
 
           {/* Auth: Single Login button when signed out, Profile Dropdown when signed in */}
@@ -425,6 +481,7 @@ export default function Navbar() {
                 panelRadius={14}
                 gap={8}
                 layerZIndex={60}
+                hideClosedBackdrop
                 className="lg:ml-1.5"
                 trigger={
                   <span
@@ -432,15 +489,17 @@ export default function Navbar() {
                     aria-label="User account and menu"
                   >
                     {/* Standalone circular profile avatar (no white background wrapper) */}
-                    <span className="size-8 rounded-full overflow-hidden shadow-xs border border-black/[0.06] bg-white flex items-center justify-center">
-                      {getUserAvatar() ? (
+                    <span className="size-8 rounded-full overflow-hidden flex items-center justify-center">
+                      {userAvatarUrl && !avatarLoadError ? (
                         <Image
-                          src={getUserAvatar()!}
+                          src={userAvatarUrl}
                           alt="Profile"
                           width={32}
                           height={32}
+                          sizes="32px"
+                          referrerPolicy="no-referrer"
+                          onError={() => setAvatarLoadError(true)}
                           className="size-full object-cover rounded-full"
-                          unoptimized
                         />
                       ) : (
                         <span className="size-full rounded-full bg-black text-white flex items-center justify-center text-sm font-medium">
@@ -468,25 +527,27 @@ export default function Navbar() {
               >
                 <VibrantDropdownHeader
                   label="Signed in as"
-                  value={<TextMorph>{user.email}</TextMorph>}
+                  value={user.email}
                 />
-                <VibrantDropdownItem
-                  href="/orders"
-                  active={pathname === '/orders'}
-                  fontWeight="normal"
-                  onClick={() => setDropdownOpen(false)}
-                >
-                  My Orders
-                </VibrantDropdownItem>
-                <VibrantDropdownItem
-                  href="/settings"
-                  active={pathname === '/settings' || pathname?.startsWith('/settings/')}
-                  fontWeight="normal"
-                  onClick={() => setDropdownOpen(false)}
-                >
-                  Settings
-                </VibrantDropdownItem>
-                <VibrantDropdownSeparator />
+                <div className="hidden lg:block">
+                  <VibrantDropdownItem
+                    href="/orders"
+                    active={pathname === '/orders'}
+                    fontWeight="normal"
+                    onClick={() => setDropdownOpen(false)}
+                  >
+                    My Orders
+                  </VibrantDropdownItem>
+                  <VibrantDropdownItem
+                    href="/settings"
+                    active={pathname === '/settings' || pathname?.startsWith('/settings/')}
+                    fontWeight="normal"
+                    onClick={() => setDropdownOpen(false)}
+                  >
+                    Settings
+                  </VibrantDropdownItem>
+                  <VibrantDropdownSeparator />
+                </div>
                 <VibrantDropdownItem
                   variant="destructive"
                   fontWeight="normal"

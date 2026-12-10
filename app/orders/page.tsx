@@ -13,6 +13,7 @@ import {
   Grid02Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { TextMorph } from '@/components/ui/text-morph'
 import { createClient } from '@/lib/supabase/client'
@@ -170,49 +171,32 @@ export default function OrdersPage() {
           {!isAuthenticated ? (
             /* Not Authenticated State */
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3 }}
-              className="text-center py-20 bg-neutral-50/50 rounded-2xl border border-gray-100"
+              transition={{ duration: 0.25 }}
             >
-              <div className="mb-5">
-                <HugeiconsIcon icon={PackageIcon} className="mx-auto h-16 w-16 text-gray-300 stroke-[1.5]" />
-              </div>
-              <h2 className="type-title font-medium text-foreground tracking-tight mb-2">
-                Please sign in to view your orders
-              </h2>
-              <p className="type-body text-muted-foreground max-w-sm mx-auto mb-6">
-                Sign in to your account to review purchase history and track active orders.
-              </p>
-              <Button
-                asChild
-                className="rounded-xl bg-black text-white hover:bg-neutral-800 px-6 py-2.5 font-medium cursor-pointer transition-all active:scale-[0.99]"
-              >
-                <Link href={getLoginUrl('/orders')}>Login</Link>
-              </Button>
+              <EmptyState
+                icon={PackageIcon}
+                titlePrimary="Sign in"
+                titleMuted="to view your orders"
+                description="Sign in to your account to review purchase history and track active orders."
+                action={{ label: 'Login', href: getLoginUrl('/orders') }}
+              />
             </motion.div>
           ) : orders.length === 0 ? (
             /* Empty Orders State */
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3 }}
-              className="text-center py-20 bg-neutral-50/50 rounded-2xl border border-gray-100"
+              transition={{ duration: 0.25 }}
             >
-              <div className="mb-5">
-                <HugeiconsIcon icon={PackageIcon} className="mx-auto h-16 w-16 text-gray-300 stroke-[1.5]" />
-              </div>
-              <h2 className="type-title font-medium text-foreground tracking-tight mb-2">
-                No orders yet
-              </h2>
-              <p className="type-body text-muted-foreground mb-6 max-w-sm mx-auto">
-                Start shopping our curated home appliances and furniture to see your orders here.
-              </p>
-              <Link href="/products">
-                <Button className="bg-black text-white hover:bg-neutral-800 rounded-md">
-                  Start Shopping
-                </Button>
-              </Link>
+              <EmptyState
+                icon={PackageIcon}
+                titlePrimary="No orders"
+                titleMuted="yet"
+                description="Start shopping our curated home appliances and furniture to see your orders here."
+                action={{ label: 'Start Shopping', href: '/products' }}
+              />
             </motion.div>
           ) : (
             <>

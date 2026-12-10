@@ -741,7 +741,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
               >
                 {showAssistReply && isStreaming && !latestAssistantMessage?.content ? (
                   <p className="text-[15px] sm:text-[16px] text-neutral-500 font-normal animate-pulse">
-                    <TextMorph>Thinking...</TextMorph>
+                    Thinking...
                   </p>
                 ) : showAssistReply && latestAssistantMessage?.content ? (
                   <ScrollArea
@@ -763,7 +763,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                     </p>
                     {product?.price && (
                       <p className="text-xs text-neutral-400 font-medium tabular-nums">
-                        <TextMorph>₹{product.price.toLocaleString('en-IN')}</TextMorph>
+                        ₹{product.price.toLocaleString('en-IN')}
                       </p>
                     )}
                   </div>
@@ -809,7 +809,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                                 <div>{renderFormattedText(msg.content)}</div>
                               ) : isStreaming ? (
                                 <span className="text-xs text-neutral-400 animate-pulse">
-                                  <TextMorph>Thinking...</TextMorph>
+                                  Thinking...
                                 </span>
                               ) : (
                                 <span className="text-xs text-neutral-400 italic">Ready to help.</span>

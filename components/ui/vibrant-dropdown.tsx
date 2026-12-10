@@ -77,6 +77,8 @@ export interface VibrantDropdownProps {
   layerZIndex?: number
   /** Whether to close dropdown automatically on window scroll (default: false) */
   closeOnScroll?: boolean
+  /** Hide the white backing pill & shadow behind the trigger when closed */
+  hideClosedBackdrop?: boolean
 }
 
 export function VibrantDropdown({
@@ -97,6 +99,7 @@ export function VibrantDropdown({
   panelClassName,
   layerZIndex = 30,
   closeOnScroll = false,
+  hideClosedBackdrop = false,
 }: VibrantDropdownProps) {
   const [internalOpen, setInternalOpen] = useState(false)
   const isControlled = controlledOpen !== undefined
@@ -289,7 +292,13 @@ export function VibrantDropdown({
         )}
 
         {/* Multi-tier Drop Shadow Container */}
-        <div className="absolute inset-0 pointer-events-none" style={{ filter: VIBRANT_SHADOW }}>
+        <div
+          className={cn(
+            'absolute inset-0 pointer-events-none transition-opacity duration-150',
+            hideClosedBackdrop && !isOpen ? 'opacity-0' : 'opacity-100'
+          )}
+          style={{ filter: VIBRANT_SHADOW }}
+        >
           <div
             className="absolute inset-0"
             style={{ filter: gooStrength > 0 ? `url(#${filterId})` : undefined }}

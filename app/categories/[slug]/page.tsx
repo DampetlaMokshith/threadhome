@@ -17,6 +17,7 @@ import {
   serializeJsonLd,
 } from '@/lib/seo'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
@@ -189,20 +190,13 @@ export default async function CategoryDetailPage({
 
           {/* Products Grid */}
           {products.length === 0 ? (
-            <div className="text-center py-16">
-              <HugeiconsIcon icon={PackageIcon} className="mx-auto h-24 w-24 text-gray-300 mb-6" />
-              <h2 className="text-2xl font-medium text-gray-800 mb-2">
-                No products yet
-              </h2>
-              <p className="text-gray-600 mb-6">
-                Products in this category will appear here soon
-              </p>
-              <Link href="/products">
-                <Button variant="outline">
-                  Browse All Products
-                </Button>
-              </Link>
-            </div>
+            <EmptyState
+              icon={PackageIcon}
+              titlePrimary="No products"
+              titleMuted="yet"
+              description="Products in this category will appear here soon."
+              action={{ label: 'Browse All Products', href: '/products' }}
+            />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {products.map((product, index) => (

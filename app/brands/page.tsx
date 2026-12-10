@@ -16,6 +16,7 @@ import {
 } from '@/lib/seo'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
+import { EmptyState } from '@/components/ui/empty-state'
 
 interface Brand {
   _id: string
@@ -97,15 +98,12 @@ export default async function BrandsPage() {
 
           {/* Brands Grid */}
           {!brands || brands.length === 0 ? (
-            <div className="text-center py-16">
-              <HugeiconsIcon icon={PackageIcon} className="mx-auto h-24 w-24 text-gray-300 mb-6" />
-              <h2 className="type-title text-foreground mb-2">
-                No brands found
-              </h2>
-              <p className="text-gray-600">
-                Please check back later for brand updates
-              </p>
-            </div>
+            <EmptyState
+              icon={PackageIcon}
+              titlePrimary="No brands"
+              titleMuted="found"
+              description="Please check back later for brand updates."
+            />
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
               {brands.map((brand) => (

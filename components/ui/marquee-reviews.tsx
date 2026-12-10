@@ -60,11 +60,16 @@ const VerifyIcon = () => (
 );
 
 const Card = ({ card }: { card: MarqueeReviewCard }) => {
+  const [imgFailed, setImgFailed] = React.useState(false);
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [card.image]);
+
   const initial = card.name?.trim().charAt(0).toUpperCase() || "T";
   return (
     <div className="p-4 rounded-lg mx-4 shadow hover:shadow-lg transition-all duration-200 w-72 shrink-0 bg-white">
       <div className="flex gap-2">
-        {card.image ? (
+        {card.image && !imgFailed ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             className="size-11 rounded-full object-cover shrink-0"
@@ -74,6 +79,8 @@ const Card = ({ card }: { card: MarqueeReviewCard }) => {
             height={44}
             loading="lazy"
             decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
           />
         ) : (
           <div className="size-11 rounded-full bg-neutral-900 text-white flex items-center justify-center text-sm font-medium shrink-0">

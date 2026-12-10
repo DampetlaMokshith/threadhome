@@ -1,6 +1,6 @@
 'use client'
 
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { VerifiedIcon } from 'lucide-react'
 import { Switch } from '@/components/ui/switch'
@@ -205,23 +205,31 @@ export function MemberAvatar({
   size = 'md',
 }: MemberAvatarProps) {
   const isLarge = size === 'lg'
+  const [loadError, setLoadError] = useState(false)
+
+  useEffect(() => {
+    setLoadError(false)
+  }, [avatarUrl])
+
+  const showImage = Boolean(avatarUrl) && !loadError
 
   return (
     <div className={cn('relative shrink-0', isLarge ? 'size-16' : 'size-10')}>
       <div
         className={cn(
           'relative size-full rounded-full overflow-hidden flex items-center justify-center',
-          avatarUrl ? 'bg-transparent' : 'bg-neutral-950 text-white'
+          showImage ? 'bg-transparent' : 'bg-neutral-950 text-white'
         )}
       >
-        {avatarUrl ? (
+        {showImage ? (
           <Image
-            src={avatarUrl}
+            src={avatarUrl!}
             alt={alt}
             fill
             sizes={isLarge ? '64px' : '40px'}
+            referrerPolicy="no-referrer"
+            onError={() => setLoadError(true)}
             className="object-cover"
-            unoptimized
           />
         ) : (
           <span className={cn('font-medium', isLarge ? 'text-xl' : 'text-sm')}>

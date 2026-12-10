@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { CheckmarkCircle01Icon, ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons'
 import { toast } from 'sonner'
+import { TextMorph } from '@/components/ui/text-morph'
 import { createClient } from '@/lib/supabase/client'
 import { buildAuthHref, normalizeAuthNextPath } from '@/lib/auth-redirect'
 import {
@@ -305,7 +306,7 @@ export function SignupForm({ initialNext = '/' }: SignupFormProps) {
               disabled={loading}
               className="mt-1 h-10 w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Creating account...' : 'Create account'}
+              <TextMorph>{loading ? 'Creating account...' : 'Create account'}</TextMorph>
             </button>
           </form>
 

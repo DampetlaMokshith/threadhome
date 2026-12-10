@@ -7,7 +7,6 @@ import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { FavouriteIcon, ShoppingCart01Icon, StarIcon, Delete02Icon } from '@hugeicons/core-free-icons'
 import { Badge } from '@/components/ui/badge'
-import { TextMorph } from '@/components/ui/text-morph'
 import { Product } from '@/types/product'
 import {
   AlertDialog,
@@ -324,7 +323,7 @@ export default function ProductCard({
               {discountPercentage > 0 && saveAmount > 0 && (
                 <Badge className="bg-black px-2.5 py-1 rounded-[6px]">
                   <span className="type-body-12 text-white tabular-nums">
-                    Save <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph>
+                    Save ₹{saveAmount.toLocaleString('en-IN')}
                   </span>
                 </Badge>
               )}
@@ -442,11 +441,11 @@ export default function ProductCard({
             <div className="flex items-center justify-between">
               <Link href={productUrl} onClick={handleProductClick} className="flex items-baseline gap-2">
                 <span className="type-large-body text-foreground tabular-nums tracking-tight">
-                  <TextMorph>₹{price.toLocaleString('en-IN')}</TextMorph>
+                  ₹{price.toLocaleString('en-IN')}
                 </span>
                 {compareAtPrice && compareAtPrice > price && (
                   <span className="type-small-body-14 text-gray-400 line-through tabular-nums">
-                    <TextMorph>₹{compareAtPrice.toLocaleString('en-IN')}</TextMorph>
+                    ₹{compareAtPrice.toLocaleString('en-IN')}
                   </span>
                 )}
               </Link>

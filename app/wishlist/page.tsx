@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
-import Link from 'next/link'
-import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import ProductCard from '@/components/product/product-card'
 import { Product } from '@/types/product'
 import { TextMorph } from '@/components/ui/text-morph'
@@ -277,44 +276,31 @@ export default function WishlistPage() {
           {/* Wishlist Items */}
           {!isAuthenticated && wishlistItems.length === 0 ? (
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, delay: 0.2 }}
-              className="text-center py-20 bg-neutral-50/50 rounded-2xl border border-gray-100 max-w-lg mx-auto"
+              transition={{ duration: 0.25 }}
             >
-              <HugeiconsIcon icon={FavouriteIcon} className="h-20 w-20 mx-auto text-gray-300 mb-4" />
-              <h2 className="type-title text-foreground font-medium mb-2">
-                Please sign in to view your wishlist
-              </h2>
-              <p className="text-gray-600 text-sm mb-6 max-w-sm mx-auto">
-                Sign in to save and sync your favorite products across all devices.
-              </p>
-              <Button
-                asChild
-                className="rounded-xl bg-black text-white hover:bg-neutral-800 px-6 py-2.5 font-medium cursor-pointer transition-all active:scale-[0.99]"
-              >
-                <Link href={getLoginUrl('/wishlist')}>Login</Link>
-              </Button>
+              <EmptyState
+                icon={FavouriteIcon}
+                titlePrimary="Sign in"
+                titleMuted="to view your wishlist"
+                description="Sign in to save and sync your favorite products across all devices."
+                action={{ label: 'Login', href: getLoginUrl('/wishlist') }}
+              />
             </motion.div>
           ) : wishlistItems.length === 0 ? (
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.3, delay: 0.2 }}
-              className="text-center py-20 bg-neutral-50/50 rounded-2xl border border-gray-100 max-w-lg mx-auto"
+              transition={{ duration: 0.25 }}
             >
-              <HugeiconsIcon icon={FavouriteIcon} className="h-20 w-20 mx-auto text-gray-300 mb-4" />
-              <h2 className="type-title text-foreground font-medium mb-2">
-                Your wishlist is empty
-              </h2>
-              <p className="text-gray-600 text-sm mb-6 max-w-sm mx-auto">
-                Explore our catalog to find quality appliances and add them to your wishlist.
-              </p>
-              <Link href="/products">
-                <Button className="rounded-xl bg-black text-white hover:bg-neutral-800 px-6 py-2.5 font-medium cursor-pointer transition-all active:scale-[0.99]">
-                  Browse Products
-                </Button>
-              </Link>
+              <EmptyState
+                icon={FavouriteIcon}
+                titlePrimary="Your wishlist"
+                titleMuted="is empty"
+                description="Explore our catalog to find quality appliances and add them to your wishlist."
+                action={{ label: 'Browse Products', href: '/products' }}
+              />
             </motion.div>
           ) : (
             <motion.div 

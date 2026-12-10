@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ViewIcon, ViewOffIcon } from '@hugeicons/core-free-icons'
 import { toast } from 'sonner'
+import { TextMorph } from '@/components/ui/text-morph'
 import { createClient } from '@/lib/supabase/client'
 import { buildAuthHref, normalizeAuthNextPath } from '@/lib/auth-redirect'
 import {
@@ -243,7 +244,7 @@ export function LoginForm({
               disabled={loading}
               className="h-10 w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {loading ? 'Updating...' : 'Update password'}
+              <TextMorph>{loading ? 'Updating...' : 'Update password'}</TextMorph>
             </button>
           </form>
 
@@ -367,7 +368,7 @@ export function LoginForm({
             disabled={loading}
             className="mt-1 h-10 w-full rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Signing in...' : 'Sign in'}
+            <TextMorph>{loading ? 'Signing in...' : 'Sign in'}</TextMorph>
           </button>
         </form>
 

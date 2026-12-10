@@ -18,6 +18,7 @@ import {
   Cancel01Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import { EmptyState } from '@/components/ui/empty-state'
 import { QuantityStepperButton } from '@/components/ui/quantity-stepper-button'
 import { TextMorph } from '@/components/ui/text-morph'
 import { ScrollArea } from '@/components/ui/scroll-area'
@@ -614,20 +615,14 @@ export default function CartPage() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.25 }}
-              className="rounded-2xl border border-neutral-200/80 bg-neutral-50/40 p-8 sm:p-12 text-center max-w-lg mx-auto my-12"
             >
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100">
-                <HugeiconsIcon icon={ShoppingBag01Icon} className="h-8 w-8 text-neutral-400" />
-              </div>
-              <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-900 mb-2">
-                Please sign in to view your cart
-              </h2>
-              <p className="text-sm text-neutral-500 mb-6 max-w-sm mx-auto">
-                Sign in to manage your shopping cart and complete your purchases.
-              </p>
-              <Button asChild className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-6 py-2.5 font-medium active:scale-[0.99] transition-all cursor-pointer">
-                <Link href={getLoginUrl('/cart')}>Login</Link>
-              </Button>
+              <EmptyState
+                icon={ShoppingBag01Icon}
+                titlePrimary="Sign in"
+                titleMuted="to view your cart"
+                description="Sign in to manage your shopping cart and complete your purchases."
+                action={{ label: 'Login', href: getLoginUrl('/cart') }}
+              />
             </motion.div>
           ) : cartItems.length === 0 ? (
             /* Empty Cart State */
@@ -635,23 +630,18 @@ export default function CartPage() {
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.25 }}
-              className="rounded-2xl border border-neutral-200/80 bg-neutral-50/40 p-8 sm:p-12 text-center max-w-lg mx-auto my-12"
             >
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100">
-                <HugeiconsIcon icon={ShoppingBag01Icon} className="h-8 w-8 text-neutral-400" />
-              </div>
-              <h2 className="text-xl sm:text-2xl font-medium tracking-tight text-neutral-900 mb-2">
-                Your cart is empty
-              </h2>
-              <p className="text-sm text-neutral-500 mb-6 max-w-sm mx-auto">
-                Looks like you haven&apos;t added any products to your cart yet.
-              </p>
-              <Link href="/products">
-                <Button className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-6 py-2.5 font-medium active:scale-[0.99] transition-all">
-                  <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4" />
-                  Explore Products
-                </Button>
-              </Link>
+              <EmptyState
+                icon={ShoppingBag01Icon}
+                titlePrimary="Your cart"
+                titleMuted="is empty"
+                description="Looks like you haven't added any products to your cart yet."
+                action={{
+                  label: 'Explore Products',
+                  href: '/products',
+                  icon: ArrowLeft01Icon,
+                }}
+              />
             </motion.div>
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_360px] xl:grid-cols-[minmax(0,1fr)_400px] gap-6 xl:gap-8 items-start">
