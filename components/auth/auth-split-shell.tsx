@@ -3,6 +3,9 @@
 import React, { useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
 import {
   Dialog,
@@ -102,6 +105,16 @@ export function AuthSplitShell({
   topLinkHref,
   children,
 }: AuthSplitShellProps) {
+  const router = useRouter()
+
+  const handleBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back()
+    } else {
+      router.push('/')
+    }
+  }
+
   return (
     <div className="min-h-dvh w-full grid grid-cols-1 lg:grid-cols-[2fr_3fr] lg:h-dvh lg:overflow-hidden bg-white font-switzer">
       {/* Left Visual Column (~40% width, matching Tailark Quartz split layout) */}
@@ -138,14 +151,24 @@ export function AuthSplitShell({
       <div className="flex flex-col justify-between min-h-dvh lg:h-dvh lg:overflow-y-auto bg-white px-6 py-5 sm:px-10 sm:py-6">
         {/* Top Navigation Header Row inside Right Column */}
         <header className="flex items-center justify-between w-full shrink-0">
-          <VibrantBrandLogo
-            variant="standalone"
-            showLabel={true}
-            iconSize={26}
-            label="ThreadHome"
-            labelClassName="text-[15px] leading-[26px]"
-            className="text-neutral-950"
-          />
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label="Go back"
+              className="size-8  hover:bg-neutral-20 text-neutral-700 hover:text-neutral-950 flex items-center justify-center transition-colors cursor-pointer active:scale-95 shrink-0"
+            >
+              <HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" strokeWidth={2} />
+            </button>
+            <VibrantBrandLogo
+              variant="standalone"
+              showLabel={true}
+              iconSize={26}
+              label="ThreadHome"
+              labelClassName="text-[15px] leading-[26px]"
+              className="text-neutral-950"
+            />
+          </div>
 
           <Link
             href={topLinkHref}

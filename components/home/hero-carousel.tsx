@@ -24,7 +24,7 @@ const heroSlides: HeroSlide[] = [
   {
     id: 1,
     type: 'image',
-    src: '/threadhomehero.webp',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero.webp',
     title: 'ThreadHome flagship smart TVs and home appliances showcase',
     subtitle: '',
     description: '',
@@ -32,7 +32,7 @@ const heroSlides: HeroSlide[] = [
   {
     id: 2,
     type: 'image',
-    src: '/threadhomehero3.webp',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero3.webp',
     title: 'Energy-efficient inverter refrigerators and laundry appliances at ThreadHome',
     subtitle: '',
     description: '',
@@ -40,7 +40,7 @@ const heroSlides: HeroSlide[] = [
   {
     id: 3,
     type: 'image',
-    src: '/threadhomehero2.jpg',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero2.jpg',
     title: 'Modern living room featuring 4K OLED television and consumer electronics',
     subtitle: '',
     description: '',
@@ -48,8 +48,8 @@ const heroSlides: HeroSlide[] = [
   {
     id: 4,
     type: 'video',
-    src: '/threadhomehero4.webm',
-    poster: '/threadhomehero.webp',
+    src: 'https://res.cloudinary.com/awi6am1f/video/upload/f_auto,q_auto/v1797006617/threadhomehero4.webm',
+    poster: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero.webp',
     title: 'ThreadHome flagship appliance showcase video',
     subtitle: '',
     description: '',
@@ -57,8 +57,8 @@ const heroSlides: HeroSlide[] = [
   {
     id: 5,
     type: 'video',
-    src: '/threadhomehero5.webm',
-    poster: '/threadhomehero3.webp',
+    src: 'https://res.cloudinary.com/awi6am1f/video/upload/f_auto,q_auto/v1797006685/threadhomehero5.webm',
+    poster: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero3.webp',
     title: 'ThreadHome curated kitchen and living room electronics video',
     subtitle: '',
     description: '',

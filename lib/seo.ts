@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import type { StoreFaqItem } from './store-faqs'
 
 export const SITE_NAME = 'ThreadHome'
-export const DEFAULT_OG_IMAGE = '/threadhomehero.webp'
+export const DEFAULT_OG_IMAGE = 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero.webp'
 
 export const CORE_KEYWORDS = [
   'ThreadHome',
@@ -108,7 +108,7 @@ export function buildOrganizationSchema(siteUrl: string) {
     name: SITE_NAME,
     url: siteUrl,
     logo: `${siteUrl}/threadhome.svg`,
-    image: `${siteUrl}${DEFAULT_OG_IMAGE}`,
+    image: DEFAULT_OG_IMAGE,
     description:
       'Curated flagship home appliances and consumer electronics across India with free insured express delivery, 7-day easy returns, and a complimentary 2-year warranty.',
     telephone: '+91-80-4123-8900',

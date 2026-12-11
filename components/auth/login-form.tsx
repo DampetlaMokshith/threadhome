@@ -199,7 +199,7 @@ export function LoginForm({
     return (
       <AuthSplitShell topLinkLabel="Sign up" topLinkHref={signUpHref}>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
+          <h1 className="text-2xl font-medium tracking-tight text-neutral-950">
             Set new password
           </h1>
           <p className="mt-1.5 text-sm text-neutral-500">
@@ -262,7 +262,7 @@ export function LoginForm({
   return (
     <AuthSplitShell topLinkLabel="Sign up" topLinkHref={signUpHref}>
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
+        <h1 className="text-2xl font-medium tracking-tight text-neutral-950">
           Sign in
         </h1>
         <p className="mt-1.5 text-sm text-neutral-500">

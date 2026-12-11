@@ -217,7 +217,7 @@ export function StickyHeader({
                   aria-label="Ask Hob AI about this product"
                   aria-expanded={isHobOpen}
                   style={{
-                    backgroundImage: "url('/image%20copy.png')",
+                    backgroundImage: "url('/image%20copy.webp')",
                     backgroundSize: 'cover',
                     backgroundPosition: '50% 86%',
                   }}

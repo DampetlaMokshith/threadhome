@@ -305,7 +305,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
               <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-5 sm:p-6">
                 <div className="h-5 flex items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/amazon.svg" alt="Amazon" className="h-5 w-auto object-contain" />
+                  <img src="https://res.cloudinary.com/awi6am1f/image/upload/v1797006612/amazon.svg" alt="Amazon" className="h-5 w-auto object-contain" />
                 </div>
                 <div className="flex items-center gap-0.5" aria-label="4.8 out of 5 stars on Amazon">
                   {[...Array(5)].map((_, i) => (
@@ -322,7 +322,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
               <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 p-5 sm:p-6">
                 <div className="h-5 flex items-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/flip.svg" alt="Flipkart" className="h-5 w-auto object-contain" />
+                  <img src="https://res.cloudinary.com/awi6am1f/image/upload/v1797006613/flip.svg" alt="Flipkart" className="h-5 w-auto object-contain" />
                 </div>
                 <div className="flex items-center gap-0.5" aria-label="4.7 out of 5 stars on Flipkart">
                   {[...Array(5)].map((_, i) => (

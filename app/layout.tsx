@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     url: "/",
     images: [
       {
-        url: `${siteUrl}${DEFAULT_OG_IMAGE}`,
+        url: DEFAULT_OG_IMAGE,
         alt: defaultTitle,
       },
     ],
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: defaultTitle,
     description: defaultDescription,
-    images: [`${siteUrl}${DEFAULT_OG_IMAGE}`],
+    images: [DEFAULT_OG_IMAGE],
   },
   icons: {
     icon: [

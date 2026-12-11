@@ -350,20 +350,20 @@ export function SettingsClient() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <Link href="/orders">
+              <div className="grid grid-cols-2 gap-2.5 w-full sm:w-auto sm:flex sm:items-center sm:flex-wrap">
+                <Link href="/orders" className="w-full sm:w-auto">
                   <Button
                     variant="outline"
-                    className="rounded-md h-9 text-xs font-medium active:scale-[0.97] cursor-pointer"
+                    className="w-full sm:w-auto rounded-md h-9 text-xs font-medium active:scale-[0.97] cursor-pointer"
                   >
                     <HugeiconsIcon icon={PackageIcon} className="size-3.5" />
                     My Orders
                   </Button>
                 </Link>
-                <Link href="/products">
+                <Link href="/products" className="w-full sm:w-auto">
                   <Button
                     variant="outline"
-                    className="rounded-md h-9 text-xs font-medium group active:scale-[0.97] cursor-pointer"
+                    className="w-full sm:w-auto rounded-md h-9 text-xs font-medium group active:scale-[0.97] cursor-pointer"
                   >
                     <HugeiconsIcon
                       icon={ArrowLeft01Icon}

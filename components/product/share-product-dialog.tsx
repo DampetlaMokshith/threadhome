@@ -25,25 +25,25 @@ const SOCIAL_PLATFORMS = [
   {
     name: 'WhatsApp',
     platform: 'whatsapp',
-    src: '/idCBBZAMfN_logos.svg',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/v1797006614/idCBBZAMfN_logos.svg',
     iconClass: 'size-6',
   },
   {
     name: 'Facebook',
     platform: 'facebook',
-    src: '/Symbol.svg',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/v1797007176/Symbol.svg',
     iconClass: 'size-6',
   },
   {
     name: 'X (Twitter)',
     platform: 'twitter',
-    src: '/idJxGuURW1_logos.svg',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/v1797006612/idJxGuURW1_logos.svg',
     iconClass: 'size-4.5',
   },
   {
     name: 'Telegram',
     platform: 'telegram',
-    src: '/Symbol (1).svg',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/v1797007176/Symbol_1.svg',
     iconClass: 'size-6',
   },
 ]

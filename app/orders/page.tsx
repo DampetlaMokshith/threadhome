@@ -135,36 +135,41 @@ export default function OrdersPage() {
                     className="rounded-md h-9 text-xs font-medium"
                     onClick={() => setKanbanOpen(true)}
                   >
-                    <HugeiconsIcon icon={Grid02Icon} className="mr-2 h-3.5 w-3.5" />
+                    <HugeiconsIcon icon={Grid02Icon} className="size-3.5" />
                     Shopping Overview
                   </Button>
                 )}
                 <Link href="/products">
                   <Button variant="outline" className="rounded-md h-9 text-xs font-medium group">
-                    <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
+                    <HugeiconsIcon icon={ArrowLeft01Icon} className="size-3.5 transition-transform group-hover:-translate-x-1" />
                     Continue Shopping
                   </Button>
                 </Link>
               </div>
             </div>
             {/* Mobile Action Buttons */}
-            <div className="flex md:hidden gap-2 flex-col sm:flex-row mt-4">
-              <Link href="/products" className="flex-1">
-                <Button variant="outline" className="group w-full rounded-md h-9 text-xs font-medium">
-                  <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
-                  Continue Shopping
-                </Button>
-              </Link>
+            <div
+              className={cn(
+                'grid md:hidden gap-2.5 mt-4',
+                isAuthenticated && orders.length > 0 ? 'grid-cols-2' : 'grid-cols-1'
+              )}
+            >
               {isAuthenticated && orders.length > 0 && (
                 <Button 
                   variant="outline" 
-                  className="flex-1 rounded-md h-9 text-xs font-medium"
+                  className="w-full rounded-md h-9 text-xs font-medium px-3"
                   onClick={() => setKanbanOpen(true)}
                 >
-                  <HugeiconsIcon icon={Grid02Icon} className="mr-2 h-3.5 w-3.5" />
-                  Shopping Overview
+                  <HugeiconsIcon icon={Grid02Icon} className="size-3.5 shrink-0" />
+                  <span className="truncate">Shopping Overview</span>
                 </Button>
               )}
+              <Link href="/products" className="w-full">
+                <Button variant="outline" className="group w-full rounded-md h-9 text-xs font-medium px-3">
+                  <HugeiconsIcon icon={ArrowLeft01Icon} className="size-3.5 shrink-0 transition-transform group-hover:-translate-x-1" />
+                  <span className="truncate">Continue Shopping</span>
+                </Button>
+              </Link>
             </div>
           </div>
 

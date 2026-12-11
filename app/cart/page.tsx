@@ -135,7 +135,7 @@ function HoldToPayButton({
 }) {
   return (
     <HoldButton
-      doneLabel="Paid"
+      doneLabel="Paying"
       backgroundColor="#27272a"
       fillColor="#5227ff"
       textColor="#f5f5f5"

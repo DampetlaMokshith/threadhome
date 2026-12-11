@@ -298,7 +298,7 @@ export function WriteReviewDialog({
             <div className="mx-auto w-full max-w-[1400px] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-6">
               <div className="relative w-full aspect-[16/5] sm:aspect-[1400/120] overflow-hidden rounded-xl border border-black/[0.06] bg-[#e6d5be]">
                 <Image
-                  src="/review-drawer-banner.jpg"
+                  src="https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006614/review-drawer-banner.jpg"
                   alt=""
                   fill
                   sizes="(max-width: 768px) 100vw, 1400px"

@@ -169,7 +169,7 @@ export function SignupForm({ initialNext = '/' }: SignupFormProps) {
             <HugeiconsIcon icon={CheckmarkCircle01Icon} size={24} />
           </div>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
+            <h1 className="text-2xl font-medium tracking-tight text-neutral-950">
               Check your email
             </h1>
             <p className="mt-1.5 text-sm text-neutral-600 leading-relaxed">
@@ -185,7 +185,7 @@ export function SignupForm({ initialNext = '/' }: SignupFormProps) {
         </div>
       ) : (
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-neutral-950">
+          <h1 className="text-2xl font-medium tracking-tight text-neutral-950">
             Create account
           </h1>
           <p className="mt-1.5 text-sm text-neutral-500">

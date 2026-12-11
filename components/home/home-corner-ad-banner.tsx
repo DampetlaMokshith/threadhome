@@ -23,8 +23,8 @@ const AD_SLIDES: AdBannerSlide[] = [
   {
     id: 'ad-smart-living',
     type: 'video',
-    src: '/threadhomehero4.webm',
-    poster: '/threadhomehero.webp',
+    src: 'https://res.cloudinary.com/awi6am1f/video/upload/f_auto,q_auto/v1797006617/threadhomehero4.webm',
+    poster: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero.webp',
     title: 'Smart Home Edit',
     ctaLabel: 'Shop All',
     href: '/products',
@@ -32,7 +32,7 @@ const AD_SLIDES: AdBannerSlide[] = [
   {
     id: 'ad-neo-qled',
     type: 'image',
-    src: '/threadhomehero.webp',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero.webp',
     title: 'Neo QLED 4K Series',
     ctaLabel: 'Explore',
     href: '/products/product3',
@@ -40,8 +40,8 @@ const AD_SLIDES: AdBannerSlide[] = [
   {
     id: 'ad-laundry',
     type: 'video',
-    src: '/threadhomehero5.webm',
-    poster: '/threadhomehero3.webp',
+    src: 'https://res.cloudinary.com/awi6am1f/video/upload/f_auto,q_auto/v1797006685/threadhomehero5.webm',
+    poster: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero3.webp',
     title: '5-Star Laundry Care',
     ctaLabel: 'View',
     href: '/products/product1',
@@ -49,7 +49,7 @@ const AD_SLIDES: AdBannerSlide[] = [
   {
     id: 'ad-cooling',
     type: 'image',
-    src: '/threadhomehero2.jpg',
+    src: 'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero2.jpg',
     title: 'Modern Cooling',
     ctaLabel: 'Brands',
     href: '/brands',

@@ -182,7 +182,7 @@ function ReviewsHeroCard({
   return (
     <div className="relative w-full lg:max-w-[440px] xl:max-w-[520px] h-[230px] sm:h-[260px] md:h-[285px] lg:h-[290px] overflow-hidden rounded-2xl p-4 sm:p-6 flex flex-col justify-end">
       <Image
-        src="/reviews.png"
+        src="/reviews.webp"
         alt=""
         width={1487}
         height={1058}
