@@ -1,4 +1,5 @@
-import { StarIcon } from "lucide-react";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { StarIcon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 import { TextMorph } from "@/components/ui/text-morph";
 
@@ -81,9 +82,9 @@ export default function Rating04({
               const starSize = isStacked ? "size-5 sm:size-[22px]" : "size-4";
               return (
                 <span key={index} className={cn("relative", starSize)}>
-                  <StarIcon className={cn("text-muted-foreground/30 absolute inset-0 fill-current", starSize)} />
+                  <HugeiconsIcon icon={StarIcon} className={cn("text-muted-foreground/30 absolute inset-0 fill-current", starSize)} />
                   <span className="absolute inset-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
-                    <StarIcon className={cn("fill-[#f5b400] text-[#f5b400]", starSize)} />
+                    <HugeiconsIcon icon={StarIcon} className={cn("fill-[#f5b400] text-[#f5b400]", starSize)} />
                   </span>
                 </span>
               );
@@ -110,7 +111,7 @@ export default function Rating04({
                 )}
               >
                 {row.stars}
-                <StarIcon className={cn("fill-current", isStacked ? "size-3.5" : "size-3")} aria-hidden />
+                <HugeiconsIcon icon={StarIcon} className={cn("fill-current", isStacked ? "size-3.5" : "size-3")} aria-hidden />
               </span>
               <div
                 className={cn(

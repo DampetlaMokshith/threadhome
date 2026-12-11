@@ -4,10 +4,15 @@ import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import Image from 'next/image'
-import { CheckCircle2Icon, StarIcon, VerifiedIcon } from 'lucide-react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import HoldButton from '@/components/HoldButton'
-import { Delete02Icon, Cancel01Icon } from '@hugeicons/core-free-icons'
+import {
+  Delete02Icon,
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  StarIcon,
+  CheckmarkBadge01Icon,
+} from '@hugeicons/core-free-icons'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
 import { StickyTabs } from './sticky-tabs'
 import MediaBetweenText from '@/components/fancy/blocks/media-between-text'
@@ -160,7 +165,10 @@ function ReviewerAvatar({
           title="Verified purchase"
           className="absolute right-0 bottom-0 size-3.5 flex items-center justify-center rounded-full bg-white"
         >
-          <VerifiedIcon className="size-full fill-blue-500 text-white" />
+          <HugeiconsIcon
+            icon={CheckmarkBadge01Icon}
+            className="size-full fill-blue-500 text-white [&_path:first-child]:stroke-blue-500 [&_path:last-child]:fill-none [&_path:last-child]:stroke-white"
+          />
         </span>
       )}
     </div>
@@ -193,7 +201,7 @@ function ReviewsHeroCard({
             }`}
         >
           {hasSubmittedReview && (
-            <CheckCircle2Icon className="size-4 text-emerald-400 shrink-0" aria-hidden />
+            <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-4 text-emerald-400 shrink-0" aria-hidden />
           )}
           <TextMorph>
             {hasSubmittedReview ? 'SUBMITTED THE REVIEW' : 'WRITE A REVIEW'}
@@ -639,8 +647,9 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                               aria-label={`${review.rating} out of 5 stars`}
                             >
                               {Array.from({ length: 5 }, (_, i) => (
-                                <StarIcon
+                                <HugeiconsIcon
                                   key={i}
+                                  icon={StarIcon}
                                   className={
                                     i < review.rating
                                       ? 'size-3.5 fill-[#f5b400] text-[#f5b400]'

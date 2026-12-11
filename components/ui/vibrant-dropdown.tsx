@@ -11,7 +11,8 @@ import React, {
 } from 'react'
 import Link from 'next/link'
 import { animate, useMotionValue } from 'framer-motion'
-import { Check } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Tick01Icon } from '@hugeicons/core-free-icons'
 import { cn } from '@/lib/utils'
 
 // Vibrant Design exact animation constants
@@ -447,7 +448,7 @@ export function VibrantDropdownItem({
           aria-hidden="true"
           className="flex size-3.5 shrink-0 items-center justify-center rounded-full bg-black text-white"
         >
-          <Check className="size-2.5" strokeWidth={3.5} />
+          <HugeiconsIcon icon={Tick01Icon} className="size-2.5" strokeWidth={3.5} />
         </span>
       )}
     </>

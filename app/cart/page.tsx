@@ -4,7 +4,6 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import { DistortionWave } from 'distortion-waves'
-import { CheckCircle2Icon } from 'lucide-react'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import Image from 'next/image'
@@ -16,6 +15,7 @@ import {
   ShoppingBag01Icon,
   CreditCardIcon,
   Cancel01Icon,
+  CheckmarkCircle02Icon,
 } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -857,7 +857,7 @@ export default function CartPage() {
                         <div className="flex flex-col gap-5">
                           <div className="flex items-center gap-3">
                             <div className="size-10 rounded-full bg-emerald-50 border border-emerald-200/70 flex items-center justify-center shrink-0">
-                              <CheckCircle2Icon className="size-5 text-emerald-600" />
+                              <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-5 text-emerald-600" />
                             </div>
                             <div className="min-w-0">
                               <h3 className="text-lg font-medium tracking-tight text-neutral-900">

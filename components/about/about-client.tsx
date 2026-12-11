@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { DistortionWave } from 'distortion-waves'
-import { CheckCircle2Icon } from 'lucide-react'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
@@ -14,6 +13,7 @@ import {
   Call02Icon,
   Mail01Icon,
   Loading03Icon,
+  CheckmarkBadge01Icon,
 } from '@hugeicons/core-free-icons'
 import {
   Accordion,
@@ -491,9 +491,15 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                     <div className="flex flex-col gap-5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="size-10 rounded-full bg-emerald-50 border border-emerald-200/70 flex items-center justify-center shrink-0">
-                            <CheckCircle2Icon className="size-5 text-emerald-600" />
-                          </div>
+                          
+                            <HugeiconsIcon
+                              icon={CheckmarkBadge01Icon}
+                              size={32}
+                              color="#ffffff"
+                              strokeWidth={1}
+                              className="size-8 fill-blue-500 text-white [&_path:first-child]:stroke-blue-500 [&_path:last-child]:fill-none [&_path:last-child]:stroke-white shrink-0"
+                            />
+                          
                           <div className="min-w-0">
                             <h3 className="text-lg font-medium tracking-tight text-foreground">
                               Message received

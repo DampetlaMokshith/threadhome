@@ -1,6 +1,7 @@
 'use client'
 
-import { CheckIcon } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { Tick01Icon } from '@hugeicons/core-free-icons'
 import {
   Timeline,
   TimelineContent,
@@ -128,7 +129,7 @@ export function OrderStatusTimeline({
               {item.title}
             </TimelineTitle>
             <TimelineIndicator className="group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center bg-white group-data-completed/timeline-item:border-none group-data-[orientation=vertical]/timeline:-left-7 transition-colors">
-              <CheckIcon className="size-3.5 group-not-data-completed/timeline-item:hidden" strokeWidth={2.5} />
+              <HugeiconsIcon icon={Tick01Icon} className="size-3.5 group-not-data-completed/timeline-item:hidden" strokeWidth={2.5} />
             </TimelineIndicator>
           </TimelineHeader>
           <TimelineContent className="text-[13px] leading-relaxed text-muted-foreground">

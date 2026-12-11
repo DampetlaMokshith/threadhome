@@ -14,12 +14,21 @@ export function StickyTabs({ tabs, activeTab, onTabChange }: StickyTabsProps) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Wrapper with right-fade gradient to hint scrollability on mobile */}
         <div className="relative">
-          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto scrollbar-hide">
+          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto scrollbar-hide touch-pan-x snap-x snap-proximity sm:snap-none scroll-smooth">
             {tabs.map((tab, index) => (
               <button
                 key={tab.id}
-                onClick={() => onTabChange(tab.id)}
-                className={`type-link relative py-3 sm:py-3.5 transition-colors whitespace-nowrap cursor-pointer ${
+                onClick={(e) => {
+                  onTabChange(tab.id)
+                  if (window.innerWidth < 640) {
+                    e.currentTarget.scrollIntoView({
+                      behavior: 'smooth',
+                      inline: 'center',
+                      block: 'nearest',
+                    })
+                  }
+                }}
+                className={`type-link relative py-3 sm:py-3.5 transition-colors whitespace-nowrap cursor-pointer snap-start sm:snap-align-none ${
                   index === 0 ? 'pr-2 pl-0' : 'px-1 sm:px-2'
                 } ${
                   activeTab === tab.id ? 'text-black font-medium' : 'text-gray-500 hover:text-black font-normal'

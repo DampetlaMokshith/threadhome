@@ -27,8 +27,9 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
-      position={isMobile ? "top-center" : "bottom-center"}
-      className="toaster group"
+      position={isMobile ? "bottom-left" : "bottom-center"}
+      swipeDirections={["bottom", "left", "right"]}
+      className="toaster group max-sm:!left-3 max-sm:!right-auto max-sm:!w-[72vw] max-sm:[--width:72vw]"
       icons={{
         success: (
           <div className="flex items-center justify-center size-5 rounded-full bg-emerald-500/10 text-emerald-400   shrink-0">
@@ -68,15 +69,17 @@ const Toaster = ({ ...props }: ToasterProps) => {
         duration: isMobile ? 2800 : undefined,
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-neutral-950/95 group-[.toaster]:text-white group-[.toaster]:border group-[.toaster]:border-neutral-800 group-[.toaster]:shadow-lg group-[.toaster]:shadow-black/25 group-[.toaster]:rounded-[14px] group-[.toaster]:px-4.5 group-[.toaster]:py-3 group-[.toaster]:gap-3 group-[.toaster]:backdrop-blur-md group-[.toaster]:font-sans group-[.toaster]:items-center",
-          title: "text-[13.5px] font-medium tracking-tight text-white leading-snug",
-          description: "text-xs text-neutral-400 font-normal leading-snug",
+            "group toast group-[.toaster]:bg-neutral-950/95 group-[.toaster]:text-white group-[.toaster]:border group-[.toaster]:border-neutral-800 group-[.toaster]:shadow-lg group-[.toaster]:shadow-black/25 group-[.toaster]:rounded-[14px] max-sm:group-[.toaster]:rounded-[12px] group-[.toaster]:px-4.5 max-sm:group-[.toaster]:px-3.5 group-[.toaster]:py-3 max-sm:group-[.toaster]:py-2.5 group-[.toaster]:gap-3 max-sm:group-[.toaster]:gap-2.5 max-sm:group-[.toaster]:!w-[72vw] max-sm:group-[.toaster]:!max-w-[72vw] group-[.toaster]:backdrop-blur-md group-[.toaster]:font-sans group-[.toaster]:items-center",
+          title:
+            "text-[13.5px] max-sm:text-[12.5px] font-medium tracking-tight text-white leading-snug",
+          description:
+            "text-xs max-sm:text-[11px] text-neutral-400 font-normal leading-snug",
           actionButton:
-            "group-[.toast]:bg-white group-[.toast]:text-neutral-950 hover:group-[.toast]:bg-neutral-200 group-[.toast]:rounded-[10px] group-[.toast]:px-3.5 group-[.toast]:py-1.5 group-[.toast]:text-xs group-[.toast]:font-medium transition-all active:scale-95 group-[.toast]:shrink-0 group-[.toast]:shadow-xs group-[.toast]:cursor-pointer group-[.toast]:ml-auto",
+            "group-[.toast]:bg-white group-[.toast]:text-neutral-950 hover:group-[.toast]:bg-neutral-200 group-[.toast]:rounded-[10px] max-sm:group-[.toast]:rounded-[8px] group-[.toast]:px-3.5 max-sm:group-[.toast]:px-2.5 group-[.toast]:py-1.5 max-sm:group-[.toast]:py-1 group-[.toast]:text-xs max-sm:group-[.toast]:text-[11px] group-[.toast]:font-medium transition-all active:scale-95 group-[.toast]:shrink-0 group-[.toast]:shadow-xs group-[.toast]:cursor-pointer group-[.toast]:ml-auto",
           cancelButton:
-            "group-[.toast]:bg-neutral-800 group-[.toast]:text-neutral-300 hover:group-[.toast]:bg-neutral-700 group-[.toast]:rounded-[10px] group-[.toast]:px-3.5 group-[.toast]:py-1.5 group-[.toast]:text-xs group-[.toast]:font-medium transition-all active:scale-95 group-[.toast]:shrink-0 group-[.toast]:cursor-pointer",
+            "group-[.toast]:bg-neutral-800 group-[.toast]:text-neutral-300 hover:group-[.toast]:bg-neutral-700 group-[.toast]:rounded-[10px] max-sm:group-[.toast]:rounded-[8px] group-[.toast]:px-3.5 max-sm:group-[.toast]:px-2.5 group-[.toast]:py-1.5 max-sm:group-[.toast]:py-1 group-[.toast]:text-xs max-sm:group-[.toast]:text-[11px] group-[.toast]:font-medium transition-all active:scale-95 group-[.toast]:shrink-0 group-[.toast]:cursor-pointer",
           closeButton:
-            "group-[.toast]:rounded-[8px] group-[.toast]:bg-neutral-900 group-[.toast]:border-neutral-800 group-[.toast]:text-neutral-400 group-[.toast]:hover:text-white",
+            "max-sm:!hidden group-[.toast]:rounded-[8px] group-[.toast]:bg-neutral-900 group-[.toast]:border-neutral-800 group-[.toast]:text-neutral-400 group-[.toast]:hover:text-white",
         },
       }}
       {...props}

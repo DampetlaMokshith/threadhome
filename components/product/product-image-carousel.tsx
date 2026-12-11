@@ -4,8 +4,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { motion, animate, useMotionValue } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ChevronLeftIcon, ChevronRightIcon } from '@hugeicons/core-free-icons'
-import { X, ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
+import {
+  Cancel01Icon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  RotateLeft01Icon,
+  SearchAddIcon,
+  SearchMinusIcon,
+} from '@hugeicons/core-free-icons'
 import { Lens } from '@/components/ui/lens'
 
 interface ProductImage {
@@ -28,6 +34,7 @@ const MARGIN_PX = 0
 
 export function ProductImageCarousel({ images, productTitle }: ProductImageCarouselProps) {
   const [index, setIndex] = useState<number>(0)
+  const [trackIndex, setTrackIndex] = useState<number>(images?.length > 1 ? 1 : 0)
   const [isDragging, setIsDragging] = useState<boolean>(false)
   const [hovering, setHovering] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
@@ -36,11 +43,15 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
   const containerRef = useRef<HTMLDivElement | null>(null)
   const thumbnailsRef = useRef<HTMLDivElement | null>(null)
   const didDragRef = useRef(false)
+  const skipNextAnimateRef = useRef(false)
   const pinchStartDistRef = useRef<number | null>(null)
   const pinchStartScaleRef = useRef<number>(1)
+  const zoomSwipeStartRef = useRef<{ x: number; y: number } | null>(null)
 
   const x = useMotionValue(0)
   const totalImages = images?.length ?? 0
+  const extendedImages =
+    totalImages > 1 ? [images[totalImages - 1], ...images, images[0]] : images
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 639px)')
@@ -68,12 +79,29 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
   }, [zoomOpen])
 
   const goPrev = useCallback(() => {
-    setIndex((prev) => Math.max(0, prev - 1))
-  }, [])
+    if (totalImages <= 1) return
+    setIndex((prev) => (prev - 1 + totalImages) % totalImages)
+    setTrackIndex((prev) => prev - 1)
+  }, [totalImages])
 
   const goNext = useCallback(() => {
-    setIndex((prev) => Math.min(totalImages - 1, prev + 1))
+    if (totalImages <= 1) return
+    setIndex((prev) => (prev + 1) % totalImages)
+    setTrackIndex((prev) => prev + 1)
   }, [totalImages])
+
+  const goToIndex = useCallback(
+    (nextIndex: number) => {
+      if (totalImages <= 1) {
+        setIndex(0)
+        setTrackIndex(0)
+        return
+      }
+      setIndex(nextIndex)
+      setTrackIndex(nextIndex + 1)
+    },
+    [totalImages]
+  )
 
   useEffect(() => {
     if (totalImages <= 1) return
@@ -110,15 +138,36 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
   useEffect(() => {
     if (!isDragging && containerRef.current) {
       const containerWidth = containerRef.current.offsetWidth || 1
-      const targetX = -index * containerWidth
+      const targetX = -trackIndex * containerWidth
 
-      animate(x, targetX, {
+      if (skipNextAnimateRef.current) {
+        skipNextAnimateRef.current = false
+        x.set(targetX)
+        return
+      }
+
+      const controls = animate(x, targetX, {
         type: 'spring',
         stiffness: 300,
         damping: 30,
+        onComplete: () => {
+          if (totalImages <= 1 || !containerRef.current) return
+          const w = containerRef.current.offsetWidth || 1
+          if (trackIndex === 0) {
+            skipNextAnimateRef.current = true
+            x.set(-totalImages * w)
+            setTrackIndex(totalImages)
+          } else if (trackIndex === totalImages + 1) {
+            skipNextAnimateRef.current = true
+            x.set(-1 * w)
+            setTrackIndex(1)
+          }
+        },
       })
+
+      return () => controls.stop()
     }
-  }, [index, x, isDragging])
+  }, [trackIndex, totalImages, x, isDragging])
 
   useEffect(() => {
     if (thumbnailsRef.current) {
@@ -154,7 +203,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
         {/* Main Carousel */}
         <div
           data-product-main-image="true"
-          className="group relative overflow-hidden bg-gray-50 aspect-[4/3]"
+          className="group relative overflow-hidden bg-white aspect-[4/3]"
           ref={containerRef}
         >
           {totalImages > 1 && (
@@ -163,9 +212,8 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 type="button"
                 onClick={goPrev}
                 onMouseEnter={() => setHovering(false)}
-                disabled={index === 0}
                 aria-label="Previous product image"
-                className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/85 hover:bg-white border border-black/[0.08] shadow-xs backdrop-blur-md items-center justify-center text-neutral-800 cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:pointer-events-none transition-[opacity,transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95"
+                className="hidden sm:flex absolute left-3 top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/85 hover:bg-white border border-black/[0.08] shadow-xs backdrop-blur-md items-center justify-center text-neutral-800 cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95"
               >
                 <HugeiconsIcon icon={ChevronLeftIcon} className="size-4" strokeWidth={2.2} />
               </button>
@@ -174,9 +222,8 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 type="button"
                 onClick={goNext}
                 onMouseEnter={() => setHovering(false)}
-                disabled={index === totalImages - 1}
                 aria-label="Next product image"
-                className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/85 hover:bg-white border border-black/[0.08] shadow-xs backdrop-blur-md items-center justify-center text-neutral-800 cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 disabled:opacity-0 disabled:pointer-events-none transition-[opacity,transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95"
+                className="hidden sm:flex absolute right-3 top-1/2 -translate-y-1/2 z-30 size-9 rounded-full bg-white/85 hover:bg-white border border-black/[0.08] shadow-xs backdrop-blur-md items-center justify-center text-neutral-800 cursor-pointer opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-[opacity,transform,background-color] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-95"
               >
                 <HugeiconsIcon icon={ChevronRightIcon} className="size-4" strokeWidth={2.2} />
               </button>
@@ -184,7 +231,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
           )}
           <Lens hovering={hovering} setHovering={setHovering} zoomFactor={1.5} lensSize={150} disabled={isMobile}>
             <motion.div
-              className="flex h-full"
+              className="flex h-full touch-pan-y"
               drag="x"
               dragElastic={0.2}
               dragMomentum={false}
@@ -197,24 +244,24 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 setTimeout(() => {
                   didDragRef.current = false
                 }, 50)
+                if (totalImages <= 1) return
+
                 const containerWidth = containerRef.current?.offsetWidth || 1
                 const offset = info.offset.x
                 const velocity = info.velocity.x
 
-                let newIndex = index
-
-                // If fast swipe, use velocity
+                let step = 0
                 if (Math.abs(velocity) > 500) {
-                  newIndex = velocity > 0 ? index - 1 : index + 1
-                }
-                // Otherwise use offset threshold (30% of container width)
-                else if (Math.abs(offset) > containerWidth * 0.3) {
-                  newIndex = offset > 0 ? index - 1 : index + 1
+                  step = velocity > 0 ? -1 : 1
+                } else if (Math.abs(offset) > containerWidth * 0.25) {
+                  step = offset > 0 ? -1 : 1
                 }
 
-                // Clamp index
-                newIndex = Math.max(0, Math.min(images.length - 1, newIndex))
-                setIndex(newIndex)
+                if (step === 1) {
+                  goNext()
+                } else if (step === -1) {
+                  goPrev()
+                }
               }}
               onClick={() => {
                 if (isMobile && !didDragRef.current) {
@@ -224,27 +271,31 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
               }}
               style={{ x }}
             >
-              {images.map((image, imgIndex) => (
-                <div
-                  key={image.id}
-                  data-active-slide={imgIndex === index ? 'true' : undefined}
-                  className="shrink-0 w-full h-full flex items-center justify-center"
-                >
-                  <Image
-                    src={image.url}
-                    alt={image.altText || productTitle || `Product image ${imgIndex + 1}`}
-                    width={image.width}
-                    height={image.height}
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="max-w-full max-h-full object-contain select-none pointer-events-none"
-                    draggable={false}
-                    priority={imgIndex === 0}
-                    fetchPriority={imgIndex === 0 ? 'high' : undefined}
-                    loading={imgIndex === 0 ? 'eager' : 'lazy'}
-                    decoding={imgIndex === 0 ? 'sync' : 'async'}
-                  />
-                </div>
-              ))}
+              {extendedImages.map((image, extIdx) => {
+                const isActiveSlide =
+                  totalImages > 1 ? extIdx === trackIndex : extIdx === 0
+                return (
+                  <div
+                    key={`${image.id}-${extIdx}`}
+                    data-active-slide={isActiveSlide ? 'true' : undefined}
+                    className="shrink-0 w-full h-full flex items-center justify-center bg-white"
+                  >
+                    <Image
+                      src={image.url}
+                      alt={image.altText || productTitle || `Product image ${extIdx + 1}`}
+                      width={image.width}
+                      height={image.height}
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="max-w-full max-h-full object-contain select-none pointer-events-none"
+                      draggable={false}
+                      priority={extIdx === 1 || (totalImages <= 1 && extIdx === 0)}
+                      fetchPriority={extIdx === 1 || (totalImages <= 1 && extIdx === 0) ? 'high' : undefined}
+                      loading={extIdx <= 1 ? 'eager' : 'lazy'}
+                      decoding={extIdx <= 1 ? 'sync' : 'async'}
+                    />
+                  </div>
+                )
+              })}
             </motion.div>
           </Lens>
         </div>
@@ -255,7 +306,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
             {images.map((_, i) => (
               <motion.button
                 key={i}
-                onClick={() => setIndex(i)}
+                onClick={() => goToIndex(i)}
                 animate={i === index ? 'active' : 'inactive'}
                 variants={{
                   active: { width: 20, backgroundColor: '#000' },
@@ -273,14 +324,14 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
         {images.length > 1 && (
           <div
             ref={thumbnailsRef}
-            className="overflow-x-auto scrollbar-hide"
+            className="overflow-x-auto scrollbar-hide touch-pan-x snap-x snap-proximity sm:snap-none"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
           >
             <div className="flex gap-2 h-12 sm:h-16 pb-2 mx-auto" style={{ width: 'fit-content' }}>
               {images.map((image, i) => (
                 <motion.button
                   key={image.id}
-                  onClick={() => setIndex(i)}
+                  onClick={() => goToIndex(i)}
                   initial={false}
                   animate={i === index ? 'active' : 'inactive'}
                   variants={{
@@ -330,7 +381,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 aria-label="Zoom out"
                 className="size-9 rounded-[10px] border border-neutral-200 bg-white flex items-center justify-center text-neutral-800 disabled:opacity-40 cursor-pointer"
               >
-                <ZoomOut className="size-4" />
+                <HugeiconsIcon icon={SearchMinusIcon} className="size-4" />
               </button>
               <span className="text-xs font-medium text-neutral-800 min-w-10 text-center tabular-nums">
                 {zoomScale.toFixed(1)}x
@@ -342,7 +393,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 aria-label="Zoom in"
                 className="size-9 rounded-[10px] border border-neutral-200 bg-white flex items-center justify-center text-neutral-800 disabled:opacity-40 cursor-pointer"
               >
-                <ZoomIn className="size-4" />
+                <HugeiconsIcon icon={SearchAddIcon} className="size-4" />
               </button>
               {zoomScale > 1 && (
                 <button
@@ -351,7 +402,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                   aria-label="Reset zoom"
                   className="size-9 rounded-[10px] border border-neutral-200 bg-white flex items-center justify-center text-neutral-800 cursor-pointer"
                 >
-                  <RotateCcw className="size-4" />
+                  <HugeiconsIcon icon={RotateLeft01Icon} className="size-4" />
                 </button>
               )}
               <button
@@ -363,7 +414,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 aria-label="Close image zoom"
                 className="size-9 rounded-[10px] border border-neutral-200 bg-neutral-900 text-white flex items-center justify-center ml-1 cursor-pointer"
               >
-                <X className="size-4" />
+                <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
               </button>
             </div>
           </div>
@@ -373,10 +424,16 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
             className="flex-1 overflow-auto flex p-4 bg-white touch-pan-x touch-pan-y"
             onTouchStart={(e) => {
               if (e.touches.length === 2) {
+                zoomSwipeStartRef.current = null
                 const dx = e.touches[0].clientX - e.touches[1].clientX
                 const dy = e.touches[0].clientY - e.touches[1].clientY
                 pinchStartDistRef.current = Math.hypot(dx, dy)
                 pinchStartScaleRef.current = zoomScale
+              } else if (e.touches.length === 1 && zoomScale <= 1.01) {
+                zoomSwipeStartRef.current = {
+                  x: e.touches[0].clientX,
+                  y: e.touches[0].clientY,
+                }
               }
             }}
             onTouchMove={(e) => {
@@ -388,8 +445,30 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 setZoomScale(Number(next.toFixed(2)))
               }
             }}
-            onTouchEnd={() => {
+            onTouchEnd={(e) => {
               pinchStartDistRef.current = null
+              const start = zoomSwipeStartRef.current
+              zoomSwipeStartRef.current = null
+              if (!start || zoomScale > 1.01 || e.changedTouches.length !== 1) return
+
+              const dx = e.changedTouches[0].clientX - start.x
+              const dy = e.changedTouches[0].clientY - start.y
+
+              // Swipe down to close fullscreen zoom
+              if (dy > 80 && dy > Math.abs(dx) * 1.4) {
+                setZoomOpen(false)
+                setZoomScale(1)
+                return
+              }
+
+              // Swipe left/right to switch product images
+              if (totalImages > 1 && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                if (dx < 0) {
+                  goNext()
+                } else {
+                  goPrev()
+                }
+              }
             }}
             onDoubleClick={() => setZoomScale((s) => (s > 1 ? 1 : 2))}
           >
@@ -413,14 +492,14 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
 
           {/* Bottom Thumbnail Strip */}
           {totalImages > 1 && (
-            <div className="border-t border-neutral-200 px-4 py-3 overflow-x-auto scrollbar-hide shrink-0">
+            <div className="border-t border-neutral-200 px-4 py-3 overflow-x-auto scrollbar-hide touch-pan-x snap-x snap-proximity shrink-0">
               <div className="flex gap-2 mx-auto" style={{ width: 'fit-content' }}>
                 {images.map((image, i) => (
                   <button
                     key={image.id}
                     type="button"
                     onClick={() => {
-                      setIndex(i)
+                      goToIndex(i)
                       setZoomScale(1)
                     }}
                     className={`relative shrink-0 w-12 h-10 overflow-hidden border-2 transition-colors ${i === index ? 'border-neutral-900' : 'border-transparent opacity-60'

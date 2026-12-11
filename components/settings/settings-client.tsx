@@ -399,7 +399,7 @@ export function SettingsClient() {
             <div
               ref={mobileTabsRef}
               onScroll={updateMobileTabEdges}
-              className="px-4 overflow-x-auto scrollbar-hide scroll-smooth"
+              className="px-4 overflow-x-auto scrollbar-hide scroll-smooth touch-pan-x snap-x snap-proximity"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
             >
               <div
@@ -415,9 +415,16 @@ export function SettingsClient() {
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => handleSelectSection(item.id)}
+                      onClick={(e) => {
+                        handleSelectSection(item.id)
+                        e.currentTarget.scrollIntoView({
+                          behavior: 'smooth',
+                          inline: 'center',
+                          block: 'nearest',
+                        })
+                      }}
                       className={cn(
-                        'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer active:scale-[0.97]',
+                        'inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer active:scale-[0.97] snap-start',
                         active
                           ? 'bg-white text-black shadow-xs'
                           : 'text-neutral-600 hover:text-black hover:bg-white/60'

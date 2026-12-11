@@ -360,7 +360,7 @@ export function ProductActions({
             {tags.map((tag, index) => (
               <span
                 key={index}
-                className="type-body-12 px-2.5 sm:px-3 py-0.5 sm:py-1 bg-black text-white rounded-[10px]"
+                className="type-body-12 px-2.5 sm:px-3 py-0.5 sm:py-1 bg-black text-white rounded-full"
               >
                 {tag}
               </span>
@@ -403,7 +403,7 @@ export function ProductActions({
 
           {/* Right: Price -> Off badge beside Actual Price -> Rating Stars */}
           <div className="flex flex-col items-end text-right shrink-0 gap-2.5">
-            <span className="type-title text-2xl sm:text-[30px] leading-none text-foreground tabular-nums tracking-tight">
+            <span className="type-title text-[30px] font-medium leading-none text-foreground tabular-nums tracking-tight">
               <TextMorph>₹{activePrice.toLocaleString('en-IN')}</TextMorph>
             </span>
 
@@ -501,7 +501,7 @@ export function ProductActions({
             )}
           </div>
           {activeCompareAtPrice && activeCompareAtPrice > activePrice && (
-            <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-[6px] tabular-nums">
+            <span className="type-body-12 text-white px-2.5 py-1 bg-black rounded-lg tabular-nums">
               <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph> Off!
             </span>
           )}

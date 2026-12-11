@@ -8,7 +8,8 @@ import {
   TimelineSeparator,
   TimelineTitle,
 } from "@/components/reui/timeline"
-import { CheckIcon } from "lucide-react"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { Tick01Icon } from "@hugeicons/core-free-icons"
 
 const orderStatus = [
   {
@@ -51,7 +52,7 @@ export function Pattern() {
             <TimelineDate>{item.date}</TimelineDate>
             <TimelineTitle>{item.title}</TimelineTitle>
             <TimelineIndicator className="group-data-completed/timeline-item:bg-primary group-data-completed/timeline-item:text-primary-foreground flex size-6 items-center justify-center group-data-completed/timeline-item:border-none group-data-[orientation=vertical]/timeline:-left-7">
-              <CheckIcon className="size-4 group-not-data-completed/timeline-item:hidden" />
+              <HugeiconsIcon icon={Tick01Icon} className="size-4 group-not-data-completed/timeline-item:hidden" strokeWidth={2} />
             </TimelineIndicator>
           </TimelineHeader>
           <TimelineContent>{item.description}</TimelineContent>

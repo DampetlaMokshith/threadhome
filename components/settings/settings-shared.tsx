@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from 'react'
 import Image from 'next/image'
-import { VerifiedIcon } from 'lucide-react'
+import { HugeiconsIcon } from '@hugeicons/react'
+import { CheckmarkBadge01Icon } from '@hugeicons/core-free-icons'
 import { Switch } from '@/components/ui/switch'
 import { TextMorph } from '@/components/ui/text-morph'
 import { cn } from '@/lib/utils'
@@ -245,7 +246,10 @@ export function MemberAvatar({
           isLarge ? 'right-0.5 bottom-0.5 size-4' : 'right-0 bottom-0 size-3.5'
         )}
       >
-        <VerifiedIcon className="size-full fill-blue-500 text-white" />
+        <HugeiconsIcon
+          icon={CheckmarkBadge01Icon}
+          className="size-full fill-blue-500 text-white [&_path:first-child]:stroke-blue-500 [&_path:last-child]:fill-none [&_path:last-child]:stroke-white"
+        />
       </span>
     </div>
   )

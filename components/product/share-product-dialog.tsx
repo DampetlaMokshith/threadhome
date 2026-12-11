@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Copy01Icon, SentIcon, Tick01Icon } from '@hugeicons/core-free-icons'
+import { Copy01DuotoneIcon } from '@/components/icons/copy-01-icon'
 import { InteractiveHoverButton } from '@/components/shadcn-space/button/button-19'
 
 interface ShareProductDialogProps {
@@ -134,13 +135,23 @@ export function ShareProductDialog({ productTitle, productImage, productUrl, ico
                     variant="outline"
                     size="icon"
                     onClick={handleCopy}
-                    className="size-10 shrink-0 rounded-[10px] border border-neutral-200 bg-white hover:bg-neutral-50 active:scale-95 transition-all cursor-pointer"
+                    className="group size-10 shrink-0 rounded-[10px] border border-neutral-200 bg-white hover:bg-neutral-50 active:scale-95 transition-all cursor-pointer"
                     aria-label={copied ? 'Link copied' : 'Copy product link'}
                   >
                     {copied ? (
                       <HugeiconsIcon icon={Tick01Icon} className="size-4 text-black" strokeWidth={2.5} />
                     ) : (
-                      <HugeiconsIcon icon={Copy01Icon} className="size-4 text-black" strokeWidth={1.8} />
+                      <span className="relative size-4 flex items-center justify-center">
+                        <HugeiconsIcon
+                          icon={Copy01Icon}
+                          className="size-4 text-black transition-opacity duration-150 group-hover:opacity-0"
+                          strokeWidth={1.8}
+                        />
+                        <Copy01DuotoneIcon
+                          size={16}
+                          className="absolute inset-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                        />
+                      </span>
                     )}
                   </Button>
                 </div>

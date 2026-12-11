@@ -4,9 +4,8 @@ import { useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
-import { StarIcon } from 'lucide-react'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { Cancel01Icon } from '@hugeicons/core-free-icons'
+import { Cancel01Icon, StarIcon } from '@hugeicons/core-free-icons'
 import {
   Drawer,
   DrawerClose,
@@ -213,7 +212,8 @@ export function WriteReviewDialog({
                             className="p-0.5 bg-transparent border-0 focus:outline-none cursor-pointer"
                             aria-label={`Rate ${star} star${star > 1 ? 's' : ''}`}
                           >
-                            <StarIcon
+                            <HugeiconsIcon
+                              icon={StarIcon}
                               className={cn(
                                 'size-8 transition-colors duration-150',
                                 isFilled
