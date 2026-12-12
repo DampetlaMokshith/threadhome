@@ -151,7 +151,7 @@ export function StickyHeader({
               <div className="flex items-center justify-between h-full pl-2 pr-1.5 sm:pl-2.5 sm:pr-2 gap-2 sm:gap-3">
                 {/* Main product image (mobile & desktop) */}
                 {productImage && (
-                  <div className="size-9 sm:size-10 rounded-[20px] overflow-hidden bg-neutral-50 shrink-0">
+                  <div className="size-9 sm:size-10 overflow-hidden bg-neutral-50 shrink-0">
                     <Image
                       src={productImage}
                       alt={title}
@@ -210,7 +210,7 @@ export function StickyHeader({
 
             {/* Right Dock Module — Split Ask AI Capsule */}
             <div className="pointer-events-auto relative z-10 flex-shrink-0 rounded-l-[5px] rounded-r-[28px] bg-white backdrop-blur-xl border border-black/[0.08] flex items-center h-[52px] sm:h-14 p-1.5 sm:p-2">
-              <AppTooltip content="Ask Hob AI" side="top">
+              <AppTooltip content= "Hob AI" side="top">
                 <button
                   type="button"
                   onClick={() => setIsHobOpen((prev) => !prev)}

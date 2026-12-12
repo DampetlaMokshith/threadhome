@@ -505,14 +505,37 @@
   animation: shimmer 2.4s linear infinite;
 }
 
+.shimmer-text-dark {
+  background: linear-gradient(90deg, #171717 0%, #171717 38%, #737373 50%, #171717 62%, #171717 100%);
+  background-size: 220% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 3.6s linear infinite;
+}
+
+.shimmer-text-light {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.78) 38%, #ffffff 50%, rgba(255, 255, 255, 0.78) 62%, rgba(255, 255, 255, 0.78) 100%);
+  background-size: 220% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 3.6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee {
     animation: none;
   }
   .animate-shimmer,
-  .shimmer-text {
+  .shimmer-text,
+  .shimmer-text-dark,
+  .shimmer-text-light {
     animation: none;
     background: none;
+    color: inherit;
+  }
+  .shimmer-text {
     color: #737373;
   }
 }

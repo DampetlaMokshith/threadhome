@@ -6,8 +6,8 @@ import {
   Add01Icon,
   Delete02Icon,
   Sofa01Icon,
-  SparklesIcon,
 } from '@hugeicons/core-free-icons'
+import { Persona } from '@/components/ai-elements/persona'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -47,6 +47,7 @@ export function SpacesSection({
   spaces,
   onSpacesChange,
 }: SpacesSectionProps) {
+  const [isOrbReady, setIsOrbReady] = useState(false)
   const [roomDialogOpen, setRoomDialogOpen] = useState(false)
   const [draft, setDraft] = useState({
     name: '',
@@ -268,11 +269,31 @@ export function SpacesSection({
         title="Hob Specialist Calibration"
         description="Tailor ThreadHome’s AI product specialist to your spaces and energy requirements"
         headerAction={
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#f5f3f0] text-neutral-800 border border-black/[0.04]">
-            <HugeiconsIcon icon={SparklesIcon} className="size-3.5" />
-            <span>Hob AI</span>
-            <span aria-hidden="true" className="text-neutral-300">•</span>
-            <span className="inline-flex items-center">
+          <span
+            style={{
+              backgroundImage: "url('/image%20copy.webp')",
+              backgroundSize: 'cover',
+              backgroundPosition: '50% 86%',
+            }}
+            className="inline-flex items-center gap-1.5 pl-1.5 pr-3 py-1 rounded-full text-xs font-medium bg-[#060918] text-white border border-white/15 shadow-xs overflow-hidden"
+          >
+            <span className="relative size-5 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+              {!isOrbReady && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-0.5 rounded-full bg-[radial-gradient(circle_at_35%_30%,#f5b8e8_0%,#d946b8_48%,#86198f_100%)] opacity-85"
+                />
+              )}
+              <Persona
+                variant="opal"
+                state="idle"
+                onReady={() => setIsOrbReady(true)}
+                className="size-5"
+              />
+            </span>
+            <span className="shimmer-text-light drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">Hob AI</span>
+            <span aria-hidden="true" className="text-white/40">•</span>
+            <span className="inline-flex items-center tabular-nums text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
               <TextMorph>{activeHobCount}</TextMorph>
               <span>/3</span>
             </span>

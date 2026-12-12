@@ -4,6 +4,7 @@ import React from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Notification02Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
+import BellToggle from '@/components/ui/bell-toggle'
 import { TextMorph } from '@/components/ui/text-morph'
 import { toast } from 'sonner'
 import {
@@ -22,17 +23,23 @@ export function NotificationsSection({
   notifications,
   onNotificationsChange,
 }: NotificationsSectionProps) {
-  const handleUnsubscribePromos = () => {
+  const handleTogglePromos = (enablePromos: boolean) => {
     onNotificationsChange({
       ...notifications,
-      backInStockAlerts: false,
-      wishlistPriceDrops: false,
-      showroomInvites: false,
-      seasonalLookbooks: false,
+      backInStockAlerts: enablePromos,
+      wishlistPriceDrops: enablePromos,
+      showroomInvites: enablePromos,
+      seasonalLookbooks: enablePromos,
     })
-    toast.success('Unsubscribed from promotional updates', {
-      description: 'Operational delivery and warranty alerts remain active.',
-    })
+    if (enablePromos) {
+      toast.success('Promotional updates enabled', {
+        description: 'Back-in-stock, wishlist price drop, and showroom alerts are active.',
+      })
+    } else {
+      toast.success('Unsubscribed from promotional updates', {
+        description: 'Operational delivery and warranty alerts remain active.',
+      })
+    }
   }
 
   const opsActiveCount = [
@@ -54,14 +61,24 @@ export function NotificationsSection({
         title="Notifications &amp; Concierge"
         description="Control real-time dispatch tracking, technician WhatsApp updates, wishlist price alerts, and showroom invitations."
         action={
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleUnsubscribePromos}
-            className="rounded-xl h-9 px-3.5 text-xs font-medium active:scale-[0.97] cursor-pointer"
-          >
-            Unsubscribe Promotions
-          </Button>
+          <BellToggle
+            offLabel="Enable promos"
+            onLabel="Promos active"
+            label="Toggle promotional notifications"
+            color="#ffffff"
+            background="#18181b"
+            onColor="#18181b"
+            onBackground="#f5f3f0"
+            size="sm"
+            radius={10}
+            count={promoActiveCount}
+            badge
+            badgeColor="#18181b"
+            badgeTextColor="#ffffff"
+            waves
+            pressed={promoActiveCount > 0}
+            onChange={handleTogglePromos}
+          />
         }
       />
 

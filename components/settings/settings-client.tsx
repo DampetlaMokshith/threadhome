@@ -516,7 +516,14 @@ export function SettingsClient() {
                           {item.label}
                         </p>
                         <p className="text-[11px] text-neutral-500 truncate mt-0.5">
-                          {item.subtitle}
+                          {item.id === 'spaces' ? (
+                            <>
+                              Rooms, finishes &amp;{' '}
+                              <span className="shimmer-text-dark font-medium">Hob AI</span>
+                            </>
+                          ) : (
+                            item.subtitle
+                          )}
                         </p>
                       </div>
                     </button>

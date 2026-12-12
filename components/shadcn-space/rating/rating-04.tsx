@@ -46,40 +46,40 @@ export default function Rating04({
     <div
       className={cn(
         "bg-background flex w-full max-w-md flex-col gap-6 rounded-2xl border border-black/[0.08] p-6",
-        isStacked ? "items-center gap-6" : "sm:flex-row sm:items-center",
+        isStacked ? "flex-row items-end gap-4 sm:flex-col sm:items-center sm:gap-6" : "sm:flex-row sm:items-center",
         className
       )}
     >
       {showSummary && (
         <div
           className={cn(
-            "flex flex-col items-center justify-center",
-            isStacked ? "gap-1.5" : "gap-1 sm:w-32 sm:shrink-0"
+            "flex flex-col items-center justify-center shrink-0",
+            isStacked ? "gap-1 sm:gap-1.5" : "gap-1 sm:w-32 sm:shrink-0"
           )}
         >
           <span className="inline-flex items-baseline gap-0.5 leading-none">
             <span
               className={cn(
                 "text-foreground font-semibold leading-none tabular-nums tracking-tight",
-                isStacked ? "text-5xl sm:text-[54px]" : "text-4xl"
+                isStacked ? "text-4xl sm:text-[54px]" : "text-4xl"
               )}
             >
               <TextMorph>{average.toFixed(1)}</TextMorph>
             </span>
             {isStacked && (
-              <span className="text-muted-foreground text-xl sm:text-2xl font-medium leading-none">
+              <span className="text-muted-foreground text-base sm:text-2xl font-medium leading-none">
                 /5
               </span>
             )}
           </span>
           <div
-            className={cn("flex", isStacked ? "gap-1 mt-1" : "gap-0.5 mt-0.5")}
+            className={cn("flex", isStacked ? "gap-0.5 sm:gap-1 mt-1" : "gap-0.5 mt-0.5")}
             role="img"
             aria-label={`${average.toFixed(1)} out of 5 stars`}
           >
             {Array.from({ length: 5 }, (_, index) => {
               const fill = Math.min(1, Math.max(0, average - index));
-              const starSize = isStacked ? "size-5 sm:size-[22px]" : "size-4";
+              const starSize = isStacked ? "size-3.5 sm:size-[22px]" : "size-4";
               return (
                 <span key={index} className={cn("relative", starSize)}>
                   <HugeiconsIcon icon={StarIcon} className={cn("text-muted-foreground/30 absolute inset-0 fill-current", starSize)} />

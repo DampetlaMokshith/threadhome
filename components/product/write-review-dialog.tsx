@@ -147,7 +147,7 @@ export function WriteReviewDialog({
             variant="ghost"
             size="icon-sm"
             aria-label="Close review drawer"
-            className="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 rounded-full bg-[#f5f3f0] text-muted-foreground hover:bg-[#ebe7e2] hover:text-foreground cursor-pointer"
+            className="hidden sm:inline-flex absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 rounded-full bg-[#f5f3f0] text-muted-foreground hover:bg-[#ebe7e2] hover:text-foreground cursor-pointer"
           >
             <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
           </Button>
@@ -159,7 +159,7 @@ export function WriteReviewDialog({
             isExpanded ? 'max-h-[calc(96dvh-28px)]' : 'max-h-[calc(84dvh-28px)]'
           )}
         >
-          <DrawerHeader className="mx-auto flex w-full max-w-6xl flex-row items-center justify-between gap-4 border-b border-black/[0.06] pl-5 pr-14 pt-3 pb-3.5 sm:pl-8 sm:pr-16 xl:pr-8 text-left shrink-0">
+          <DrawerHeader className="mx-auto flex w-full max-w-6xl flex-row items-center justify-between gap-4 border-b border-black/[0.06] px-5 pt-3 pb-3.5 sm:pl-8 sm:pr-16 xl:pr-8 text-left shrink-0">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
               <DrawerTitle className="text-xl sm:text-2xl font-medium tracking-tight text-foreground">
                 Write a Review

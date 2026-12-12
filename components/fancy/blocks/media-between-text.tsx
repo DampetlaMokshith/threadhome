@@ -102,6 +102,12 @@ interface MediaBetweenTextProps {
   }
 
   /**
+   * Allow tap/click toggle on touch/mobile screens while keeping hover on pointer devices
+   * @default false
+   */
+  toggleOnMobileClick?: boolean
+
+  /**
    * Optional class name for the root element
    */
   className?: string
@@ -142,6 +148,7 @@ export const MediaBetweenText = forwardRef<
       playsInline = true,
       alt,
       triggerType = "hover",
+      toggleOnMobileClick = false,
       containerRef,
       useInViewOptionsProp = {
         once: true,
@@ -168,6 +175,7 @@ export const MediaBetweenText = forwardRef<
     const inViewResult = useInView(componentRef || containerRef, useInViewOptionsProp)
     const isInView = triggerType === 'inView' ? inViewResult : false
     const [isHovered, setIsHovered] = useState(false)
+    const [isClickedOpen, setIsClickedOpen] = useState(false)
 
     useImperativeHandle(ref, () => ({
       animate: () => setIsAnimating(true),
@@ -176,7 +184,7 @@ export const MediaBetweenText = forwardRef<
 
     const shouldAnimate =
       triggerType === "hover"
-        ? isHovered
+        ? isHovered || isClickedOpen
         : triggerType === "inView"
           ? isInView
           : triggerType === "ref"
@@ -185,12 +193,28 @@ export const MediaBetweenText = forwardRef<
 
     const TextTag = as || 'p'
 
+    const handleToggleMobile = () => {
+      if (!toggleOnMobileClick) return
+      if (typeof window !== "undefined" && window.innerWidth < 640) {
+        setIsClickedOpen((prev) => !prev)
+      }
+    }
+
     return (
       <div
         className={cn("flex", className)}
         ref={componentRef}
-        onMouseEnter={() => triggerType === "hover" && setIsHovered(true)}
-        onMouseLeave={() => triggerType === "hover" && setIsHovered(false)}
+        onClick={handleToggleMobile}
+        onMouseEnter={() => {
+          if (triggerType === "hover" && typeof window !== "undefined" && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) {
+            setIsHovered(true)
+          }
+        }}
+        onMouseLeave={() => {
+          if (triggerType === "hover" && typeof window !== "undefined" && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches) {
+            setIsHovered(false)
+          }
+        }}
       >
         <motion.div layout className={leftTextClassName}>
           <TextTag>{firstText}</TextTag>

@@ -141,7 +141,7 @@ export function PaymentsSection({
           </span>
         }
       >
-        <div className="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-6 items-center">
+        <div className="px-5 pt-6 pb-8 sm:px-6 sm:pt-7 sm:pb-9 grid grid-cols-1 lg:grid-cols-[320px_minmax(0,1fr)] gap-6 items-center">
           <CreditCardGlass
             className="mx-auto lg:mx-0"
             holderName={holderName}

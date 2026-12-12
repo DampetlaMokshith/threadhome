@@ -60,17 +60,19 @@ export function Connect() {
         </div>
       </div>
 
-      {/* Dither Map - Wide, borderless, full-spread replica of Image 2 */}
-      <div className="w-full relative overflow-visible py-1">
-        <DotMap
-          markers={AIRPORTS}
-          arcs={ARCS}
-          accent="blue"
-          color="grey"
-          columns={160}
-          shape="square"
-          className="w-full h-auto"
-        />
+      {/* Dither Map - Zoomed & fixed hub view on mobile; full-spread replica on desktop */}
+      <div className="w-full relative overflow-hidden sm:overflow-visible h-[215px] sm:h-auto rounded-2xl sm:rounded-none py-1 flex items-center justify-center sm:block">
+        <div className="w-full origin-[56%_46%] scale-[1.75] sm:scale-100 pointer-events-none sm:pointer-events-auto">
+          <DotMap
+            markers={AIRPORTS}
+            arcs={ARCS}
+            accent="blue"
+            color="grey"
+            columns={160}
+            shape="square"
+            className="w-full h-auto"
+          />
+        </div>
       </div>
     </div>
   );

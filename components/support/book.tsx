@@ -43,10 +43,23 @@ export const Book = ({
 
   return (
     <div 
-      className="inline-block w-fit group" 
+      className="inline-block w-fit group select-none touch-manipulation" 
       onClick={handleClick}
-      onMouseEnter={() => setIsHovered(true)}
+      onKeyDown={(e) => {
+        if (catalogUrl && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          handleClick();
+        }
+      }}
+      onMouseEnter={() => {
+        if (typeof window !== 'undefined' && window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+          setIsHovered(true);
+        }
+      }}
       onMouseLeave={() => setIsHovered(false)}
+      onTouchStart={() => setIsHovered(true)}
+      onTouchEnd={() => setIsHovered(false)}
+      onTouchCancel={() => setIsHovered(false)}
       role={catalogUrl ? "button" : undefined}
       tabIndex={catalogUrl ? 0 : undefined}
       style={{ cursor: catalogUrl ? 'pointer' : 'default', perspective: 900 }}

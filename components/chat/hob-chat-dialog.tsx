@@ -752,7 +752,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
               />
               <span
                 ref={hobTitleRef}
-                className="text-[14px] sm:text-[15px] font-medium text-neutral-900 tracking-[-0.01em] whitespace-nowrap shrink-0"
+                className="text-[14px] sm:text-[15px] font-medium shimmer-text-dark tracking-[-0.01em] whitespace-nowrap shrink-0"
               >
                 Hob AI
               </span>
@@ -884,7 +884,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                     <div className="flex-1 flex flex-col items-center justify-center text-center px-4 sm:px-6 py-12 sm:py-16">
                       <p className="text-sm font-medium text-neutral-600">No previous chat yet</p>
                       <p className="text-xs text-neutral-400 mt-1">
-                        Ask Hob a question below and your conversation will be saved here.
+                        Ask Hob AI a question below and your conversation will be saved here.
                       </p>
                     </div>
                   ) : (

@@ -60,8 +60,7 @@ export function SettingsCard({
   return (
     <section
       className={cn(
-        'bg-white rounded-2xl overflow-hidden shadow-xs border',
-        tone === 'danger' ? 'border-rose-200/80' : 'border-gray-200/80',
+        'bg-white rounded-2xl overflow-hidden',
         className
       )}
     >

@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentPropsWithoutRef } from 'react'
+import { forwardRef, useId, type ComponentPropsWithoutRef } from 'react'
 
 import { cn } from '@/lib/utils'
 
@@ -26,8 +26,11 @@ export const CreditCardGlass = forwardRef<HTMLDivElement, CreditCardGlassProps>(
       ...props
     },
     ref,
-  ) => (
-    <div
+  ) => {
+    const chipGradientId = useId()
+
+    return (
+      <div
       ref={ref}
       data-slot="credit-card-glass"
       className={cn(
@@ -71,8 +74,30 @@ export const CreditCardGlass = forwardRef<HTMLDivElement, CreditCardGlassProps>(
         >
           <div
             data-slot="credit-card-glass-chip"
-            className="h-7 w-10 rounded-md bg-linear-to-br from-amber-300 to-amber-500 opacity-90 ring-1 ring-inset ring-amber-100/40"
-          />
+            className="h-[30px] w-[42px] shrink-0 overflow-hidden rounded-[6px] shadow-[inset_0_1px_1px_rgba(255,255,255,0.55),0_1px_2px_rgba(0,0,0,0.35)]"
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 44 32" className="h-full w-full block" fill="none">
+              <defs>
+                <linearGradient id={chipGradientId} x1="0" y1="0" x2="44" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#f7e2be" />
+                  <stop offset="35%" stopColor="#e5bb7c" />
+                  <stop offset="68%" stopColor="#f5dfb9" />
+                  <stop offset="100%" stopColor="#d49f54" />
+                </linearGradient>
+              </defs>
+              <rect x="0.5" y="0.5" width="43" height="31" rx="6" fill={`url(#${chipGradientId})`} />
+              <g stroke="#2a2118" strokeOpacity="0.72" strokeWidth="1.15" strokeLinecap="round">
+                <rect x="16.5" y="5.5" width="11" height="21" rx="5.5" />
+                <line x1="22" y1="0.5" x2="22" y2="5.5" />
+                <line x1="22" y1="26.5" x2="22" y2="31.5" />
+                <line x1="0.5" y1="11" x2="16.5" y2="11" />
+                <line x1="0.5" y1="21" x2="16.5" y2="21" />
+                <line x1="27.5" y1="11" x2="43.5" y2="11" />
+                <line x1="27.5" y1="21" x2="43.5" y2="21" />
+              </g>
+            </svg>
+          </div>
 
           <span className="font-mono text-[10px] tracking-[0.2em] text-white/45 uppercase">
             {tier}
@@ -116,7 +141,8 @@ export const CreditCardGlass = forwardRef<HTMLDivElement, CreditCardGlassProps>(
         </div>
       </div>
     </div>
-  ),
+    )
+  },
 )
 
 CreditCardGlass.displayName = 'CreditCardGlass'

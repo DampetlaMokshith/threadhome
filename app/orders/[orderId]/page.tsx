@@ -422,7 +422,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 initial={{ opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: 0.15 }}
-                className="bg-white border border-gray-200/80 rounded-[10px] p-5 xl:p-6 shadow-xs"
+                className="bg-white  p-5 xl:p-6 "
               >
                 <h2 className="type-large-body font-medium text-foreground tracking-tight mb-5">Order Summary</h2>
 
@@ -484,23 +484,13 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 initial={{ opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.3, delay: 0.22 }}
-                className="bg-white border border-gray-200/80 rounded-[10px] p-5 xl:p-6 shadow-xs"
+                className="bg-white p-5 xl:p-6 "
               >
                 <div className="flex items-center justify-between gap-2 mb-4">
                   <h2 className="type-large-body font-medium text-foreground tracking-tight">
                     Payment Card
                   </h2>
-                  <span
-                    className={cn(
-                      "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] text-[11px] font-medium border shrink-0",
-                      payStyle.bg,
-                      payStyle.text,
-                      payStyle.border
-                    )}
-                  >
-                    <span className={cn("size-1.5 rounded-full", payStyle.dot)} />
-                    {paymentStatus.label}
-                  </span>
+                  
                 </div>
 
                 <CreditCardGlass

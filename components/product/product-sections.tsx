@@ -260,6 +260,28 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
     }
   }, [user?.id, product._id, product.reviews?.length])
 
+  const reviewsScrollRef = useRef<HTMLDivElement>(null)
+  const [reviewsEdges, setReviewsEdges] = useState({
+    canScrollLeft: false,
+    canScrollRight: (product.reviews?.length ?? 0) > 2,
+  })
+
+  const updateReviewsEdges = useCallback(() => {
+    const el = reviewsScrollRef.current
+    if (!el) return
+    const { scrollLeft, scrollWidth, clientWidth } = el
+    setReviewsEdges({
+      canScrollLeft: scrollLeft > 4,
+      canScrollRight: scrollLeft + clientWidth < scrollWidth - 4,
+    })
+  }, [])
+
+  useEffect(() => {
+    updateReviewsEdges()
+    window.addEventListener('resize', updateReviewsEdges)
+    return () => window.removeEventListener('resize', updateReviewsEdges)
+  }, [updateReviewsEdges, product.reviews?.length])
+
   const handleWriteReview = () => {
     if (!user) {
       toast.error('Please log in to write a review', {
@@ -583,19 +605,20 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                     onWriteReview={handleWriteReview}
                   />
 
-                  {/* Middle: Vertical rotated "that's a nice () product!" divider on lg+ (horizontal on mobile/tablet) */}
+                  {/* Middle: Vertical rotated "that's a nice () product!" divider on lg+ (horizontal click-to-open on mobile) */}
                   <div className="flex items-center justify-center min-h-[58px] lg:min-h-[290px] overflow-visible">
-                    <div className="lg:rotate-90 flex items-center justify-center">
+                    <div className="w-full sm:w-auto lg:rotate-90 flex items-center justify-center">
                       <MediaBetweenText
                         as="span"
-                        firstText="&apos;that's a nice ("
-                        secondText=") product!&apos;"
+                        firstText="'that's a nice ("
+                        secondText=") product!'"
                         mediaUrl={productImage}
                         mediaType="image"
                         triggerType="hover"
+                        toggleOnMobileClick
                         mediaContainerClassName="h-[58px] sm:h-[76px] max-w-[76px] sm:max-w-none overflow-hidden flex items-center justify-center"
                         mediaClassName="object-contain lg:-rotate-90"
-                        className="cursor-pointer text-[20px] sm:text-[24px] lg:text-[24px] leading-tight tracking-tight text-[#ff5941] lowercase font-medium flex items-center whitespace-nowrap"
+                        className="w-full sm:w-auto justify-center cursor-pointer text-[20px] sm:text-[24px] lg:text-[24px] leading-tight tracking-tight text-[#ff5941] lowercase font-medium flex items-center whitespace-nowrap py-2 sm:py-0"
                         leftTextClassName=""
                         rightTextClassName=""
                         animationVariants={{
@@ -622,13 +645,19 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                   </div>
                 </div>
 
-                {/* Bottom Compact Individual Reviews Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
-                  {product.reviews.map((review) => (
-                    <div
-                      key={review._id}
-                      className="border border-gray-200 p-3.5 sm:p-4 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col min-h-[120px] rounded-xl"
-                    >
+                {/* Bottom Compact Individual Reviews (2-up horizontal scroll with progressive blur on mobile; grid on sm+) */}
+                <div className="relative -mx-4 sm:mx-0">
+                  <div
+                    ref={reviewsScrollRef}
+                    onScroll={updateReviewsEdges}
+                    className="flex flex-nowrap gap-3 overflow-x-auto scrollbar-hide touch-pan-x snap-x snap-proximity px-4 sm:px-0 sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-5 sm:overflow-visible"
+                    style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+                  >
+                    {product.reviews.map((review) => (
+                      <div
+                        key={review._id}
+                        className="w-[calc(50%-6px)] shrink-0 snap-start sm:w-auto sm:shrink border border-gray-200 p-3 sm:p-4 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col min-h-[120px] rounded-xl"
+                      >
                       {/* Header: Reviewer Profile Circle, Name, Stars and Date/Year */}
                       <div className="flex items-start justify-between gap-2 mb-2.5">
                         <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -738,6 +767,35 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                       )}
                     </div>
                   ))}
+                  </div>
+
+                  {/* Mobile Progressive Blur at Left & Right Ends when 3+ reviews exist */}
+                  {product.reviews.length >= 3 && (
+                    <>
+                      <div
+                        aria-hidden="true"
+                        className={`sm:hidden progressive-blur-scroll-left transition-opacity duration-200 ${
+                          reviewsEdges.canScrollLeft ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      >
+                        <div />
+                        <div />
+                        <div />
+                        <div />
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className={`sm:hidden progressive-blur-scroll-right transition-opacity duration-200 ${
+                          reviewsEdges.canScrollRight ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      >
+                        <div />
+                        <div />
+                        <div />
+                        <div />
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             ) : (
@@ -811,11 +869,11 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
               </div>
 
               {/* Right Side - Book Component */}
-              <div className="lg:col-span-5 xl:col-span-4 flex items-center justify-center lg:justify-end lg:pt-14 xl:pt-16">
+              <div className="lg:col-span-5 xl:col-span-4 flex items-center justify-center lg:justify-end pt-1 pb-2 lg:pb-0 lg:pt-14 xl:pt-16">
                 <Book
                   title="Product Manual & Documentation"
                   variant="simple"
-                  width={250}
+                  width={{ sm: 175, md: 220, lg: 250 }}
                   textured
                   catalogUrl={product.catalogUrl}
                   brandLogo={product.brand?.logo ? getSanityImageUrl(product.brand.logo, { width: 300, fit: 'max', quality: 90 }) : undefined}
