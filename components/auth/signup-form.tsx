@@ -232,7 +232,7 @@ export function SignupForm({ initialNext = '/' }: SignupFormProps) {
                 }}
                 disabled={loading}
                 aria-invalid={!!fullNameError}
-                className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
+                className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base sm:text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
               />
               {fullNameError && (
                 <p className="mt-1 text-xs font-medium text-red-600">{fullNameError}</p>
@@ -255,7 +255,7 @@ export function SignupForm({ initialNext = '/' }: SignupFormProps) {
                 }}
                 disabled={loading}
                 aria-invalid={!!emailError}
-                className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
+                className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base sm:text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
               />
               {emailError && (
                 <p className="mt-1 text-xs font-medium text-red-600">{emailError}</p>
@@ -279,7 +279,7 @@ export function SignupForm({ initialNext = '/' }: SignupFormProps) {
                   }}
                   disabled={loading}
                   aria-invalid={!!passwordError}
-                  className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 pr-10 text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
+                  className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 pr-10 text-base sm:text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
                 />
                 <button
                   type="button"

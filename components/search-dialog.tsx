@@ -346,7 +346,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
               },
             }}
             style={{ transformOrigin: '50% 0' }}
-            className="relative z-10 w-full max-w-[540px] max-h-[calc(100vh-24px)] flex flex-col rounded-[22px] bg-white shadow-[0_22px_60px_rgba(23,24,26,0.18),0_0_0_1px_rgba(23,24,26,0.08)] overflow-hidden"
+            className="relative z-10 w-full max-w-[540px] max-h-[calc(100dvh-24px)] flex flex-col rounded-[22px] bg-white shadow-[0_22px_60px_rgba(23,24,26,0.18),0_0_0_1px_rgba(23,24,26,0.08)] overflow-hidden"
             role="dialog"
             aria-modal="true"
             aria-label="Search products"
@@ -367,7 +367,7 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
                   placeholder="Search products, brands, categories..."
                   fontSize={15}
                   autoFocus
-                  className="w-full bg-transparent text-[15px] font-normal text-neutral-900 placeholder:text-neutral-400 outline-none"
+                  className="w-full bg-transparent text-base sm:text-[15px] font-normal text-neutral-900 placeholder:text-neutral-400 outline-none"
                   wrapperClassName="w-full bg-transparent p-0 max-w-none border-0 has-[:focus-visible]:outline-none"
                   caretClassName="bg-black"
                 />

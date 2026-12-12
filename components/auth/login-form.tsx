@@ -220,7 +220,7 @@ export function LoginForm({
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   disabled={loading}
-                  className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 pr-10 text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
+                  className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 pr-10 text-base sm:text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
                 />
                 <button
                   type="button"
@@ -308,7 +308,7 @@ export function LoginForm({
                 if (error) setError('')
               }}
               disabled={loading}
-              className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
+              className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 text-base sm:text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
             />
           </div>
 
@@ -338,7 +338,7 @@ export function LoginForm({
                   if (error) setError('')
                 }}
                 disabled={loading}
-                className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 pr-10 text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
+                className="h-10 w-full rounded-lg border border-neutral-200 bg-white px-3 pr-10 text-base sm:text-sm text-neutral-950 placeholder:text-neutral-400 shadow-2xs focus:border-neutral-900 focus:outline-none focus:ring-2 focus:ring-neutral-900/10 disabled:opacity-50"
               />
               <button
                 type="button"

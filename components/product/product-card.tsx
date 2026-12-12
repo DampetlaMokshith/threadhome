@@ -314,7 +314,7 @@ export default function ProductCard({
 
   return (
     <div className="group relative">
-      <div className="relative bg-white rounded-[18px] overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-all duration-300">
+      <div className="relative bg-white rounded-[18px] overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-shadow duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
         {/* Image Container */}
         <div className="relative aspect-square bg-gray-100 overflow-hidden">
           {/* Stacked Discount & Stock Badges (prevent overlap) */}
@@ -345,7 +345,7 @@ export default function ProductCard({
               onClick={handleWishlistClick}
               disabled={isWishlistPending}
               aria-busy={isWishlistPending}
-              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md hover:shadow-lg transition-all active:scale-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait ${
+              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lg transition-[transform,opacity,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait after:content-[''] after:absolute after:-inset-1.5 sm:after:hidden ${
                 isWishlisted ? 'opacity-100' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100'
               }`}
               aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
@@ -370,7 +370,7 @@ export default function ProductCard({
                 src={store.previewImageUrl || '/placeholder.png'}
                 alt={product.title}
                 fill
-                className={`object-cover transition-all duration-500 group-hover:scale-110 ${
+                className={`object-cover transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 ${
                   imageLoading ? 'opacity-0' : 'opacity-100'
                 }`}
                 onLoad={() => setImageLoading(false)}
@@ -394,7 +394,7 @@ export default function ProductCard({
             )}
 
             {/* Title */}
-            <h3 className="type-small-body text-foreground line-clamp-2 min-h-[2.5rem]">
+            <h3 className="type-small-body text-foreground line-clamp-2 min-h-[2.5rem] text-pretty">
               {product.title}
             </h3>
 
@@ -459,7 +459,7 @@ export default function ProductCard({
                   onClick={handleAddToCart}
                   disabled={!isAvailable || isCartPending}
                   aria-busy={isCartPending}
-                  className="bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer"
+                  className="relative bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer after:content-[''] after:absolute after:-inset-1.5 sm:after:hidden"
                   aria-label={`Add ${product.title} to cart`}
                 >
                   <HugeiconsIcon icon={ShoppingCart01Icon} size={16} className="text-white" />

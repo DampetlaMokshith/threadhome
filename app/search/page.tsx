@@ -74,7 +74,7 @@ export default async function SearchPage({
                 defaultValue={query}
                 placeholder="Search refrigerators, 4K TVs, washing machines..."
                 aria-label="Search products"
-                className="w-full bg-transparent text-sm text-neutral-900 placeholder:text-neutral-400 outline-none"
+                className="w-full bg-transparent text-base sm:text-sm text-neutral-900 placeholder:text-neutral-400 outline-none"
               />
             </div>
             <Button type="submit" className="h-11 px-6 rounded-full">

@@ -78,7 +78,7 @@ export const QuantityStepperButton = forwardRef<
         className={cn(
           "inline-flex items-stretch gap-1 bg-neutral-100 select-none",
           "shadow-[inset_0_1px_2px_rgba(0,0,0,0.08),inset_0_2px_4px_rgba(0,0,0,0.05),inset_0_-2px_3px_rgba(0,0,0,0.06),0_1px_0_rgba(255,255,255,0.9)]",
-          size === "sm" ? "h-8 rounded-[10px] p-[3px]" : size === "lg" ? "h-13 rounded-2xl p-1.5" : "h-11 rounded-[10px] p-1",
+          size === "sm" ? "h-8 rounded-[10px] p-[3px] text-xs" : size === "lg" ? "h-13 rounded-2xl p-1.5 text-base" : "h-11 rounded-[10px] p-1 text-xs",
           disabled && "opacity-50 pointer-events-none",
           className,
         )}
@@ -105,7 +105,7 @@ export const QuantityStepperButton = forwardRef<
         <span
           className={cn(
             "flex items-center justify-center text-neutral-900 tabular-nums [text-shadow:0_1px_0_rgba(255,255,255,0.8)] font-medium",
-            size === "sm" ? "min-w-7 px-1.5 text-sm" : size === "lg" ? "min-w-12 px-3 text-base" : "min-w-10 px-2 text-sm",
+            size === "sm" ? "min-w-7 px-1.5 text-xs" : size === "lg" ? "min-w-12 px-3 text-base" : "min-w-10 px-2 text-xs",
           )}
           aria-live="polite"
         >

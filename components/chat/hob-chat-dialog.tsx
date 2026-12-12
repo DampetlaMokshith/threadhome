@@ -24,11 +24,15 @@ import { TextMorph } from '@/components/ui/text-morph'
 import { ScrollArea } from '@/components/ui/scroll-area'
 
 const HEADER_ORB_SIZE = 24
-const ORB_SPRING = {
-  type: 'spring' as const,
-  stiffness: 340,
-  damping: 30,
-  mass: 0.85,
+const ORB_TRANSITION = {
+  x: { duration: 0.44, ease: [0.32, 0.72, 0, 1] as const, delay: 0.04 },
+  y: { duration: 0.38, ease: [0.22, 1, 0.36, 1] as const, delay: 0.03 },
+  scale: { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const, delay: 0.04 },
+}
+const ORB_HEADER_SPACER_TRANSITION = {
+  duration: 0.4,
+  ease: [0.22, 1, 0.36, 1] as const,
+  delay: 0.04,
 }
 
 interface OrbLayout {
@@ -254,6 +258,11 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
   const [isOrbReady, setIsOrbReady] = useState(false)
   const [idleIconIndex, setIdleIconIndex] = useState(0)
   const [orbLayout, setOrbLayout] = useState<OrbLayout | null>(null)
+  const [mobileViewport, setMobileViewport] = useState<{
+    height: number
+    offsetTop: number
+    keyboardOpen: boolean
+  } | null>(null)
   const shouldReduceMotion = useReducedMotion()
   const isUserTyping = input.length > 0
   const hasLoadedStorageRef = useRef(false)
@@ -272,24 +281,42 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
     const titleEl = hobTitleRef.current
     if (!dialogEl || !assistEl || !titleEl) return
 
+    let rafId = 0
     const measure = () => {
       const assistSize = assistEl.offsetWidth || 96
       const assistPos = getRelativeOffset(assistEl, dialogEl)
-      const titlePos = getRelativeOffset(titleEl, dialogEl)
-      const headerCenterX = titlePos.x + titleEl.offsetWidth + 6 + HEADER_ORB_SIZE / 2
-      const headerCenterY = titlePos.y + titleEl.offsetHeight / 2
+      const titleParent = titleEl.parentElement || titleEl
+      const headerStartPos = getRelativeOffset(titleParent, dialogEl)
+      const headerCenterX = headerStartPos.x + HEADER_ORB_SIZE / 2
+      const headerCenterY = headerStartPos.y + titleParent.offsetHeight / 2
 
-      setOrbLayout({
+      const nextLayout: OrbLayout = {
         assistX: assistPos.x,
         assistY: assistPos.y,
         assistSize,
         headerX: headerCenterX - assistSize / 2,
         headerY: headerCenterY - assistSize / 2,
-      })
+      }
+
+      setOrbLayout((prev) =>
+        prev &&
+        prev.assistX === nextLayout.assistX &&
+        prev.assistY === nextLayout.assistY &&
+        prev.assistSize === nextLayout.assistSize &&
+        prev.headerX === nextLayout.headerX &&
+        prev.headerY === nextLayout.headerY
+          ? prev
+          : nextLayout
+      )
     }
 
-    const rafId = window.requestAnimationFrame(measure)
-    const observer = new ResizeObserver(measure)
+    const scheduleMeasure = () => {
+      window.cancelAnimationFrame(rafId)
+      rafId = window.requestAnimationFrame(measure)
+    }
+
+    scheduleMeasure()
+    const observer = new ResizeObserver(scheduleMeasure)
     observer.observe(dialogEl)
     observer.observe(assistEl)
     observer.observe(titleEl)
@@ -350,6 +377,41 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
     }
   }, [messages, isStreaming, open, viewMode])
 
+  // Track visualViewport on mobile (<640px) so the dialog stays cleanly above the virtual keyboard
+  useEffect(() => {
+    if (!open || typeof window === 'undefined') {
+      setMobileViewport(null)
+      return
+    }
+
+    const updateViewport = () => {
+      if (window.innerWidth >= 640) {
+        setMobileViewport(null)
+        return
+      }
+      const vv = window.visualViewport
+      if (!vv) return
+      const keyboardOpen = window.innerHeight - vv.height > 110
+      setMobileViewport({
+        height: vv.height,
+        offsetTop: vv.offsetTop,
+        keyboardOpen,
+      })
+    }
+
+    updateViewport()
+    const vv = window.visualViewport
+    vv?.addEventListener('resize', updateViewport)
+    vv?.addEventListener('scroll', updateViewport)
+    window.addEventListener('resize', updateViewport)
+
+    return () => {
+      vv?.removeEventListener('resize', updateViewport)
+      vv?.removeEventListener('scroll', updateViewport)
+      window.removeEventListener('resize', updateViewport)
+    }
+  }, [open])
+
   // Focus management & clear Assist stage when dialog closes (preserving history in View Chat)
   useEffect(() => {
     if (!open) return
@@ -357,8 +419,10 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
     previousFocusRef.current = document.activeElement as HTMLElement | null
 
     const focusTimer = setTimeout(() => {
-      const inputEl = dialogRef.current?.querySelector('input')
-      inputEl?.focus({ preventScroll: true })
+      if (window.innerWidth >= 640) {
+        const inputEl = dialogRef.current?.querySelector('input')
+        inputEl?.focus({ preventScroll: true })
+      }
     }, 50)
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -438,9 +502,12 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
     setIsStreaming(true)
     setApiKeyMissing(false)
 
-    // 25-second client-side timeout safeguard to prevent hanging indefinitely
+    // 30-second client-side timeout safeguard to prevent hanging indefinitely
     const abortController = new AbortController()
-    const timeoutId = setTimeout(() => abortController.abort(), 25000)
+    const timeoutId = setTimeout(
+      () => abortController.abort(new DOMException('Request timed out', 'AbortError')),
+      30000
+    )
     let finalAssistantContent = ''
 
     try {
@@ -516,13 +583,15 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
       }
     } catch (err) {
       clearTimeout(timeoutId)
-      console.error('Hob chat error:', err)
-      const errorMsg =
-        err instanceof Error && err.name === 'AbortError'
-          ? 'Response timed out. Please try asking again.'
-          : err instanceof Error
-            ? err.message
-            : 'Unable to connect with Hob. Please try again shortly.'
+      const isAbort = err instanceof Error && err.name === 'AbortError'
+      if (!isAbort && process.env.NODE_ENV === 'development') {
+        console.warn('Hob chat error:', err)
+      }
+      const errorMsg = isAbort
+        ? 'Response timed out. Please try asking again.'
+        : err instanceof Error
+          ? err.message
+          : 'Unable to connect with Hob. Please try again shortly.'
 
       finalAssistantContent =
         finalAssistantContent ||
@@ -589,6 +658,15 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
   return (
     <div
       className="fixed inset-0 z-50 pointer-events-none flex justify-center px-2.5 sm:px-6 font-switzer"
+      style={
+        mobileViewport
+          ? {
+              top: mobileViewport.offsetTop,
+              height: mobileViewport.height,
+              bottom: 'auto',
+            }
+          : undefined
+      }
       role="presentation"
     >
       {/* Clear Click-Outside Dismiss Layer (No Background Blur or Dim) */}
@@ -599,14 +677,24 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
       />
 
       {/* Dock-Aligned Container Matching max-w-4xl Dock Geometry Above Ask Hob */}
-      <div className="relative z-10 w-full max-w-4xl h-full pointer-events-none flex items-end justify-center sm:justify-end pb-[calc(env(safe-area-inset-bottom,0px)+4.5rem)] sm:pb-[78px]">
+      <div
+        className={`relative z-10 w-full max-w-4xl h-full pointer-events-none flex items-end justify-center sm:justify-end sm:pb-[78px] ${
+          mobileViewport?.keyboardOpen
+            ? 'pt-2 pb-2'
+            : 'pt-2 pb-[calc(env(safe-area-inset-bottom,0px)+4.5rem)]'
+        }`}
+      >
         {/* Hob AI Assist Card Anchored Right Above Ask Hob */}
         <div
           ref={dialogRef}
           role="dialog"
           aria-modal="true"
           aria-label="Hob AI Assist"
-          className="pointer-events-auto relative w-full max-w-[430px] h-[min(520px,calc(100dvh-6rem))] sm:h-[min(520px,calc(100dvh-9.5rem))] flex flex-col bg-[#f5f5f4] rounded-[20px] sm:rounded-[24px] shadow-[0_20px_50px_-14px_rgba(0,0,0,0.2)] border border-black/[0.08] overflow-hidden origin-bottom sm:origin-bottom-right animate-in fade-in slide-in-from-bottom-2 zoom-in-[0.97] duration-200"
+          className={`pointer-events-auto relative w-full max-w-[430px] sm:h-[min(520px,calc(100dvh-9.5rem))] flex flex-col bg-[#f5f5f4] rounded-[20px] sm:rounded-[24px] shadow-[0_20px_50px_-14px_rgba(0,0,0,0.2)] border border-black/[0.08] overflow-hidden origin-bottom sm:origin-bottom-right animate-in fade-in zoom-in-[0.98] duration-150 ${
+            mobileViewport?.keyboardOpen
+              ? 'h-full max-h-full'
+              : 'h-[min(480px,calc(100%-0.5rem))]'
+          }`}
         >
           {/* Single Persistent WebGL2 Persona Orb gliding smoothly between Assist Center & Header */}
           {orbLayout && (
@@ -624,13 +712,13 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                 scale: viewMode === 'history' ? HEADER_ORB_SIZE / orbLayout.assistSize : 1,
                 opacity: 1,
               }}
-              transition={shouldReduceMotion ? { duration: 0 } : ORB_SPRING}
+              transition={shouldReduceMotion ? { duration: 0 } : ORB_TRANSITION}
               style={{
                 width: orbLayout.assistSize,
                 height: orbLayout.assistSize,
                 transformOrigin: 'center center',
               }}
-              className="pointer-events-none absolute top-0 left-0 z-20 rounded-full flex items-center justify-center"
+              className="pointer-events-none absolute top-0 left-0 z-20 rounded-full flex items-center justify-center will-change-transform transform-gpu"
             >
               <span
                 aria-hidden="true"
@@ -651,19 +739,23 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
           {/* Top Minimal Header */}
           <div className="flex items-center justify-between px-4 pt-3.5 pb-1.5 sm:px-5 sm:pt-4 sm:pb-2 shrink-0 gap-2">
             <div className="flex items-center min-w-0">
+              <motion.span
+                aria-hidden="true"
+                initial={false}
+                animate={{ width: viewMode === 'history' ? HEADER_ORB_SIZE + 8 : 0 }}
+                transition={
+                  shouldReduceMotion || mobileViewport !== null
+                    ? { duration: 0 }
+                    : ORB_HEADER_SPACER_TRANSITION
+                }
+                className="inline-block shrink-0 h-6"
+              />
               <span
                 ref={hobTitleRef}
                 className="text-[14px] sm:text-[15px] font-medium text-neutral-900 tracking-[-0.01em] whitespace-nowrap shrink-0"
               >
                 Hob AI
               </span>
-              <motion.span
-                aria-hidden="true"
-                initial={false}
-                animate={{ width: viewMode === 'history' ? HEADER_ORB_SIZE + 8 : 0 }}
-                transition={shouldReduceMotion ? { duration: 0 } : ORB_SPRING}
-                className="inline-block shrink-0 h-6"
-              />
               <span className="ml-1.5 sm:ml-2 text-xs text-neutral-400 truncate max-w-[165px] sm:max-w-[215px]">
                 ·{' '}
                 <TextMorph>
@@ -713,7 +805,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
           )}
 
           {/* Stacked Body Views (Both kept mounted in layout for instant orb coordinate & smooth crossfade) */}
-          <div className="relative flex-1 min-h-0 overflow-hidden">
+          <div className="relative flex-1 min-h-0 overflow-hidden [contain:layout_style_paint]">
             {/* Assist Center Stage */}
             <div
               aria-hidden={viewMode !== 'assist'}
@@ -724,7 +816,11 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
               {/* Measured Center Slot for Persistent Persona Orb */}
               <div
                 ref={assistSlotRef}
-                className="relative size-20 sm:size-28 rounded-full flex items-center justify-center shrink-0 mb-3 sm:mb-4"
+                className={`relative sm:size-28 rounded-full flex items-center justify-center shrink-0 sm:mb-4 ${
+                  mobileViewport?.keyboardOpen
+                    ? 'size-[clamp(64px,16vw,84px)] mb-2'
+                    : 'size-[clamp(112px,30vw,148px)] mb-3'
+                }`}
               >
                 {!orbLayout && (
                   <span

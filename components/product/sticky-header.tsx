@@ -127,7 +127,7 @@ export function StickyHeader({
       <div
         role="region"
         aria-label="Product quick buy dock"
-        className="sticky bottom-3 z-40 mt-10 sm:mt-14 w-full px-2.5 sm:px-6 overflow-x-clip pointer-events-none flex justify-center"
+        className="sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 mt-10 sm:mt-14 w-full px-2.5 sm:px-6 overflow-x-clip pointer-events-none flex justify-center"
       >
         <div className="relative flex items-stretch justify-center w-full max-w-4xl gap-0.5 isolate">
           {/* Progressive Blur Only Under Floating Dock (Fades Out Smoothly When Settled Below Support) */}
@@ -151,7 +151,7 @@ export function StickyHeader({
               <div className="flex items-center justify-between h-full pl-2 pr-1.5 sm:pl-2.5 sm:pr-2 gap-2 sm:gap-3">
                 {/* Main product image (mobile & desktop) */}
                 {productImage && (
-                  <div className="size-9 sm:size-10 overflow-hidden bg-neutral-50 shrink-0">
+                  <div className="size-9 sm:size-10 rounded-[20px] overflow-hidden bg-neutral-50 shrink-0">
                     <Image
                       src={productImage}
                       alt={title}
