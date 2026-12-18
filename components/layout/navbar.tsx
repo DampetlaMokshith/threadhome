@@ -19,6 +19,7 @@ import {
   VibrantDropdownSeparator,
 } from '@/components/ui/vibrant-dropdown'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
+import { sound } from '@/lib/sound'
 
 const SignOutDialog = dynamic(
   () => import('@/components/auth/sign-out-dialog').then((m) => m.SignOutDialog),
@@ -107,6 +108,7 @@ export default function Navbar() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault()
+        sound.searchOpen()
         setSearchOpen(true)
       }
     }
@@ -274,7 +276,10 @@ export default function Navbar() {
           <AppTooltip content="Search products" shortcut="Ctrl K" side="bottom">
             <button
               type="button"
-              onClick={() => setSearchOpen(true)}
+              onClick={() => {
+                sound.searchOpen()
+                setSearchOpen(true)
+              }}
               className="h-10 w-10 md:w-[190px] lg:w-[240px] xl:w-[280px] md:px-3.5 bg-[#f5f3f0] hover:bg-[#edebe8] transition-all rounded-full flex items-center justify-center md:justify-start gap-2 border border-black/[0.03] shadow-xs cursor-pointer group active:scale-[0.98] shrink-0"
             >
               <HugeiconsIcon

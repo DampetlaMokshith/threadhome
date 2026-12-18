@@ -23,6 +23,7 @@ import { addToCart, getCartItems, updateCartItemQuantity } from '@/lib/supabase/
 import { addToWishlist, removeFromWishlist, isInWishlist as checkIsInWishlist } from '@/lib/supabase/wishlist'
 import { createClient } from '@/lib/supabase/client'
 import { toast } from 'sonner'
+import { sound } from '@/lib/sound'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { AppTooltip } from '@/components/ui/tooltip'
@@ -203,6 +204,7 @@ export function ProductActions({
     const { data: { session } } = await supabase.auth.getSession()
 
     if (!session?.user) {
+      sound.error()
       toast.error('Please log in', {
         description: 'You need to be logged in to add items to cart',
         action: {
@@ -250,6 +252,7 @@ export function ProductActions({
       setQuantity(newQty)
       setIsInCart(true)
       window.dispatchEvent(new Event('cartUpdated'))
+      sound.pop()
       toast.success('Added to cart', {
         description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} added`,
         action: {
@@ -260,6 +263,7 @@ export function ProductActions({
       return true
     } catch (error) {
       console.error('Error adding to cart:', error)
+      sound.error()
       const errorMessage = error instanceof Error ? error.message : 'Failed to add to cart'
       toast.error(errorMessage)
       return false
@@ -280,6 +284,7 @@ export function ProductActions({
     const { data: { session } } = await supabase.auth.getSession()
 
     if (!session?.user) {
+      sound.error()
       toast.error('Please log in', {
         description: 'You need to be logged in to add items to your wishlist',
         action: {
@@ -314,6 +319,7 @@ export function ProductActions({
       if (isInWishlist) {
         await removeFromWishlist(productId)
         setIsInWishlist(false)
+        sound.tap()
         toast.success('Removed from wishlist', {
           description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} removed`,
           action: {
@@ -330,6 +336,7 @@ export function ProductActions({
           image: productImage
         })
         setIsInWishlist(true)
+        sound.wishlist()
         toast.success('Added to wishlist', {
           description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} saved`,
           action: {

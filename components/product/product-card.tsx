@@ -26,6 +26,7 @@ import { useWishlist } from '@/components/wishlist/wishlist-context'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { AppTooltip } from '@/components/ui/tooltip'
+import { sound } from '@/lib/sound'
 
 interface ProductCardProps {
   product: Product
@@ -105,6 +106,7 @@ export default function ProductCard({
     }
 
     if (!activeUser) {
+      sound.error()
       toast.error('Please log in', {
         description: 'You need to be logged in to add items to your wishlist',
         action: {
@@ -151,6 +153,7 @@ export default function ProductCard({
       
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('wishlistUpdated'))
+      sound.wishlist()
       toast.success('Added to wishlist', {
         description: `${product.title.length > 28 ? product.title.slice(0, 28) + '...' : product.title} saved`,
         action: {
@@ -161,6 +164,7 @@ export default function ProductCard({
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('❌ Error updating wishlist:', error)
       setWishlisted(product._id, false)
+      sound.error()
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       toast.error('Failed to add to wishlist', {
         description: errorMessage
@@ -238,6 +242,7 @@ export default function ProductCard({
     }
 
     if (!activeUser) {
+      sound.error()
       toast.error('Please log in', {
         description: 'You need to be logged in to add items to cart',
         action: {
@@ -251,6 +256,7 @@ export default function ProductCard({
     const variantId = firstVariant?.gid || store.variants?.[0]?.store?.gid || ''
 
     if (!variantId) {
+      sound.error()
       toast.error('Product variant not found')
       return
     }
@@ -285,6 +291,7 @@ export default function ProductCard({
 
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('cartUpdated'))
+      sound.pop()
       toast.success('Added to cart', {
         description: `${product.title.length > 28 ? product.title.slice(0, 28) + '...' : product.title} added`,
         action: {
@@ -295,6 +302,7 @@ export default function ProductCard({
       onAddToCart?.(product._id)
     } catch (error) {
       if (process.env.NODE_ENV === 'development') console.error('❌ Error adding to cart:', error)
+      sound.error()
       const errorMessage = error instanceof Error ? error.message : 'Unknown error'
       toast.error('Failed to add to cart', { description: errorMessage })
     } finally {

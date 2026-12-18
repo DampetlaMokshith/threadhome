@@ -4,6 +4,7 @@ import { CSSProperties, useEffect, useRef, useState, useCallback } from "react"
 import { HugeiconsIcon } from "@/components/ui/hugeicon"
 import { Tick01Icon, ChevronRightIcon } from "@hugeicons/core-free-icons"
 import { cn } from "@/lib/utils"
+import { sound } from "@/lib/sound"
 
 export interface SwipeButtonProps extends React.HTMLAttributes<HTMLDivElement> {
   onSwipeComplete?: () => boolean | void | Promise<boolean | void>
@@ -36,6 +37,7 @@ export function SwipeButton({
   const currentXRef = useRef(0)
   const maxSwipeRef = useRef(0)
   const isValidatedRef = useRef(false)
+  const lastSwipeStepRef = useRef(0)
   const onSwipeCompleteRef = useRef(onSwipeComplete)
   onSwipeCompleteRef.current = onSwipeComplete
 
@@ -76,6 +78,7 @@ export function SwipeButton({
 
     const result = await onSwipeCompleteRef.current?.()
     if (result === false) {
+      sound.error()
       isValidatedRef.current = false
       setIsValidated(false)
       setCurrentX(0)
@@ -83,6 +86,7 @@ export function SwipeButton({
       return
     }
 
+    sound.success()
     setIsValidated(true)
   }, [calculateMaxSwipe])
 
@@ -91,8 +95,10 @@ export function SwipeButton({
     calculateMaxSwipe()
     startXRef.current = clientX
     currentXRef.current = 0
+    lastSwipeStepRef.current = 0
     isDraggingRef.current = true
     setIsDragging(true)
+    sound.swipeStart()
   }
 
   const handleMove = useCallback((clientX: number) => {
@@ -104,6 +110,15 @@ export function SwipeButton({
 
     currentXRef.current = newX
     setCurrentX(newX)
+
+    if (maxSwipe > 0) {
+      const progress = newX / maxSwipe
+      const step = Math.floor(progress * 6)
+      if (step !== lastSwipeStepRef.current && step > 0 && step < 6) {
+        lastSwipeStepRef.current = step
+        sound.swipeStep(progress)
+      }
+    }
 
     // Immediate complete if dragged all the way to the end
     if (maxSwipe > 0 && newX >= maxSwipe - 4) {
@@ -128,6 +143,7 @@ export function SwipeButton({
       setIsDragging(false)
       setCurrentX(0)
       currentXRef.current = 0
+      lastSwipeStepRef.current = 0
     }
   }, [disabled, calculateMaxSwipe, completeSwipe])
 

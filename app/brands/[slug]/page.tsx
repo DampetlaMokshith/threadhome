@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon, PackageIcon } from '@hugeicons/core-free-icons'
+import { BackButtonLink } from '@/components/ui/back-button-link'
 import { client } from '@/sanity/lib/client'
 import { getBrandBySlugQuery, getProductsByBrandQuery } from '@/sanity/lib/queries'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
@@ -147,12 +148,11 @@ export default async function BrandDetailPage({
             <span className="text-foreground font-medium">{brand.name}</span>
           </nav>
           <div className="mb-8">
-            <Link href="/brands">
-              <Button variant="ghost" className="mb-4 group">
-                <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Back to All Brands
-              </Button>
-            </Link>
+            <BackButtonLink
+              href="/brands"
+              label="Back to All Brands"
+              buttonClassName="mb-4"
+            />
           </div>
 
           {/* Brand Header */}

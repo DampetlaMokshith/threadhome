@@ -167,7 +167,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
         })
       } else {
         toast.success('Thank you for subscribing!', {
-          description: 'Exclusive home appliance deals and updates are headed your way.',
+          description: 'Exclusive deals & updates are on the way.',
           action: {
             label: 'Browse Products',
             onClick: () => { window.location.href = '/products' },

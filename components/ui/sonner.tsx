@@ -29,7 +29,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       theme={theme as ToasterProps["theme"]}
       position={isMobile ? "bottom-left" : "bottom-center"}
       swipeDirections={["bottom", "left", "right"]}
-      className="toaster group max-sm:!left-3 max-sm:!right-auto max-sm:!w-[72vw] max-sm:[--width:72vw]"
+      className="toaster group sm:[--width:440px] max-sm:!left-3 max-sm:!right-auto max-sm:!w-[72vw] max-sm:[--width:72vw]"
       icons={{
         success: (
           <div className="flex items-center justify-center size-5 rounded-full bg-emerald-500/10 text-emerald-400   shrink-0">
@@ -63,13 +63,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-text": "#ffffff",
           "--normal-border": "rgba(255, 255, 255, 0.12)",
           "--border-radius": "14px",
+          "--width": "440px",
         } as React.CSSProperties
       }
       toastOptions={{
         duration: isMobile ? 2800 : undefined,
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-neutral-950/95 group-[.toaster]:text-white group-[.toaster]:border group-[.toaster]:border-neutral-800 group-[.toaster]:shadow-lg group-[.toaster]:shadow-black/25 group-[.toaster]:rounded-[14px] max-sm:group-[.toaster]:rounded-[12px] group-[.toaster]:px-4.5 max-sm:group-[.toaster]:px-3.5 group-[.toaster]:py-3 max-sm:group-[.toaster]:py-2.5 group-[.toaster]:gap-3 max-sm:group-[.toaster]:gap-2.5 max-sm:group-[.toaster]:!w-[72vw] max-sm:group-[.toaster]:!max-w-[72vw] group-[.toaster]:backdrop-blur-md group-[.toaster]:font-sans group-[.toaster]:items-center",
+            "group toast group-[.toaster]:bg-neutral-950/95 group-[.toaster]:text-white group-[.toaster]:border group-[.toaster]:border-neutral-800 group-[.toaster]:shadow-lg group-[.toaster]:shadow-black/25 group-[.toaster]:rounded-[14px] max-sm:group-[.toaster]:rounded-[12px] group-[.toaster]:px-4.5 max-sm:group-[.toaster]:px-3.5 group-[.toaster]:py-3 max-sm:group-[.toaster]:py-2.5 group-[.toaster]:gap-3 max-sm:group-[.toaster]:gap-2.5 sm:group-[.toaster]:!w-[440px] sm:group-[.toaster]:!max-w-[440px] max-sm:group-[.toaster]:!w-[72vw] max-sm:group-[.toaster]:!max-w-[72vw] group-[.toaster]:backdrop-blur-md group-[.toaster]:font-sans group-[.toaster]:items-center",
           title:
             "text-[13.5px] max-sm:text-[12.5px] font-medium tracking-tight text-white leading-snug",
           description:

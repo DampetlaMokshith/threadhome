@@ -22,6 +22,7 @@ import { AppTooltip } from '@/components/ui/tooltip'
 import { Persona, type PersonaState } from '@/components/ai-elements/persona'
 import { TextMorph } from '@/components/ui/text-morph'
 import { ScrollArea } from '@/components/ui/scroll-area'
+import { sound } from '@/lib/sound'
 
 const HEADER_ORB_SIZE = 24
 const ORB_TRANSITION = {
@@ -416,6 +417,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
   useEffect(() => {
     if (!open) return
 
+    sound.hobOpen()
     previousFocusRef.current = document.activeElement as HTMLElement | null
 
     const focusTimer = setTimeout(() => {
@@ -475,6 +477,8 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
     const query = (textToSend ?? input).trim()
     if (!query || isStreaming) return
 
+    sound.tap()
+    sound.preload()
     setShowAssistReply(true)
 
     const userMessage: Message = {
@@ -581,9 +585,12 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
           )
         )
       }
+
+      sound.aiReply()
     } catch (err) {
       clearTimeout(timeoutId)
       const isAbort = err instanceof Error && err.name === 'AbortError'
+      if (!isAbort) sound.error()
       if (!isAbort && process.env.NODE_ENV === 'development') {
         console.warn('Hob chat error:', err)
       }
@@ -968,7 +975,11 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
               <div className="flex items-center justify-between px-2.5 sm:px-3 py-1.5 sm:py-2 border-t border-black/[0.06]">
                 <button
                   type="button"
-                  onClick={() => setViewMode((prev) => (prev === 'assist' ? 'history' : 'assist'))}
+                  onClick={() => {
+                    if (viewMode === 'history') sound.back()
+                    else sound.tap()
+                    setViewMode((prev) => (prev === 'assist' ? 'history' : 'assist'))
+                  }}
                   className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${viewMode === 'history'
                     ? 'bg-neutral-100 text-neutral-950'
                     : 'text-neutral-800 hover:bg-neutral-100/80'

@@ -6,6 +6,7 @@ import { HugeiconsIcon } from "@/components/ui/hugeicon";
 import { MinusSignIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { AppTooltip } from "@/components/ui/tooltip";
 import { TextMorph } from "@/components/ui/text-morph";
+import { sound } from "@/lib/sound";
 
 export type QuantityStepperButtonProps = Readonly<
   {
@@ -46,6 +47,9 @@ export const QuantityStepperButton = forwardRef<
     const update = (next: number) => {
       if (disabled) return;
       const clamped = Math.min(max, Math.max(min, next));
+      if (clamped !== value) {
+        sound.tick();
+      }
       if (!isControlled) {
         setInternalValue(clamped);
       }

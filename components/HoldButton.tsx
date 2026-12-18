@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { sound } from '@/lib/sound';
 
 export type HoldButtonSize = 'sm' | 'md' | 'lg';
 export type HoldButtonDirection = 'right' | 'up';
@@ -129,6 +130,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   };
 
   const motion = useRef<Motion>({ raf: 0, p: 0, from: 0, to: 0, start: 0 });
+  const holdStepRef = useRef(-1);
   const drive = (to: number, duration: number, ease: (t: number) => number) => {
     const m = motion.current;
     cancelAnimationFrame(m.raf);
@@ -139,6 +141,13 @@ const HoldButton: React.FC<HoldButtonProps> = ({
       const t = duration > 0 ? Math.min(1, (now - m.start) / duration) : 1;
       m.p = m.from + (m.to - m.from) * ease(t);
       buttonRef.current?.style.setProperty('--hb-p', m.p.toFixed(4));
+      if (to === 1 && phaseRef.current === 'holding') {
+        const pulseStep = Math.floor(m.p * 6);
+        if (pulseStep > holdStepRef.current && m.p < 0.96) {
+          holdStepRef.current = pulseStep;
+          sound.holdPulse(m.p);
+        }
+      }
       if (t < 1) {
         m.raf = requestAnimationFrame(step);
         return;
@@ -153,6 +162,8 @@ const HoldButton: React.FC<HoldButtonProps> = ({
     if (phaseRef.current !== 'holding') return;
     if (performance.now() - gesture.current.start < holdTime - 50) return;
     clearTimers();
+    holdStepRef.current = -1;
+    sound.success();
     go('done', inputRef.current);
     onHold?.();
     if (resetAfter > 0) {
@@ -171,6 +182,7 @@ const HoldButton: React.FC<HoldButtonProps> = ({
     gesture.current.rect = button.getBoundingClientRect();
     button.style.setProperty('--hb-w', `${button.offsetWidth}px`);
     button.style.setProperty('--hb-h', `${button.offsetHeight}px`);
+    holdStepRef.current = -1;
     go('holding', kind);
     drive(1, holdTime, LINEAR);
     timers.current.complete = window.setTimeout(complete, holdTime + 100);
@@ -180,10 +192,14 @@ const HoldButton: React.FC<HoldButtonProps> = ({
   const release = ({ drifted = false }: ReleaseOptions = {}) => {
     if (phaseRef.current !== 'holding') return;
     clearTimers();
+    holdStepRef.current = -1;
     const held = performance.now() - gesture.current.start;
     go('idle');
     drive(0, releaseTime, EASE_OUT);
-    if (!drifted && held < TAP_MS) onTap?.();
+    if (!drifted && held < TAP_MS) {
+      sound.tap();
+      onTap?.();
+    }
   };
   const releaseRef = useRef(release);
   releaseRef.current = release;

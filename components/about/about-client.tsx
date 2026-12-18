@@ -23,6 +23,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { ScrollArea, type ScrollEdgeState } from '@/components/ui/scroll-area'
+import { sound } from '@/lib/sound'
 import { SmoothInput } from '@/components/ui/skiper-ui/skiper106'
 import { TextMorph } from '@/components/ui/text-morph'
 import { submitContactForm, getUserSubmissions } from '@/lib/supabase/contact'
@@ -151,8 +152,17 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.helpCategory || !formData.message) {
+    if (!formData.firstName.trim() || !formData.lastName.trim() || !formData.email.trim() || !formData.helpCategory || !formData.message.trim()) {
+      sound.error()
       toast.error('Please fill in all fields')
+      return
+    }
+
+    if (formData.message.trim().length < 5) {
+      sound.error()
+      toast.error('Message too short', {
+        description: 'Message must be at least 5 characters long.',
+      })
       return
     }
 
@@ -185,15 +195,17 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
 
       setLastSubmission(savedReceipt)
 
+      sound.contactSuccess()
       toast.success('Message sent successfully!', {
         description: "We'll get back to you soon.",
       })
 
       setIsSent(true)
     } catch (error) {
-      console.error('Error submitting form:', error)
+      sound.error()
+      const message = error instanceof Error ? error.message : 'Please try again later.'
       toast.error('Failed to send message', {
-        description: 'Please try again later.',
+        description: message,
       })
     } finally {
       setIsSubmitting(false)
@@ -213,6 +225,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
   }
 
   const handleResetWave = () => {
+    sound.contactReset()
     try {
       if (lastSubmission?.id) {
         window.localStorage.setItem(CONTACT_DISMISSED_ID_KEY, lastSubmission.id)

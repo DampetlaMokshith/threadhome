@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon, PackageIcon } from '@hugeicons/core-free-icons'
+import { BackButtonLink } from '@/components/ui/back-button-link'
 import { client } from '@/sanity/lib/client'
 import { getCategoryBySlugQuery, getProductsByCategoryQuery } from '@/sanity/lib/queries'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
@@ -140,12 +141,11 @@ export default async function CategoryDetailPage({
             <span className="text-foreground font-medium capitalize">{displayName}</span>
           </nav>
           <div className="mb-8">
-            <Link href="/categories">
-              <Button variant="ghost" className="mb-4 group">
-                <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-2 h-4 w-4 transition-transform group-hover:-translate-x-1" />
-                Back to All Categories
-              </Button>
-            </Link>
+            <BackButtonLink
+              href="/categories"
+              label="Back to All Categories"
+              buttonClassName="mb-4"
+            />
           </div>
 
           {/* Category Header */}
