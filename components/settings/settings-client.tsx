@@ -2,7 +2,6 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { Button } from '@/components/ui/button'
@@ -327,12 +326,7 @@ export function SettingsClient() {
     <div className="min-h-screen bg-white font-switzer">
       <Navbar />
 
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.25 }}
-        className="pt-8 sm:pt-10 pb-16"
-      >
+      <main className="pt-8 sm:pt-10 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Page Header matching /orders alignment */}
           <div className="mb-8">
@@ -379,11 +373,7 @@ export function SettingsClient() {
 
           {!isAuthenticated ? (
             /* Not Authenticated State matching /orders, /wishlist, and /cart */
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25 }}
-            >
+            <div>
               <EmptyState
                 icon={UserIcon}
                 titlePrimary="Sign in"
@@ -391,7 +381,7 @@ export function SettingsClient() {
                 description="Sign in to your account to manage your profile, delivery addresses, payments, and preferences."
                 action={{ label: 'Login', href: getLoginUrl('/settings') }}
               />
-            </motion.div>
+            </div>
           ) : (
             <>
           {/* Mobile / Tablet Horizontal Category Tabs (< lg) */}
@@ -550,11 +540,8 @@ export function SettingsClient() {
             </aside>
 
             {/* Right Active Section Content */}
-            <motion.div
+            <div
               key={activeSection}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
               className="min-w-0"
               style={{ overflowAnchor: 'none' }}
             >
@@ -623,12 +610,12 @@ export function SettingsClient() {
                   authProvider={authProvider}
                 />
               )}
-            </motion.div>
+            </div>
           </div>
             </>
           )}
         </div>
-      </motion.main>
+      </main>
 
       <Footer />
     </div>

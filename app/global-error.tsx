@@ -42,7 +42,7 @@ export default function GlobalError({
           </p>
           <button
             onClick={handleRetry}
-            className="rounded-[10px] px-6 h-10 bg-black text-white text-sm font-medium hover:bg-neutral-800 cursor-pointer transition-all active:scale-[0.98]"
+            className="rounded-[10px] px-6 h-10 bg-[#27272a] text-white text-sm font-medium hover:bg-[#3f3f46] cursor-pointer transition-all active:scale-[0.98]"
           >
             <TextMorph>{isRetrying ? 'Retrying...' : 'Try Again'}</TextMorph>
           </button>

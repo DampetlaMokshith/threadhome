@@ -10,6 +10,7 @@ import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowLeft01Icon,
+  Cancel01Icon,
   PackageIcon,
   Location01Icon,
   CreditCard as CreditCardIcon,
@@ -20,6 +21,15 @@ import { TextMorph } from '@/components/ui/text-morph'
 import { Separator } from '@/components/ui/separator'
 import { CreditCardGlass } from '@/components/ui/credit-card-glass'
 import { OrderStatusTimeline } from '@/components/orders/order-status-timeline'
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
 import type { User } from '@supabase/supabase-js'
@@ -210,7 +220,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="pt-8 sm:pt-10 pb-16"
+        className="pt-8 sm:pt-10 pb-28 lg:pb-16"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
@@ -222,8 +232,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
               </Button>
             </Link>
             
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
+            <div className="flex items-start sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="min-w-0">
                 <h1 className="type-h2 text-foreground font-medium tracking-tight mb-1">
                   Order {order.order_number}
                 </h1>
@@ -231,10 +241,10 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                   Placed on {formatOrderDate(order.order_date)} • ID: {order.shopify_order_id.substring(0, 20)}
                 </p>
               </div>
-              <div className="flex items-center gap-2 flex-wrap">
+              <div className="flex items-center justify-end gap-1.5 sm:gap-2 flex-wrap shrink-0 pt-0.5 sm:pt-0">
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border",
+                    "inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium border",
                     payStyle.bg,
                     payStyle.text,
                     payStyle.border
@@ -245,7 +255,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 </span>
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border",
+                    "inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[11px] sm:text-xs font-medium border",
                     fulfillStyle.bg,
                     fulfillStyle.text,
                     fulfillStyle.border
@@ -328,7 +338,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                   {order.items?.map((item) => (
                     <div key={item.id} className="flex gap-4 pb-4 border-b border-gray-100 last:border-0 last:pb-0 items-center">
                       {/* Product Image */}
-                      <div className="w-18 h-18 bg-neutral-50 rounded-lg border border-gray-100 flex-shrink-0 relative overflow-hidden flex items-center justify-center">
+                      <div className="w-18 h-18 bg-neutral-50 flex-shrink-0 relative overflow-hidden flex items-center justify-center">
                         <OrderItemThumbnail imageUrl={item.image_url} alt={item.product_title} />
                       </div>
                       
@@ -416,8 +426,8 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
               )}
             </motion.div>
 
-            {/* Right Side - Order Summary & Payment Card */}
-            <div className="min-w-0 space-y-6 lg:sticky lg:top-20 xl:top-24">
+            {/* Right Side - Order Summary & Payment Card (Desktop only; Mobile uses bottom drawer) */}
+            <div className="hidden lg:block min-w-0 space-y-6 lg:sticky lg:top-20 xl:top-24">
               <motion.div
                 initial={{ opacity: 0, x: 15 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -504,6 +514,139 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
                 
               </motion.div>
             </div>
+          </div>
+
+          {/* Mobile Fixed Bottom Summary Bar with Drawer matching /cart */}
+          <div className="lg:hidden">
+            <Drawer>
+              <div className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-neutral-200 z-40 px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_24px_rgba(0,0,0,0.06)]">
+                <div className="flex items-center justify-between gap-3 max-w-2xl mx-auto">
+                  <div className="flex flex-col text-left py-0.5 min-w-0 shrink-0">
+                    <span className="text-[11px] font-medium text-neutral-500 uppercase tracking-wider">
+                      Order Summary
+                    </span>
+                    <span className="text-base sm:text-lg font-medium text-neutral-900 tabular-nums whitespace-nowrap">
+                      <TextMorph>{formatCurrency(order.total_amount, order.currency)}</TextMorph>
+                    </span>
+                  </div>
+
+                  <div className="flex-1 min-w-[140px] max-w-[200px] sm:max-w-[230px]">
+                    <DrawerTrigger asChild>
+                      <Button
+                        type="button"
+                        className="w-full h-11 px-[22px] rounded-[14px] bg-[#27272a] text-[#f5f5f5] hover:bg-[#3f3f46] text-[15px] font-medium"
+                      >
+                        <HugeiconsIcon icon={CreditCardIcon} className="size-4" />
+                        <span>Summary &amp; Card</span>
+                      </Button>
+                    </DrawerTrigger>
+                  </div>
+                </div>
+              </div>
+
+              <DrawerContent className="max-h-[85dvh] bg-white rounded-t-[24px] font-switzer">
+                <div className="mx-auto w-full max-w-lg sm:max-w-xl flex flex-col max-h-[85dvh]">
+                  <DrawerHeader className="text-left pb-3 pt-4 px-5 border-b border-neutral-100 flex-shrink-0">
+                    <div className="flex items-center justify-between">
+                      <DrawerTitle className="text-lg font-medium tracking-tight text-neutral-900">
+                        Order Summary
+                      </DrawerTitle>
+                      <DrawerClose asChild>
+                        <button
+                          type="button"
+                          className="hidden sm:inline-flex p-1 rounded-full text-neutral-400 hover:text-neutral-800 hover:bg-neutral-100 transition-colors cursor-pointer"
+                          aria-label="Close summary"
+                        >
+                          <HugeiconsIcon icon={Cancel01Icon} className="h-5 w-5" />
+                        </button>
+                      </DrawerClose>
+                    </div>
+                    <DrawerDescription className="text-xs text-neutral-500">
+                      Order {order.order_number} • {formatOrderDate(order.order_date)}
+                    </DrawerDescription>
+                  </DrawerHeader>
+
+                  <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+                    <div className="space-y-3 text-sm">
+                      <div className="flex justify-between text-muted-foreground">
+                        <span>Subtotal</span>
+                        <span className="font-medium text-foreground tabular-nums">
+                          {formatCurrency(order.subtotal_amount, order.currency)}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between text-muted-foreground">
+                        <span>Shipping</span>
+                        <span className="font-medium text-emerald-600">
+                          {order.shipping_amount === 0
+                            ? 'Free'
+                            : formatCurrency(order.shipping_amount, order.currency)}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between text-muted-foreground">
+                        <span>Tax</span>
+                        <span className="font-medium text-foreground tabular-nums">
+                          {formatCurrency(order.tax_amount, order.currency)}
+                        </span>
+                      </div>
+
+                      {order.discount_amount > 0 && (
+                        <div className="flex justify-between text-emerald-600">
+                          <span>Discount</span>
+                          <span className="font-medium tabular-nums">
+                            -{formatCurrency(order.discount_amount, order.currency)}
+                          </span>
+                        </div>
+                      )}
+
+                      <Separator />
+
+                      <div className="flex justify-between font-medium text-foreground pt-1">
+                        <span>Total</span>
+                        <span className="tabular-nums text-base">
+                          {formatCurrency(order.total_amount, order.currency)}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-gray-100">
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <h3 className="text-base font-medium text-foreground tracking-tight">
+                          Payment Card
+                        </h3>
+                        <span
+                          className={cn(
+                            'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[10px] text-[11px] font-medium border shrink-0',
+                            payStyle.bg,
+                            payStyle.text,
+                            payStyle.border
+                          )}
+                        >
+                          <span className={cn('size-1.5 rounded-full', payStyle.dot)} />
+                          {paymentStatus.label}
+                        </span>
+                      </div>
+
+                      <CreditCardGlass
+                        className="mx-auto"
+                        holderName={cardholderName}
+                        cardNumber={proxyCard.cardNumber}
+                        expiryDate={proxyCard.expiryDate}
+                        tier="Platinum"
+                      />
+
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground mt-4 pb-2">
+                        <svg className="h-4 w-4 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                        </svg>
+                        <span>Secure Checkout via Shopify</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </DrawerContent>
+            </Drawer>
           </div>
         </div>
       </motion.main>

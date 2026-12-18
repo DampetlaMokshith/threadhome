@@ -459,7 +459,7 @@ export default function ProductCard({
                   onClick={handleAddToCart}
                   disabled={!isAvailable || isCartPending}
                   aria-busy={isCartPending}
-                  className="relative bg-black p-2 rounded-md hover:bg-gray-800 transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer after:content-[''] after:absolute after:-inset-1.5 sm:after:hidden"
+                  className="relative bg-[#27272a] p-2 rounded-md hover:bg-[#3f3f46] transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer after:content-[''] after:absolute after:-inset-1.5 sm:after:hidden"
                   aria-label={`Add ${product.title} to cart`}
                 >
                   <HugeiconsIcon icon={ShoppingCart01Icon} size={16} className="text-white" />

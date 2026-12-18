@@ -158,7 +158,7 @@ export function DeliverySection({
           <Button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 h-9 px-3.5 text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+            className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] h-9 px-3.5 text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
           >
             <HugeiconsIcon icon={Add01Icon} className="size-3.5" />
             Add Property Address
@@ -295,7 +295,7 @@ export function DeliverySection({
               onClick={() =>
                 toast.success('Delivery & installation preferences saved')
               }
-              className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+              className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
             >
               Save Protocol
             </Button>
@@ -484,7 +484,7 @@ export function DeliverySection({
               </Button>
               <Button
                 type="submit"
-                className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 cursor-pointer"
+                className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] cursor-pointer"
               >
                 Save Property
               </Button>

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
 import { DistortionWave } from 'distortion-waves'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
@@ -231,20 +230,10 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
     <div className="min-h-screen bg-white">
       <Navbar />
 
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="pt-8 sm:pt-10 pb-16 font-switzer"
-      >
+      <main className="pt-8 sm:pt-10 pb-16 font-switzer">
         {/* About ThreadHome Section */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.25 }}
-            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center"
-          >
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
             {/* Left Side - Brand Intro */}
             <div className="lg:col-span-7">
               <h1 className="type-h2 text-foreground font-medium tracking-tight mb-2.5 sm:mb-3">
@@ -269,7 +258,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                 />
               </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Stats01-inspired 4-Column Metrics & Marketplace Ratings Grid */}
           <div className="mt-7 sm:mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-[10px] border border-gray-200/80 bg-gray-200/80 shadow-xs sm:grid-cols-2 lg:grid-cols-4">
@@ -339,32 +328,17 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
 
         {/* Contact Us Section */}
         <div id="contact" className="scroll-mt-24 mt-12 sm:mt-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.h2
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="type-h2 text-foreground mb-2 text-left"
-          >
+          <h2 className="type-h2 text-foreground mb-2 text-left">
             Contact our team
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
-            className="type-body text-gray-600 mb-6 sm:mb-7 text-left max-w-2xl"
-          >
+          </h2>
+          <p className="type-body text-gray-600 mb-6 sm:mb-7 text-left max-w-2xl">
             Have questions about an appliance, delivery across India, or warranty support?
             Our specialist team is here to help.
-          </motion.p>
+          </p>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-start">
             {/* Left Side - Address and FAQs */}
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3, delay: 0.2 }}
-              className="min-w-0 relative"
-            >
+            <div className="min-w-0 relative">
               {/* Top Progressive Blur */}
               <div
                 aria-hidden="true"
@@ -467,15 +441,10 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                 <div />
                 <div />
               </div>
-            </motion.div>
+            </div>
 
             {/* Right Side - White Compact Contact Form + DistortionWave Transition */}
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.3, delay: 0.3 }}
-              className="lg:sticky lg:top-20 xl:top-24 lg:self-start"
-            >
+            <div className="lg:sticky lg:top-20 xl:top-24 lg:self-start">
               <DistortionWave
                 key={waveMountKey}
                 revealed={isSent}
@@ -554,7 +523,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                         : undefined
                     }
                     disabled={isSubmitting}
-                    className="absolute inset-x-5 bottom-5 sm:inset-x-6 sm:bottom-6 w-auto bg-neutral-950 text-white hover:bg-neutral-800 rounded-xl h-10 active:scale-[0.98] transition-[transform,background-color] duration-150 cursor-pointer"
+                    className="absolute inset-x-5 bottom-5 sm:inset-x-6 sm:bottom-6 w-auto bg-[#27272a] text-white hover:bg-[#3f3f46] rounded-xl h-10 active:scale-[0.98] transition-[transform,background-color] duration-150 cursor-pointer"
                   >
                     {isSubmitting ? (
                       <>
@@ -673,10 +642,10 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                   </div>
                 </form>
               </DistortionWave>
-            </motion.div>
+            </div>
           </div>
         </div>
-      </motion.main>
+      </main>
       <Footer />
     </div>
   )

@@ -30,7 +30,7 @@ function ActionButton({
 }) {
   const classes =
     variant === 'primary'
-      ? 'rounded-[10px] bg-black text-white hover:bg-neutral-800 px-6 h-10 font-medium cursor-pointer transition-all active:scale-[0.98]'
+      ? 'rounded-[10px] bg-[#27272a] text-white hover:bg-[#3f3f46] px-6 h-10 font-medium cursor-pointer transition-all active:scale-[0.98]'
       : 'rounded-[10px] bg-neutral-100 text-foreground hover:bg-neutral-200 border-0 px-5 h-10 font-medium cursor-pointer transition-all active:scale-[0.98]'
 
   const content = (

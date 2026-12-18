@@ -274,132 +274,169 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
       {/* Links Grid */}
       <div className="text-foreground mt-6 sm:mt-8 lg:mt-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 relative z-10 pt-8 sm:pt-10 lg:pt-14">
-          <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12">
-            {/* Logo column with Vibrant Brand Logo hover effect replica */}
-            <div className="col-span-2 sm:col-span-3 lg:col-span-2 mb-2 lg:mb-0">
-              <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
-            </div>
-
-            {/* Company column */}
-            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
-              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Company</p>
-              <ul className="space-y-2 sm:space-y-1.5">
-                <li>
-                  <Link href="/about" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about#contact" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    Contact
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/orders" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    My Orders
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/directory" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    Store Directory
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/cart" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    Cart
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/wishlist" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    Wishlist
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            {/* Brand column */}
-            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
-              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Brand</p>
-              <ul className="space-y-2 sm:space-y-1.5">
-                {displayBrands.slice(0, 5).map((brand, idx) => (
-                  <li key={idx}>
-                    <Link
-                      href={`/brands/${getSlugString(brand.slug)}`}
-                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
-                    >
-                      {brand.name}
+          {(() => {
+            const companyCol = (
+              <div className="lg:col-span-2">
+                <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-3.5 sm:mb-4">Company</p>
+                <ul className="space-y-2 sm:space-y-1.5">
+                  <li>
+                    <Link href="/about" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      About Us
                     </Link>
                   </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Category column */}
-            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
-              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Category</p>
-              <ul className="space-y-2 sm:space-y-1.5">
-                {displayCategories.slice(0, 5).map((category, idx) => (
-                  <li key={idx}>
-                    <Link
-                      href={`/categories/${getSlugString(category.slug)}`}
-                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
-                    >
-                      {category.name}
+                  <li>
+                    <Link href="/about#contact" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      Contact
                     </Link>
                   </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Product column */}
-            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
-              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Product</p>
-              <ul className="space-y-2 sm:space-y-1.5">
-                {displayProducts.slice(0, 5).map((product, idx) => (
-                  <li key={idx}>
-                    <Link
-                      href={`/products/${getSlugString(product.slug)}`}
-                      className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors line-clamp-2 py-0.5"
-                    >
-                      {product.title}
+                  <li>
+                    <Link href="/orders" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      My Orders
                     </Link>
                   </li>
-                ))}
-              </ul>
-            </div>
+                  <li>
+                    <Link href="/directory" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      Store Directory
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/cart" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      Cart
+                    </Link>
+                  </li>
+                  <li>
+                    <Link href="/wishlist" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      Wishlist
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+            )
 
-            {/* Connect / Social column */}
-            <div className="space-y-3 sm:space-y-2 lg:col-span-2">
-              <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-2 sm:mb-1">Connect</p>
-              <ul className="space-y-2 sm:space-y-1.5">
-                <li>
-                  <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    Instagram
-                  </a>
-                </li>
-                <li>
-                  <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    Twitter
-                  </a>
-                </li>
-                <li>
-                  <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    Facebook
-                  </a>
-                </li>
-                <li>
-                  <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
-                    YouTube
-                  </a>
-                </li>
-              </ul>
-            </div>
-          </div>
+            const brandCol = (
+              <div className="lg:col-span-2">
+                <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-3.5 sm:mb-4">Brand</p>
+                <ul className="space-y-2 sm:space-y-1.5">
+                  {displayBrands.slice(0, 5).map((brand, idx) => (
+                    <li key={idx}>
+                      <Link
+                        href={`/brands/${getSlugString(brand.slug)}`}
+                        className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
+                      >
+                        {brand.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+
+            const categoryCol = (
+              <div className="lg:col-span-2">
+                <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-3.5 sm:mb-4">Category</p>
+                <ul className="space-y-2 sm:space-y-1.5">
+                  {displayCategories.slice(0, 5).map((category, idx) => (
+                    <li key={idx}>
+                      <Link
+                        href={`/categories/${getSlugString(category.slug)}`}
+                        className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
+                      >
+                        {category.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+
+            const productCol = (
+              <div className="lg:col-span-2">
+                <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-3.5 sm:mb-4">Product</p>
+                <ul className="space-y-2 sm:space-y-1.5">
+                  {displayProducts.slice(0, 5).map((product, idx) => (
+                    <li key={idx}>
+                      <Link
+                        href={`/products/${getSlugString(product.slug)}`}
+                        className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors line-clamp-2 py-0.5"
+                      >
+                        {product.title}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+
+            const connectCol = (
+              <div className="lg:col-span-2">
+                <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-3.5 sm:mb-4">Connect</p>
+                <ul className="space-y-2 sm:space-y-1.5">
+                  <li>
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      Instagram
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      Twitter
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      Facebook
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5">
+                      YouTube
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            )
+
+            return (
+              <>
+                {/* Mobile (< sm): 2 independent flex columns so Category/Connect never stretch to Product height */}
+                <div className="sm:hidden space-y-8">
+                  <div>
+                    <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-8 items-start">
+                    <div className="flex flex-col gap-8 min-w-0">
+                      {companyCol}
+                      {categoryCol}
+                      {connectCol}
+                    </div>
+                    <div className="flex flex-col gap-8 min-w-0">
+                      {brandCol}
+                      {productCol}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Desktop & Tablet (sm+): unchanged 3/12-column grid */}
+                <div className="hidden sm:grid gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12">
+                  <div className="sm:col-span-3 lg:col-span-2 mb-2 lg:mb-0">
+                    <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
+                  </div>
+                  {companyCol}
+                  {brandCol}
+                  {categoryCol}
+                  {productCol}
+                  {connectCol}
+                </div>
+              </>
+            )
+          })()}
         </div>
 
         {/* Watercolor Illustration + Animated Boat Section */}
         {/* Constrained to max-w-[1920px] and aspect-[3/1] so it scales proportionally from 25% to 500% zoom without runaway height or position drift */}
         <div className="relative mt-8 sm:mt-10 lg:mt-12 mx-auto w-full max-w-[1920px] select-none aspect-[3/1]">
+          <span className="sm:hidden absolute top-2 right-3 z-20 text-neutral-700/80 text-[10px] font-normal tracking-tight whitespace-nowrap text-right select-none pointer-events-auto">
+            © {new Date().getFullYear()} ThreadHome. All rights reserved.
+          </span>
           <Image
             src="/footerhome.webp"
             alt="ThreadHome Village"
@@ -427,8 +464,8 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
           ThreadHome
         </div>
 
-        {/* Bottom Copyright - Fluid & Screen Size Responsive */}
-        <div className="absolute inset-x-0 bottom-2 sm:bottom-3.5 z-30 pointer-events-auto">
+        {/* Bottom Copyright - Fluid & Screen Size Responsive (Desktop only; mobile sits top-right on footer image) */}
+        <div className="hidden sm:block absolute inset-x-0 bottom-2 sm:bottom-3.5 z-30 pointer-events-auto">
           <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 flex justify-center sm:justify-end">
             <span className="text-muted-foreground text-[10px] xs:text-[11px] sm:text-xs font-normal tracking-tight whitespace-nowrap text-center sm:text-right select-none">
               © {new Date().getFullYear()} ThreadHome. All rights reserved.

@@ -172,7 +172,7 @@ function AlertDialogAction({
     <Button
       variant={variant}
       size={size}
-      className={cn("w-full cursor-pointer rounded-[10px] bg-black text-white hover:bg-neutral-800 font-medium text-sm transition-colors", className)}
+      className={cn("w-full cursor-pointer rounded-[10px] bg-[#27272a] text-white hover:bg-[#3f3f46] font-medium text-sm transition-colors", className)}
       asChild
     >
       <AlertDialogPrimitive.Action

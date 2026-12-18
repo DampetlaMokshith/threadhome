@@ -197,7 +197,7 @@ function ReviewsHeroCard({
           disabled={hasSubmittedReview}
           className={`w-full inline-flex items-center justify-center gap-2 font-medium py-2.5 sm:py-3 rounded-xl text-xs sm:text-[13px] uppercase tracking-[0.06em] transition-[transform,background-color] duration-150 ${hasSubmittedReview
             ? 'bg-neutral-900/80 backdrop-blur-md text-white/95 border border-white/15 shadow-sm cursor-not-allowed'
-            : 'bg-neutral-950 text-white hover:bg-black shadow-sm cursor-pointer active:scale-[0.99]'
+            : 'bg-[#27272a] text-white hover:bg-[#3f3f46] shadow-sm cursor-pointer active:scale-[0.99]'
             }`}
         >
           {hasSubmittedReview && (

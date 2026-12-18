@@ -173,7 +173,7 @@ export function WriteReviewDialog({
               type="submit"
               form={REVIEW_FORM_ID}
               disabled={isSubmitting}
-              className="rounded-xl h-10 px-5 sm:px-6 bg-neutral-950 hover:bg-black text-white shrink-0 cursor-pointer active:scale-[0.97] transition-[transform,background-color] duration-150"
+              className="rounded-xl h-10 px-5 sm:px-6 bg-[#27272a] hover:bg-[#3f3f46] text-white shrink-0 cursor-pointer active:scale-[0.97] transition-[transform,background-color] duration-150"
             >
               <TextMorph>{isSubmitting ? 'Posting...' : 'Post Review'}</TextMorph>
             </Button>

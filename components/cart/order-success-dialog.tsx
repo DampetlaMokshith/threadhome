@@ -83,7 +83,7 @@ export function OrderSuccessDialog({ open, onOpenChange }: OrderSuccessDialogPro
         <DialogFooter className="flex-col sm:flex-col gap-2 mt-2">
           <Button
             onClick={handleViewOrders}
-            className="w-full rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 py-5 font-medium active:scale-[0.99] transition-all"
+            className="w-full rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] py-5 font-medium active:scale-[0.99] transition-all"
           >
             <HugeiconsIcon icon={PackageIcon} className="mr-2 h-4 w-4" />
             View My Orders

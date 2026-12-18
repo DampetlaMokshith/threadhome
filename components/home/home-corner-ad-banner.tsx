@@ -484,7 +484,15 @@ export function HomeCornerAdBanner({
   const activePos = isDragging && dragPos ? dragPos : targetCornerPos
   const sharedSpring = prefersReducedMotion
     ? ({ duration: 0.15 } as const)
-    : ({ type: 'spring', stiffness: 420, damping: 34, mass: 0.9 } as const)
+    : ({ type: 'spring', stiffness: 360, damping: 32, mass: 0.9 } as const)
+  const entranceTransition = prefersReducedMotion
+    ? ({ duration: 0.15 } as const)
+    : ({
+        opacity: { duration: 0.28, ease: [0.22, 1, 0.36, 1] as const },
+        scale: { duration: 0.36, ease: [0.22, 1, 0.36, 1] as const },
+        x: sharedSpring,
+        y: { duration: 0.36, ease: [0.22, 1, 0.36, 1] as const },
+      } as const)
 
   return (
     <AnimatePresence>
@@ -494,7 +502,7 @@ export function HomeCornerAdBanner({
           initial={
             prefersReducedMotion
               ? { x: targetCornerPos.x, y: targetCornerPos.y, opacity: 0 }
-              : { x: targetCornerPos.x, y: targetCornerPos.y + 18, opacity: 0, scale: 0.94 }
+              : { x: targetCornerPos.x, y: targetCornerPos.y + 14, opacity: 0, scale: 0.96 }
           }
           animate={{
             x: activePos.x,
@@ -505,13 +513,19 @@ export function HomeCornerAdBanner({
           exit={
             prefersReducedMotion
               ? { opacity: 0 }
-              : { opacity: 0, scale: 0.92, y: activePos.y + 12, transition: { duration: 0.2 } }
+              : {
+                  opacity: 0,
+                  scale: 0.96,
+                  y: activePos.y + 10,
+                  transition: { duration: 0.2, ease: [0.22, 1, 0.36, 1] },
+                }
           }
-          transition={isDragging ? { duration: 0 } : sharedSpring}
-          className="pointer-events-none fixed top-0 left-0 z-40 font-switzer"
+          transition={isDragging ? { duration: 0 } : entranceTransition}
+          className="pointer-events-none fixed top-0 left-0 z-40 font-switzer will-change-transform transform-gpu"
         >
           <motion.div
             onPointerDown={handleDragPointerDown}
+            initial={false}
             transition={sharedSpring}
             style={{
               originX: isRightCorner ? 1 : 0,

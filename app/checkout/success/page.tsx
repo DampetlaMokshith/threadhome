@@ -1,17 +1,36 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  CheckmarkCircle01Icon,
+  Award01Icon,
+  CheckmarkBadge01Icon,
+  Mail01Icon,
   PackageIcon,
-  ArrowRight01Icon,
 } from '@hugeicons/core-free-icons'
-import { Button } from '@/components/ui/button'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
-import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { TextMorph } from '@/components/ui/text-morph'
+
+const NEXT_STEPS = [
+  {
+    icon: Mail01Icon,
+    title: 'Email Confirmation',
+    description: 'Order summary and GST tax invoice sent to your inbox.',
+  },
+  {
+    icon: PackageIcon,
+    title: 'Insured Dispatch',
+    description: 'Track packing and live delivery updates in My Orders.',
+  },
+  {
+    icon: Award01Icon,
+    title: '2-Year Coverage',
+    description: 'Complimentary warranty & 7-day easy returns included.',
+  },
+] as const
 
 export default function CheckoutSuccessPage() {
   const [isClearing, setIsClearing] = useState(true)
@@ -31,7 +50,9 @@ export default function CheckoutSuccessPage() {
           window.dispatchEvent(new Event('cartUpdated'))
         }
       } catch (error) {
-        if (process.env.NODE_ENV === 'development') console.error('Error clearing cart:', error)
+        if (process.env.NODE_ENV === 'development') {
+          console.error('Error clearing cart:', error)
+        }
       } finally {
         setIsClearing(false)
       }
@@ -41,106 +62,75 @@ export default function CheckoutSuccessPage() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen flex flex-col bg-white font-switzer">
       <Navbar />
-      
-      <div className="pt-8 sm:pt-10 pb-12">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5 }}
-            className="text-center"
-          >
-            {/* Success Icon */}
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-              className="mb-6 inline-block"
-            >
-              <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-24 w-24 text-green-600 mx-auto" />
-            </motion.div>
 
-            {/* Heading */}
-            <motion.h1
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="text-4xl font-medium text-black mb-4"
-            >
-              Order Placed Successfully!
-            </motion.h1>
+      <main className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="w-full max-w-xl mx-auto text-center">
+          {/* Status Pill */}
+          <div className="inline-flex items-center gap-2 px-3 py-1  text-xs font-medium text-neutral-800 mb-5">
+            <HugeiconsIcon
+              icon={CheckmarkBadge01Icon}
+              className="size-4 fill-blue-500 text-white [&_path:first-child]:stroke-blue-500 [&_path:last-child]:fill-none [&_path:last-child]:stroke-white shrink-0"
+            />
+            <TextMorph>{isClearing ? 'Confirming order...' : 'Order Confirmed'}</TextMorph>
+          </div>
 
-            {/* Description */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="text-lg text-gray-600 mb-8"
-            >
-              Thank you for your purchase. You will receive an order confirmation email shortly.
-            </motion.p>
+          {/* Two-Tone Heading matching ThreadHome Editorial Grammar */}
+          <h1 className="type-h2 text-foreground font-medium tracking-tight mb-2.5 text-balance">
+            Thank you for <span className="text-[#75736e]">your order</span>
+          </h1>
 
-            {/* Loading state while clearing cart */}
-            {isClearing && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-sm text-gray-500 mb-8"
-              >
-                Processing your order...
-              </motion.p>
-            )}
+          <p className="type-body text-[#75736e] max-w-md mx-auto mb-7 text-pretty">
+            Your purchase is confirmed. An order confirmation and GST invoice will arrive in your inbox shortly.
+          </p>
 
-            {/* Action Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.5 }}
-              className="flex flex-col sm:flex-row gap-4 justify-center"
+          {/* Actions (Mobile 2-up grid, Desktop inline) */}
+          <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-center gap-2.5 sm:gap-3 max-w-sm sm:max-w-none mx-auto">
+            <Button
+              asChild
+              className="w-full sm:w-auto rounded-[10px] bg-[#27272a] text-white hover:bg-[#3f3f46] px-5 h-10 text-xs sm:text-sm font-medium"
             >
               <Link href="/orders">
-                <Button size="lg" className="bg-black text-white hover:bg-gray-800 group">
-                  <HugeiconsIcon icon={PackageIcon} className="mr-2 h-5 w-5" />
-                  View My Orders
-                  <HugeiconsIcon icon={ArrowRight01Icon} className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-                </Button>
+                <HugeiconsIcon icon={PackageIcon} className="size-4 shrink-0" />
+                <span>View My Orders</span>
               </Link>
+            </Button>
 
-              <Link href="/products">
-                <Button size="lg" variant="outline">
-                  Continue Shopping
-                </Button>
-              </Link>
-            </motion.div>
-
-            {/* Additional Info */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="mt-12 p-6 bg-gray-50 border border-gray-200 rounded-[10px]"
+            <Button
+              asChild
+              className="w-full sm:w-auto rounded-[10px] bg-neutral-100 text-foreground hover:bg-neutral-200 border-0 px-5 h-10 text-xs sm:text-sm font-medium"
             >
-              <h3 className="font-medium text-black mb-2">What&apos;s Next?</h3>
-              <ul className="text-sm text-gray-600 space-y-2 text-left max-w-md mx-auto">
-                <li className="flex items-start gap-2">
-                  <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                  <span>You&apos;ll receive an order confirmation email</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                  <span>Track your order status in &quot;My Orders&quot;</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <HugeiconsIcon icon={CheckmarkCircle01Icon} className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
-                  <span>We&apos;ll notify you when your order ships</span>
-                </li>
-              </ul>
-            </motion.div>
-          </motion.div>
+              <Link href="/products">Continue Shopping</Link>
+            </Button>
+          </div>
         </div>
-      </div>
+
+        {/* Hairline-Divided Next Steps Strip (No Box Borders) */}
+        <div className="w-full max-w-3xl mx-auto mt-10 sm:mt-14 pt-8 border-t border-black/[0.06]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-black/[0.06]">
+            {NEXT_STEPS.map((step) => (
+              <div
+                key={step.title}
+                className="flex sm:flex-col items-start gap-3 sm:gap-2 py-4 sm:py-0 sm:px-6 first:pt-0 last:pb-0 sm:first:pl-0 sm:last:pr-0 text-left"
+              >
+                <div className="size-8 flex items-center justify-center shrink-0">
+                  <HugeiconsIcon icon={step.icon} className="size-6 text-neutral-500" />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="type-small-body font-medium text-foreground mb-0.5">
+                    {step.title}
+                  </h2>
+                  <p className="type-body-12-400 text-[#75736e] leading-relaxed text-pretty">
+                    {step.description}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </main>
+
       <Footer />
     </div>
   )

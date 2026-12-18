@@ -122,7 +122,7 @@ export function PaymentsSection({
           <Button
             type="button"
             onClick={() => setAddOpen(true)}
-            className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 h-9 px-3.5 text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+            className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] h-9 px-3.5 text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
           >
             <HugeiconsIcon icon={Add01Icon} className="size-3.5" />
             Add Method
@@ -244,7 +244,7 @@ export function PaymentsSection({
             <Button
               type="button"
               onClick={() => toast.success('Billing & EMI preferences updated')}
-              className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+              className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
             >
               Save Billing
             </Button>
@@ -399,7 +399,7 @@ export function PaymentsSection({
               </Button>
               <Button
                 type="submit"
-                className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 cursor-pointer"
+                className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] cursor-pointer"
               >
                 Save Method
               </Button>

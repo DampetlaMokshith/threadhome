@@ -104,7 +104,7 @@ export function SpacesSection({
           <Button
             type="button"
             onClick={() => setRoomDialogOpen(true)}
-            className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 h-9 px-3.5 text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+            className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] h-9 px-3.5 text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
           >
             <HugeiconsIcon icon={Add01Icon} className="size-3.5" />
             Add Room Spec
@@ -196,7 +196,7 @@ export function SpacesSection({
             <Button
               type="button"
               onClick={() => toast.success('Design & material profile saved')}
-              className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+              className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
             >
               Save Taste Profile
             </Button>
@@ -408,7 +408,7 @@ export function SpacesSection({
               </Button>
               <Button
                 type="submit"
-                className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 cursor-pointer"
+                className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] cursor-pointer"
               >
                 Save Room
               </Button>

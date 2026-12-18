@@ -588,7 +588,7 @@ export function ProductActions({
         ) : (
           <Button
             onClick={handleGoToCart}
-            className="flex-1 h-11 rounded-[10px] bg-neutral-900 hover:bg-black text-white text-sm font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer shadow-xs"
+            className="flex-1 h-11 rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-white text-sm font-medium flex items-center justify-center gap-2 active:scale-[0.98] transition-all cursor-pointer shadow-xs"
           >
             <span>Go to cart</span>
             <span className="size-5 rounded-full bg-white text-black text-xs font-medium flex items-center justify-center tabular-nums">

@@ -80,7 +80,7 @@ export function WarrantiesSection({
             <Button
               type="button"
               onClick={() => toast.success('Warranty & care preferences saved')}
-              className="rounded-xl bg-neutral-950 text-white hover:bg-neutral-800 px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+              className="rounded-xl bg-[#27272a] text-white hover:bg-[#3f3f46] px-5 active:scale-[0.97] transition-transform duration-150 cursor-pointer"
             >
               Save Coverage
             </Button>

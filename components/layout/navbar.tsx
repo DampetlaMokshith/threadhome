@@ -464,7 +464,7 @@ export default function Navbar() {
             <div className="flex items-center">
               <Link
                 href={getLoginUrl(pathname)}
-                className="h-8 px-3 sm:px-3.5 flex items-center text-xs sm:text-sm font-medium text-white bg-black hover:bg-neutral-800 rounded-[6px] shadow-xs transition-colors shrink-0 whitespace-nowrap"
+                className="h-8 px-3 sm:px-3.5 flex items-center text-xs sm:text-sm font-medium text-white bg-[#27272a] hover:bg-[#3f3f46] rounded-[6px] shadow-xs transition-colors shrink-0 whitespace-nowrap"
               >
                 Login
               </Link>
