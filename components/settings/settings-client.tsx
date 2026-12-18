@@ -458,7 +458,7 @@ export function SettingsClient() {
             {/* Sticky Left Sidebar */}
             <aside className="hidden lg:flex flex-col gap-3 sticky top-18">
               {/* Compact Member Card */}
-              <div className="bg-white border border-gray-200/80 rounded-2xl p-3.5 shadow-xs flex items-center gap-3">
+              <div className="bg-white  p-3.5  flex items-center gap-3">
                 <MemberAvatar
                   avatarUrl={avatarUrl}
                   alt={displayName}

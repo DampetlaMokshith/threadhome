@@ -865,11 +865,22 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
               {/* Left Side - Worldwide Assistance & Dither Map */}
               <div className="lg:col-span-7 xl:col-span-8 w-full">
-                <Connect />
+                <Connect
+                  mobileBook={
+                    <Book
+                      title="Product Manual & Documentation"
+                      variant="simple"
+                      width={{ sm: 175, md: 210, lg: 250 }}
+                      textured
+                      catalogUrl={product.catalogUrl}
+                      brandLogo={product.brand?.logo ? getSanityImageUrl(product.brand.logo, { width: 300, fit: 'max', quality: 90 }) : undefined}
+                    />
+                  }
+                />
               </div>
 
-              {/* Right Side - Book Component */}
-              <div className="lg:col-span-5 xl:col-span-4 flex items-center justify-center lg:justify-end pt-1 pb-2 lg:pb-0 lg:pt-14 xl:pt-16">
+              {/* Right Side - Book Component (Desktop) */}
+              <div className="hidden lg:flex lg:col-span-5 xl:col-span-4 items-center justify-center lg:justify-end pt-1 pb-2 lg:pb-0 lg:pt-14 xl:pt-16">
                 <Book
                   title="Product Manual & Documentation"
                   variant="simple"

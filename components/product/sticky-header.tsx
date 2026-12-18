@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
+import { motion } from 'framer-motion'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { addToCart } from '@/lib/supabase/cart'
@@ -170,12 +171,76 @@ export function StickyHeader({
                 {/* Desktop Title — truncated cleanly (use <p> so PDP has a single semantic <h1>) */}
                 <p className="hidden sm:block type-link text-foreground font-medium line-clamp-1 flex-1 min-w-0">{title}</p>
 
-                {/* Price (desktop) / Off! (mobile) & Buy Now aligned right against split */}
-                <div className="flex items-center gap-1.5 sm:gap-3 flex-shrink-0">
+                {/* Price (desktop) / Off! hang-tag (mobile) & Buy Now aligned right against split */}
+                <div className="flex items-center gap-0 sm:gap-3 flex-shrink-0">
                   {saveAmount > 0 && (
-                    <span className="sm:hidden type-large-body leading-none text-foreground font-medium whitespace-nowrap tabular-nums tracking-tight">
-                      <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph> Off!
-                    </span>
+                    <motion.div
+                      animate={{ rotate: [-1.4, 1.4, -1.4] }}
+                      transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                      style={{ transformOrigin: '92% 50%' }}
+                      className="sm:hidden inline-flex items-center shrink-0 -mr-0.5 drop-shadow-[0_1px_2px_rgba(234,179,8,0.32)] will-change-transform"
+                      aria-label={`₹${saveAmount.toLocaleString('en-IN')} Off`}
+                    >
+                      {/* Yellow hang-tag body with uniform SVG dashed stitching */}
+                      <div className="relative h-[28px] bg-[#facc15] rounded-l-[5px] pl-[7px] pr-0.5 flex items-center">
+                        <svg
+                          aria-hidden="true"
+                          preserveAspectRatio="none"
+                          viewBox="0 0 100 28"
+                          fill="none"
+                          className="pointer-events-none absolute inset-0 w-full h-full"
+                        >
+                          <path
+                            d="M100 2.75 H5 C3.4 2.75 2.75 3.4 2.75 5 V23 C2.75 24.6 3.4 25.25 5 25.25 H100"
+                            stroke="rgba(23,23,23,0.45)"
+                            strokeWidth="1"
+                            strokeDasharray="2.5 2"
+                            strokeLinecap="round"
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        </svg>
+                        <span className="relative z-10 text-[10.5px] font-semibold leading-none text-neutral-950 whitespace-nowrap tabular-nums tracking-tight pl-0.5">
+                          <TextMorph>₹{saveAmount.toLocaleString('en-IN')}</TextMorph> Off!
+                        </span>
+                      </div>
+                      {/* Chamfered tag tip, metallic grommet eyelet & threads touching Buy Now */}
+                      <svg
+                        width="25"
+                        height="28"
+                        viewBox="0 0 25 28"
+                        fill="none"
+                        aria-hidden="true"
+                        className="shrink-0 -ml-px overflow-visible"
+                      >
+                        <path
+                          d="M0 0H11.5L17.5 6V22L11.5 28H0V0Z"
+                          fill="#facc15"
+                        />
+                        <path
+                          d="M0 2.75H10.5L15 7.25V20.75L10.5 25.25H0"
+                          stroke="rgba(23,23,23,0.45)"
+                          strokeWidth="1"
+                          strokeDasharray="2.5 2"
+                          strokeLinecap="round"
+                        />
+                        {/* Silver eyelet */}
+                        <circle cx="10.2" cy="14" r="3.4" fill="#d4d4d8" stroke="#71717a" strokeWidth="0.7" />
+                        <circle cx="10.2" cy="14" r="1.8" fill="#ffffff" />
+                        {/* Threads extending right to touch the Buy Now button */}
+                        <path
+                          d="M11.4 13.3C16.5 9.8 21.5 11.2 25.5 13.5"
+                          stroke="#52525b"
+                          strokeWidth="1.15"
+                          strokeLinecap="round"
+                        />
+                        <path
+                          d="M11.4 14.7C16.5 17.8 21.5 16.5 25.5 14.4"
+                          stroke="#52525b"
+                          strokeWidth="1.15"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </motion.div>
                   )}
 
                   <div className="hidden sm:flex items-baseline gap-2">

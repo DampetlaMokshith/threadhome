@@ -29,7 +29,7 @@ const ARCS = [
   { from: [1.36, 103.99], to: [-33.95, 151.18] },
 ] as const;
 
-export function Connect() {
+export function Connect({ mobileBook }: { mobileBook?: React.ReactNode } = {}) {
   return (
     <div className="w-full flex flex-col gap-4 sm:gap-6">
       {/* Title, Subtitle, Contact Button and Mail only */}
@@ -60,19 +60,30 @@ export function Connect() {
         </div>
       </div>
 
-      {/* Dither Map - Zoomed & fixed hub view on mobile; full-spread replica on desktop */}
-      <div className="w-full relative overflow-hidden sm:overflow-visible h-[215px] sm:h-auto rounded-2xl sm:rounded-none py-1 flex items-center justify-center sm:block">
-        <div className="w-full origin-[56%_46%] scale-[1.75] sm:scale-100 pointer-events-none sm:pointer-events-auto">
-          <DotMap
-            markers={AIRPORTS}
-            arcs={ARCS}
-            accent="blue"
-            color="grey"
-            columns={160}
-            shape="square"
-            className="w-full h-auto"
-          />
+      {/* Dither Map - Full-bleed spread with overlaid Book on mobile; full-spread replica on desktop */}
+      <div className="relative -mx-4 sm:-mx-6 lg:mx-0 min-h-[340px] sm:min-h-[380px] lg:min-h-0 lg:w-full overflow-hidden lg:overflow-visible flex items-center justify-center lg:block py-6 lg:py-1">
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none lg:static lg:block lg:pointer-events-auto">
+          <div className="w-full origin-[52%_48%] translate-x-7 sm:translate-x-9 lg:translate-x-0 scale-[2.35] sm:scale-[1.75] lg:scale-100 opacity-90 lg:opacity-100">
+            <DotMap
+              markers={AIRPORTS}
+              arcs={ARCS}
+              accent="blue"
+              color="grey"
+              columns={160}
+              shape="square"
+              className="w-full h-auto"
+            />
+          </div>
         </div>
+        {mobileBook && (
+          <div className="relative z-10 lg:hidden flex items-center justify-center px-4">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-16 -inset-y-12 -z-10 rounded-full backdrop-blur-[12px] bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.98)_38%,rgba(255,255,255,0.78)_68%,transparent_95%)] [mask-image:radial-gradient(ellipse_at_center,black_52%,transparent_95%)] [-webkit-mask-image:radial-gradient(ellipse_at_center,black_52%,transparent_95%)]"
+            />
+            <div className="relative z-10">{mobileBook}</div>
+          </div>
+        )}
       </div>
     </div>
   );
