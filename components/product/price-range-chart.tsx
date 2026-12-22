@@ -452,7 +452,7 @@ export function PriceRangeChart({
                     className={cn(
                       'px-3 py-1 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer active:scale-[0.97]',
                       isSelected
-                        ? 'bg-neutral-950 text-white shadow-2xs'
+                        ? 'bg-[#27272a] text-[#f5f5f5] shadow-2xs'
                         : 'text-neutral-600 hover:text-neutral-950 hover:bg-white/60'
                     )}
                   >

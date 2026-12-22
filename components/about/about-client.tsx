@@ -629,7 +629,7 @@ export function AboutClient({ initialProductCount }: { initialProductCount: numb
                           onClick={() => setFormData({ ...formData, helpCategory: category })}
                           className={`px-3 py-2 border rounded-xl text-xs sm:text-[13px] font-medium transition-colors duration-150 cursor-pointer active:scale-[0.97] ${
                             formData.helpCategory === category
-                              ? 'bg-neutral-950 text-white border-neutral-950 shadow-xs'
+                              ? 'bg-[#27272a] text-[#f5f5f5] border-[#27272a] shadow-xs'
                               : 'bg-white text-neutral-700 border-gray-200/80 hover:border-neutral-400 hover:bg-neutral-50'
                           }`}
                         >

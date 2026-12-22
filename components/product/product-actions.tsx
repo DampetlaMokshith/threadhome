@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
+  ArrowLeft01Icon,
   FavouriteIcon,
   StarIcon,
 } from '@hugeicons/core-free-icons'
@@ -357,17 +358,25 @@ export function ProductActions({
     }
   }
 
+  const handleMobileBack = () => {
+    if (window.history.length > 1) {
+      router.back()
+      return
+    }
+    router.push('/products')
+  }
+
   return (
     <div className="contents lg:block lg:space-y-6">
       {/* Title & Badges */}
       <div className="order-1 lg:order-none space-y-2 sm:space-y-2.5">
-        {/* Badges / Tags */}
+        {/* Desktop-only Badges / Tags (hidden completely on mobile) */}
         {tags && tags.length > 0 && (
-          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+          <div className="hidden sm:flex items-center gap-1.5 sm:gap-2 flex-wrap">
             {tags.map((tag, index) => (
               <span
                 key={index}
-                className="type-body-12 px-2.5 sm:px-3 py-0.5 sm:py-1 bg-black text-white rounded-full"
+                className="type-body-12 px-2.5 sm:px-3 py-0.5 sm:py-1 bg-[#27272a] text-[#f5f5f5] rounded-full"
               >
                 {tag}
               </span>
@@ -375,10 +384,21 @@ export function ProductActions({
           </div>
         )}
 
-        {/* Product Title */}
-        <h1 className="type-title text-2xl sm:text-[30px] text-foreground tracking-tight leading-snug sm:leading-[1.20]">
-          {productTitle}
-        </h1>
+        {/* Product Title (+ mobile-only back arrow icon beside title) */}
+        <div className="flex items-start gap-1.5 sm:block">
+          <button
+            type="button"
+            onClick={handleMobileBack}
+            aria-label="Go back"
+            className="sm:hidden inline-flex size-8 -ml-1.5 mt-0.5 items-center justify-center rounded-full text-neutral-700 hover:bg-[#f5f3f0] hover:text-neutral-950 active:scale-95 transition-[transform,background-color,color] duration-150 cursor-pointer touch-manipulation shrink-0"
+          >
+            <HugeiconsIcon icon={ArrowLeft01Icon} className="size-5" strokeWidth={2} />
+          </button>
+
+          <h1 className="type-title text-2xl sm:text-[30px] text-foreground tracking-tight leading-snug sm:leading-[1.20]">
+            {productTitle}
+          </h1>
+        </div>
       </div>
 
       <div className="order-3 lg:order-none space-y-6">
@@ -542,7 +562,7 @@ export function ProductActions({
                   type="button"
                   onClick={() => setSelectedVariantId(variant.gid)}
                   className={`px-3 py-1.5 rounded-[8px] text-xs sm:text-sm font-medium border transition-all cursor-pointer ${isSelected
-                    ? 'bg-neutral-900 text-white border-neutral-900'
+                    ? 'bg-[#27272a] text-[#f5f5f5] border-[#27272a]'
                     : 'bg-white text-neutral-800 border-neutral-200 hover:border-neutral-400'
                     } ${isVariantOut ? 'opacity-60' : ''}`}
                 >

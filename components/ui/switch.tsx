@@ -19,7 +19,7 @@ function Switch({
         onCheckedChange?.(checked)
       }}
       className={cn(
-        "peer data-[state=checked]:bg-neutral-950 data-[state=unchecked]:bg-neutral-200/90 focus-visible:border-ring focus-visible:ring-ring/40 inline-flex h-[22px] w-10 shrink-0 cursor-pointer items-center rounded-full border border-transparent p-0.5 shadow-2xs transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
+        "peer data-[state=checked]:bg-[#27272a] data-[state=unchecked]:bg-neutral-200/90 focus-visible:border-ring focus-visible:ring-ring/40 inline-flex h-[22px] w-10 shrink-0 cursor-pointer items-center rounded-full border border-transparent p-0.5 shadow-2xs transition-colors duration-200 ease-out outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}

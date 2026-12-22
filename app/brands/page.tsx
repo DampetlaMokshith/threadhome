@@ -143,7 +143,7 @@ export default async function BrandsPage() {
                           </span>
                         )}
                       </div>
-                      <span className="size-8 rounded-full bg-white text-foreground flex items-center justify-center shrink-0 group-hover:bg-[#141517] group-hover:text-white transition-colors">
+                      <span className="size-8 rounded-full bg-white text-foreground flex items-center justify-center shrink-0 group-hover:bg-[#27272a] group-hover:text-[#f5f5f5] transition-colors">
                         <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
                       </span>
                     </div>

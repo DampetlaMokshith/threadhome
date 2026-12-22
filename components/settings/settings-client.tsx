@@ -7,6 +7,7 @@ import Footer from '@/components/layout/footer'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { TextMorph } from '@/components/ui/text-morph'
+import { useSharedHoverIndicator } from '@/lib/use-shared-hover-indicator'
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react'
 import {
   ArrowLeft01Icon,
@@ -145,6 +146,8 @@ export function SettingsClient() {
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('profile')
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null)
   const mobileTabsRef = useRef<HTMLDivElement | null>(null)
+  const desktopNavRef = useRef<HTMLElement | null>(null)
+  const hoverIndicatorRef = useRef<HTMLSpanElement | null>(null)
   const [mobileTabEdges, setMobileTabEdges] = useState({ canScrollLeft: false, canScrollRight: false })
 
   const updateMobileTabEdges = () => {
@@ -170,6 +173,15 @@ export function SettingsClient() {
     window.addEventListener('resize', updateMobileTabEdges)
     return () => window.removeEventListener('resize', updateMobileTabEdges)
   }, [isAuthenticated])
+
+  useSharedHoverIndicator({
+    containerRef: desktopNavRef,
+    indicatorRef: hoverIndicatorRef,
+    itemSelector: '[data-settings-nav-item]',
+    enabled: Boolean(isAuthenticated),
+    minMediaQuery: '(min-width: 1024px)',
+    deps: [isAuthenticated, activeSection],
+  })
 
   const handleSelectSection = (id: SettingsSectionId) => {
     setActiveSection(id)
@@ -475,30 +487,40 @@ export function SettingsClient() {
                 </div>
               </div>
 
-              {/* Navigation Pill Shell matching Navbar aesthetic */}
+              {/* Navigation Pill Shell matching Navbar aesthetic with ReactDrops shared hover indicator */}
               <nav
+                ref={desktopNavRef}
                 aria-label="Settings sections"
-                className="bg-[#f5f3f0]/85 border border-black/[0.04] rounded-2xl p-1.5 flex flex-col gap-0.5 shadow-xs"
+                className="relative bg-[#f5f3f0]/85 border border-black/[0.04] rounded-2xl p-1.5 flex flex-col gap-0.5 shadow-xs"
               >
+                <span
+                  ref={hoverIndicatorRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 z-0 rounded-xl bg-white/75 opacity-0 will-change-[transform,width,height]"
+                />
                 {SETTINGS_NAV.map((item) => {
                   const active = activeSection === item.id
                   return (
                     <button
                       key={item.id}
                       type="button"
+                      data-settings-nav-item
+                      data-active={active ? 'true' : undefined}
                       onClick={() => handleSelectSection(item.id)}
                       className={cn(
-                        'w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors duration-150 cursor-pointer active:scale-[0.98]',
+                        'group relative w-full flex items-center gap-3 px-3 py-2 rounded-xl text-left transition-colors duration-150 cursor-pointer active:scale-[0.98]',
                         active
-                          ? 'bg-white text-black shadow-xs border border-black/[0.04]'
-                          : 'text-neutral-600 hover:text-black hover:bg-white/60'
+                          ? 'z-[2] bg-white text-black shadow-xs border border-black/[0.04]'
+                          : 'z-[1] border border-transparent text-neutral-600 hover:text-black focus-visible:text-black focus-visible:outline-none'
                       )}
                     >
                       <HugeiconsIcon
                         icon={item.icon}
                         className={cn(
-                          'size-5 shrink-0',
-                          active ? 'text-black' : 'text-neutral-500'
+                          'size-5 shrink-0 transition-colors duration-150',
+                          active
+                            ? 'text-black'
+                            : 'text-neutral-500 group-hover:text-black group-focus-visible:text-black'
                         )}
                       />
                       <div className="min-w-0">

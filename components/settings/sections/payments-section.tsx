@@ -341,7 +341,7 @@ export function PaymentsSection({
                     className={cn(
                       'py-2 px-3 rounded-xl border text-sm font-medium transition-colors cursor-pointer',
                       draftType === type
-                        ? 'bg-neutral-950 text-white border-neutral-950'
+                        ? 'bg-[#27272a] text-[#f5f5f5] border-[#27272a]'
                         : 'bg-white text-neutral-700 border-gray-200 hover:bg-neutral-50'
                     )}
                   >

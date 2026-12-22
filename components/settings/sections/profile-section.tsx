@@ -229,7 +229,7 @@ export function ProfileSection({
                     className={cn(
                       'px-3.5 py-2.5 rounded-xl border text-left text-sm font-medium transition-colors duration-150 cursor-pointer active:scale-[0.98]',
                       selected
-                        ? 'bg-neutral-950 text-white border-neutral-950 shadow-xs'
+                        ? 'bg-[#27272a] text-[#f5f5f5] border-[#27272a] shadow-xs'
                         : 'bg-white text-neutral-700 border-gray-200/80 hover:border-neutral-400 hover:bg-neutral-50/70'
                     )}
                   >

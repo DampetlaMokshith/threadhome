@@ -450,7 +450,7 @@ export default function ProductCard({
               onClick={handleAddToCart}
               disabled={!isAvailable || isCartPending}
               aria-busy={isCartPending}
-              className="relative size-10 rounded-[12px] bg-[#141517] hover:bg-neutral-800 text-white inline-flex items-center justify-center shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer after:content-[''] after:absolute after:-inset-1 sm:after:hidden"
+              className="relative size-10 rounded-[12px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] inline-flex items-center justify-center shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer after:content-[''] after:absolute after:-inset-1 sm:after:hidden"
               aria-label={isAvailable ? `Add ${product.title} to cart` : `${product.title} is out of stock`}
             >
               <Trolley01DuotoneIcon

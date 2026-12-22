@@ -179,7 +179,7 @@ export function SegmentedSelector<T extends string>({
             className={cn(
               'px-3 py-1.5 rounded-lg text-xs sm:text-[13px] font-medium border transition-colors duration-150 cursor-pointer active:scale-[0.97]',
               isActive
-                ? 'bg-neutral-950 text-white border-neutral-950 shadow-xs'
+                ? 'bg-[#27272a] text-[#f5f5f5] border-[#27272a] shadow-xs'
                 : 'border-transparent text-neutral-600 hover:text-neutral-950 hover:bg-white/60'
             )}
           >

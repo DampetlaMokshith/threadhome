@@ -40,8 +40,8 @@ const InteractiveHoverButton = React.forwardRef<
         <span>{IconNode}</span>
       </div>
 
-      {/* Expanding black background circle from the icon location */}
-      <div className="pointer-events-none absolute left-4 top-1/2 size-2 -translate-y-1/2 scale-0 rounded-full bg-black transition-transform duration-300 ease-out group-hover:scale-[45]" />
+      {/* Expanding background circle from the icon location */}
+      <div className="pointer-events-none absolute left-4 top-1/2 size-2 -translate-y-1/2 scale-0 rounded-full bg-[#27272a] transition-transform duration-300 ease-out group-hover:scale-[45]" />
     </button>
   );
 });

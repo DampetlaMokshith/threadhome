@@ -194,15 +194,15 @@ export function SwipeButton({
         ref={buttonRef}
         className={cn(
           "absolute rounded-[7px]",
-          "bg-neutral-900 text-white dark:bg-white dark:text-neutral-900",
+          "bg-[#27272a] text-[#f5f5f5] dark:bg-white dark:text-neutral-900",
           "flex items-center justify-center",
           "cursor-grab active:cursor-grabbing",
           "shadow-sm transition-all duration-300",
-          "hover:bg-neutral-800 dark:hover:bg-neutral-100",
+          "hover:bg-[#3f3f46] dark:hover:bg-neutral-100",
           "focus-visible:ring-2 focus-visible:ring-neutral-400 focus-visible:ring-offset-2 focus-visible:outline-none dark:focus-visible:ring-neutral-600 dark:focus-visible:ring-offset-neutral-900",
           "disabled:pointer-events-none",
           isValidated &&
-            "w-[calc(100%-6px)] cursor-default bg-neutral-900 opacity-100 dark:bg-white"
+            "w-[calc(100%-6px)] cursor-default bg-[#27272a] opacity-100 dark:bg-white"
         )}
         style={{
           width: isValidated ? `calc(100% - ${gap * 2}px)` : "38px",

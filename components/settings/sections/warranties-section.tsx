@@ -100,7 +100,7 @@ export function WarrantiesSection({
                 className={cn(
                   'flex flex-col justify-between gap-3 rounded-xl border p-4 text-left transition-colors duration-150 cursor-pointer active:scale-[0.98]',
                   active
-                    ? 'border-neutral-950 bg-neutral-50/70'
+                    ? 'border-[#27272a] bg-neutral-50/70'
                     : 'border-gray-200/80 bg-white hover:border-gray-300'
                 )}
               >
@@ -109,7 +109,7 @@ export function WarrantiesSection({
                     className={cn(
                       'w-fit inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border',
                       active
-                        ? 'bg-neutral-950 text-white border-neutral-950'
+                        ? 'bg-[#27272a] text-[#f5f5f5] border-[#27272a]'
                         : 'bg-neutral-100 text-neutral-700 border-neutral-200/70'
                     )}
                   >

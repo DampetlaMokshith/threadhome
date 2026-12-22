@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -10,6 +10,7 @@ import {
   ArrowRight01Icon,
   CheckmarkBadge01Icon,
   CheckmarkCircle01Icon,
+  FavouriteIcon,
   PackageIcon,
   ShoppingBag01Icon,
   StarIcon,
@@ -18,6 +19,8 @@ import ProductCard from '@/components/product/product-card'
 import { CoverFlow, type CoverFlowItem } from '@/components/ui/CoverFlow'
 import { AnimatedList } from '@/components/ui/animated-list'
 import { StaggerBlurEffect } from '@/components/ui/stagger-blur-effect'
+import { ShowcasePointer } from '@/components/showcase-pointer'
+import { Trolley01DuotoneIcon } from '@/components/icons/trolley-01-icon'
 import { DotMap } from '@/components/dithercn/dot-map'
 import { NumberTicker } from '@/components/shadcn-space/number-ticker/number-ticker-01'
 import { Card03 } from '@/components/shadcn-space/card/card-03'
@@ -26,6 +29,7 @@ import { Card05 } from '@/components/shadcn-space/card/card-05'
 import { TextMorph } from '@/components/ui/text-morph'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
 import { sound } from '@/lib/sound'
+import { useSharedHoverIndicator } from '@/lib/use-shared-hover-indicator'
 import { cn } from '@/lib/utils'
 import type { Product } from '@/types/product'
 
@@ -315,9 +319,7 @@ export function CoverFlowShowcaseSection({ products }: { products: Product[] }) 
             >
               Hardware in Flow
             </StaggerBlurEffect>
-            <p className="text-xs sm:text-sm text-neutral-400 mt-1 max-w-lg">
-              Swipe, scroll, or click any card to inspect flagship appliances and studio interiors.
-            </p>
+           
           </div>
 
           
@@ -329,11 +331,11 @@ export function CoverFlowShowcaseSection({ products }: { products: Product[] }) 
         <CoverFlow
           items={items}
           initialIndex={initialIndex}
-          itemWidth={250}
-          itemHeight={250}
-          centerGap={195}
-          stackSpacing={58}
-          rotation={38}
+          itemWidth={350}
+          itemHeight={320}
+          centerGap={255}
+          stackSpacing={78}
+          rotation={36}
           enableReflection
           enableAudio
           enableClickToSnap
@@ -351,8 +353,8 @@ export function CoverFlowShowcaseSection({ products }: { products: Product[] }) 
             return (
               <div
                 className={cn(
-                  'w-full h-full flex items-center justify-center',
-                  isProduct ? 'bg-white p-4 sm:p-5' : 'bg-neutral-900'
+                  'w-full h-full flex items-center justify-center overflow-hidden',
+                  isProduct ? 'bg-white' : 'bg-neutral-900'
                 )}
               >
                 <Image
@@ -362,7 +364,7 @@ export function CoverFlowShowcaseSection({ products }: { products: Product[] }) 
                   height={imgProps.height}
                   className={cn(
                     'w-full h-full select-none pointer-events-none',
-                    isProduct ? 'object-contain' : 'object-cover'
+                    isProduct ? 'object-contain scale-[1.22]' : 'object-cover'
                   )}
                   draggable={false}
                   sizes={imgProps.sizes}
@@ -388,6 +390,8 @@ export function FeaturedProductsSection({
   categories: HomeCategory[]
 }) {
   const [selectedSlug, setSelectedSlug] = useState<string>('all')
+  const filterTrackRef = useRef<HTMLDivElement>(null)
+  const filterHoverIndicatorRef = useRef<HTMLSpanElement>(null)
 
   const filterCategories = useMemo(() => {
     const slugsInProducts = new Set(
@@ -395,6 +399,14 @@ export function FeaturedProductsSection({
     )
     return categories.filter((c) => slugsInProducts.has(c.slug.current)).slice(0, 5)
   }, [products, categories])
+
+  useSharedHoverIndicator({
+    containerRef: filterTrackRef,
+    indicatorRef: filterHoverIndicatorRef,
+    itemSelector: '[data-filter-pill]',
+    enabled: filterCategories.length > 0,
+    deps: [filterCategories.length, selectedSlug],
+  })
 
   const filteredProducts = useMemo(() => {
     if (selectedSlug === 'all') return products
@@ -404,7 +416,7 @@ export function FeaturedProductsSection({
   if (products.length === 0) return null
 
   return (
-    <section className="py-12 sm:py-16 bg-white font-switzer">
+    <section className="py-12 sm:py-16 bg-[#fafaf9] font-switzer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5 sm:mb-7">
           <div>
@@ -430,41 +442,55 @@ export function FeaturedProductsSection({
         </div>
 
         {filterCategories.length > 0 && (
-          <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 mb-5 sm:mb-6">
-            <button
-              type="button"
-              onClick={() => {
-                sound.tap()
-                setSelectedSlug('all')
-              }}
-              className={`shrink-0 min-h-[38px] px-4 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                selectedSlug === 'all'
-                  ? 'bg-[#141517] text-white'
-                  : 'bg-[#f5f3f0] text-foreground hover:bg-[#eae7e1]'
-              }`}
+          <div className="overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2 mb-5 sm:mb-6">
+            <div
+              ref={filterTrackRef}
+              className="relative inline-flex items-center gap-1 rounded-full bg-[#f5f3f0] p-1 border border-black/[0.04]"
             >
-              All
-            </button>
-            {filterCategories.map((cat) => {
-              const active = selectedSlug === cat.slug.current
-              return (
-                <button
-                  key={cat._id}
-                  type="button"
-                  onClick={() => {
-                    sound.tap()
-                    setSelectedSlug(cat.slug.current)
-                  }}
-                  className={`shrink-0 min-h-[38px] px-4 rounded-full text-xs sm:text-sm font-medium capitalize transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#141517] text-white'
-                      : 'bg-[#f5f3f0] text-foreground hover:bg-[#eae7e1]'
-                  }`}
-                >
-                  {cat.name}
-                </button>
-              )
-            })}
+              <span
+                ref={filterHoverIndicatorRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-white/80 opacity-0 will-change-[transform,width,height]"
+              />
+              <button
+                type="button"
+                data-filter-pill
+                data-active={selectedSlug === 'all' ? 'true' : undefined}
+                onClick={() => {
+                  sound.tap()
+                  setSelectedSlug('all')
+                }}
+                className={`relative shrink-0 min-h-[34px] px-4 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none ${
+                  selectedSlug === 'all'
+                    ? 'z-[2] bg-[#27272a] text-[#f5f5f5] shadow-xs'
+                    : 'z-[1] text-neutral-600 hover:text-black focus-visible:text-black [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent hover:bg-white/60'
+                }`}
+              >
+                All
+              </button>
+              {filterCategories.map((cat) => {
+                const active = selectedSlug === cat.slug.current
+                return (
+                  <button
+                    key={cat._id}
+                    type="button"
+                    data-filter-pill
+                    data-active={active ? 'true' : undefined}
+                    onClick={() => {
+                      sound.tap()
+                      setSelectedSlug(cat.slug.current)
+                    }}
+                    className={`relative shrink-0 min-h-[34px] px-4 rounded-full text-xs sm:text-sm font-medium capitalize transition-colors cursor-pointer focus-visible:outline-none ${
+                      active
+                        ? 'z-[2] bg-[#27272a] text-[#f5f5f5] shadow-xs'
+                        : 'z-[1] text-neutral-600 hover:text-black focus-visible:text-black [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent hover:bg-white/60'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                )
+              })}
+            </div>
           </div>
         )}
 
@@ -533,7 +559,7 @@ export function FeaturedProductsSection({
                       <span className="text-sm sm:text-base font-medium text-foreground capitalize truncate">
                         {category.name}
                       </span>
-                      <span className="size-7 rounded-full bg-white flex items-center justify-center text-foreground shrink-0 group-hover:bg-neutral-950 group-hover:text-white transition-colors">
+                      <span className="size-7 rounded-full bg-white flex items-center justify-center text-foreground shrink-0 group-hover:bg-[#27272a] group-hover:text-[#f5f5f5] transition-colors">
                         <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
                       </span>
                     </div>
@@ -557,7 +583,7 @@ export function ConciergeNetworkSection({ products }: { products: Product[] }) {
     .slice(0, 2)
 
   return (
-    <section className="py-12 sm:py-16 bg-gradient-to-b from-[#fafaf9] to-white border-t border-black/[0.06] font-switzer">
+    <section className="py-12 sm:py-16 bg-[#fafaf9] border-t border-black/[0.06] font-switzer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-stretch">
           {/* ---------------------------------------------------------------- */}
@@ -703,7 +729,7 @@ export function ConciergeNetworkSection({ products }: { products: Product[] }) {
             <Link
               href="/products"
               onClick={() => sound.tap()}
-              className="mt-5 h-11 rounded-full bg-[#0e1015] hover:bg-neutral-800 text-white text-xs sm:text-sm font-medium flex items-center justify-center transition-colors active:scale-[0.98]"
+              className="mt-5 h-11 rounded-full bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] text-xs sm:text-sm font-medium flex items-center justify-center transition-colors active:scale-[0.98]"
             >
               Explore ThreadHome
             </Link>
@@ -712,7 +738,7 @@ export function ConciergeNetworkSection({ products }: { products: Product[] }) {
           {/* ---------------------------------------------------------------- */}
           {/* Card 2 (Middle): Sleek Obscura Grainient + AnimatedList Stack    */}
           {/* ---------------------------------------------------------------- */}
-          <div className="w-full max-w-[440px] mx-auto lg:max-w-none rounded-[28px] bg-[#0c0d10] border border-black/[0.1] overflow-hidden relative flex flex-col justify-between text-white p-5 sm:p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)]">
+          <div className="w-full max-w-[440px] mx-auto lg:max-w-none rounded-[28px] bg-[#27272a] border border-black/[0.1] overflow-hidden relative flex flex-col justify-between text-white p-5 sm:p-6 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.28)]">
             <Image
               src="/grainient/obscura.png"
               alt=""
@@ -722,7 +748,7 @@ export function ConciergeNetworkSection({ products }: { products: Product[] }) {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#0c0d10]/70 via-[#0c0d10]/45 to-[#0c0d10]/90"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#27272a]/70 via-[#27272a]/45 to-[#27272a]/90"
             />
 
             {/* Header */}
@@ -931,7 +957,7 @@ export function ConciergeNetworkSection({ products }: { products: Product[] }) {
               <Link
                 href="/products"
                 onClick={() => sound.tap()}
-                className="h-11 rounded-full bg-[#0e1015] hover:bg-neutral-800 text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
+                className="h-11 rounded-full bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
               >
                 <span>Browse full catalog</span>
                 <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
@@ -958,9 +984,9 @@ export function ConciergeNetworkSection({ products }: { products: Product[] }) {
 /* -------------------------------------------------------------------------- */
 export function BrandsAssuranceSection({ brands }: { brands: HomeBrand[] }) {
   return (
-    <section className="py-10 sm:py-14 bg-white font-switzer">
+    <section className="py-10 sm:py-14 bg-[#fafaf9] font-switzer">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="rounded-[24px] sm:rounded-[34px] bg-[#141517] text-white px-4 py-7 sm:px-10 sm:py-12 overflow-hidden">
+        <div className="rounded-[24px] sm:rounded-[34px] bg-[#27272a] text-white px-4 py-7 sm:px-10 sm:py-12 overflow-hidden">
           {brands.length > 0 && (
             <div className="pb-8 sm:pb-10 border-b border-white/[0.08]">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
@@ -1045,7 +1071,7 @@ export function BrandsAssuranceSection({ brands }: { brands: HomeBrand[] }) {
 /* -------------------------------------------------------------------------- */
 export function ReviewsProofSection() {
   return (
-    <section className="py-10 sm:py-16 bg-white border-t border-black/[0.06] font-switzer">
+    <section className="py-10 sm:py-16 bg-[#fafaf9] border-t border-black/[0.06] font-switzer">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-9">
           <div>
@@ -1134,7 +1160,7 @@ export function ReviewsProofSection() {
               </div>
 
               <div className="pt-4 border-t border-black/[0.06] flex items-center gap-3">
-                <div className="size-9 rounded-full bg-[#141517] text-white text-xs font-medium flex items-center justify-center shrink-0">
+                <div className="size-9 rounded-full bg-[#27272a] text-[#f5f5f5] text-xs font-medium flex items-center justify-center shrink-0">
                   {review.initials}
                 </div>
                 <div className="min-w-0">
@@ -1188,6 +1214,225 @@ export function StorefrontPulseSection({ products }: { products: Product[] }) {
           <Card04 />
           <div className="md:col-span-2 lg:col-span-1">
             <Card05 />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* Interactive Showcase Pointer — Quick-Shop Product Card + Spec Walkthrough  */
+/* -------------------------------------------------------------------------- */
+export function InteractiveShowcaseSection({ products }: { products: Product[] }) {
+  const [liked, setLiked] = useState(false)
+  const [inCart, setInCart] = useState(false)
+
+  const featured =
+    products.find((p) => Boolean(p.shopifyProduct?.store?.previewImageUrl)) ?? products[0]
+  const title = featured?.title || '1.38 m (55) Neo QLED QN70F 4K Smart TV'
+  const brandName = featured?.brand?.name || featured?.shopifyProduct?.store?.vendor || 'Samsung'
+  const rawPrice =
+    featured?.shopifyProduct?.store?.variants?.[0]?.store?.price ??
+    featured?.shopifyProduct?.store?.priceRange?.minVariantPrice ??
+    91150
+  const imageUrl =
+    featured?.shopifyProduct?.store?.previewImageUrl ||
+    'https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006615/threadhomehero.webp'
+
+  return (
+    <section className="py-12 sm:py-16 bg-[#fafaf9] border-t border-black/[0.06] font-switzer">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 items-center">
+          {/* Left Editorial Column */}
+          <div className="lg:col-span-5">
+            <h2 className="type-h2 text-foreground">
+              Designed for effortless selection
+            </h2>
+            <p className="type-body text-muted-foreground mt-3 max-w-md">
+              Inspect hardware specifications, save favorites in one tap, and dispatch straight to cart — whether on mobile or desktop.
+            </p>
+
+            {/* Live Preview State Readout */}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                  liked
+                    ? 'bg-[#27272a] text-[#f5f5f5] border-[#27272a]'
+                    : 'bg-[#f5f3f0] text-neutral-700 border-black/[0.05]'
+                )}
+              >
+                <HugeiconsIcon
+                  icon={FavouriteIcon}
+                  size={13}
+                  className={liked ? 'fill-white text-white' : 'text-neutral-600'}
+                />
+                <span>{liked ? 'Saved to Wishlist' : 'Wishlist Ready'}</span>
+              </span>
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors',
+                  inCart
+                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    : 'bg-[#f5f3f0] text-neutral-700 border-black/[0.05]'
+                )}
+              >
+                <Trolley01DuotoneIcon
+                  size={13}
+                  primaryColor={inCart ? '#ffffff' : '#404040'}
+                  secondaryColor={inCart ? 'rgba(255,255,255,0.7)' : 'rgba(64,64,64,0.5)'}
+                />
+                <span>{inCart ? 'Added to Cart' : '1-Tap Cart Dispatch'}</span>
+              </span>
+            </div>
+
+            <div className="mt-7">
+              <Link
+                href="/products"
+                onClick={() => sound.tap()}
+                className="min-h-[44px] rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] px-5 py-2.5 text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors active:scale-[0.98]"
+              >
+                <span>Try on All Products</span>
+                <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Right ShowcasePointer Interactive Stage */}
+          <div className="lg:col-span-7 w-full">
+            <ShowcasePointer
+              loop
+              loopDelay={1400}
+              cursorSize={0.92}
+              idleDrift={1.5}
+              labelLag={0.35}
+              onCursorPress={({ target }) => {
+                if (target.closest('#showcase-wishlist-btn')) setLiked(true)
+                if (target.closest('#showcase-cart-btn')) setInCart(true)
+              }}
+              onCycle={() => {
+                setLiked(false)
+                setInCart(false)
+              }}
+              cursors={[
+                {
+                  id: 'shopper',
+                  name: 'Aarav',
+                  color: '#0d99ff',
+                  script: [
+                    { action: 'hover', target: '#showcase-wishlist-btn' },
+                    { action: 'click', target: '#showcase-wishlist-btn' },
+                    { action: 'say', text: 'Saved!', duration: 1100 },
+                    { action: 'hover', target: '#showcase-cart-btn' },
+                    { action: 'click', target: '#showcase-cart-btn' },
+                    { action: 'say', text: 'Added to cart', duration: 1500 },
+                    { action: 'wait', duration: 1500 },
+                  ],
+                },
+                {
+                  id: 'spec',
+                  name: 'Diya',
+                  color: '#f24e9c',
+                  script: [
+                    { action: 'wait', duration: 600 },
+                    { action: 'select', target: '#showcase-spec-copy', start: 0, end: 27 },
+                    { action: 'say', text: '120Hz Anti-Glare', duration: 1400 },
+                    { action: 'wait', duration: 2200 },
+                  ],
+                },
+              ]}
+              className="w-full min-h-[420px] sm:min-h-[410px] rounded-[24px] bg-[#f5f3f0] border border-black/[0.06] p-4 sm:p-6 flex items-center"
+            >
+              <div className="w-full grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+                {/* Spec Highlight Copy Card */}
+                <div className="sm:col-span-5 rounded-[18px] bg-white border border-black/[0.06] p-4 sm:p-5 space-y-2.5">
+                  <div className="text-[11px] font-medium text-neutral-500 uppercase tracking-wide">
+                    Key Specification
+                  </div>
+                  <p
+                    id="showcase-spec-copy"
+                    className="text-sm sm:text-[15px] font-medium text-foreground leading-relaxed"
+                  >
+                    Neo QLED 4K anti-glare panel with 120Hz motion clarity, GST invoice, and 2-year cover.
+                  </p>
+                  <div className="pt-2 border-t border-black/[0.06] flex items-center justify-between text-xs text-muted-foreground">
+                    <span>Dispatch</span>
+                    <span className="font-medium text-foreground">2–4 Days</span>
+                  </div>
+                </div>
+
+                {/* Preview Appliance Card */}
+                <div className="sm:col-span-7 flex justify-center">
+                  <div className="w-full max-w-[285px] rounded-[20px] bg-white border border-black/[0.07] p-3 shadow-xs">
+                    <div className="relative aspect-[4/3] w-full rounded-[14px] bg-white border border-black/[0.05] overflow-hidden">
+                      <button
+                        id="showcase-wishlist-btn"
+                        type="button"
+                        onClick={() => setLiked((prev) => !prev)}
+                        aria-label="Preview save to wishlist"
+                        className={cn(
+                          'absolute top-2.5 right-2.5 z-10 size-9 rounded-full border flex items-center justify-center transition-[transform,background-color,border-color] duration-150 cursor-pointer data-[cursor-hover]:border-[#27272a] data-[cursor-hover]:scale-105 data-[cursor-press]:scale-90',
+                          liked
+                            ? 'bg-[#27272a] border-[#27272a] text-[#f5f5f5]'
+                            : 'bg-white/95 border-black/[0.08] text-neutral-700'
+                        )}
+                      >
+                        <HugeiconsIcon
+                          icon={FavouriteIcon}
+                          size={16}
+                          className={liked ? 'fill-white text-white' : ''}
+                        />
+                      </button>
+
+                      <Image
+                        src={imageUrl}
+                        alt={title}
+                        fill
+                        sizes="285px"
+                        className="object-contain p-4 select-none pointer-events-none"
+                      />
+                    </div>
+
+                    <div className="pt-3 px-1">
+                      <p className="text-[11px] font-medium text-muted-foreground capitalize truncate">
+                        {brandName}
+                      </p>
+                      <h3 className="text-sm font-medium text-foreground line-clamp-1 mt-0.5">
+                        {title}
+                      </h3>
+
+                      <div className="mt-3 pt-2.5 border-t border-black/[0.06] flex items-center justify-between gap-2">
+                        <span className="text-base font-medium text-foreground tabular-nums">
+                          ₹{rawPrice.toLocaleString('en-IN')}
+                        </span>
+
+                        <button
+                          id="showcase-cart-btn"
+                          type="button"
+                          onClick={() => setInCart((prev) => !prev)}
+                          aria-label="Preview add to cart"
+                          className={cn(
+                            'h-9 px-3 rounded-[11px] text-xs font-medium inline-flex items-center gap-1.5 transition-[transform,background-color] duration-150 cursor-pointer data-[cursor-hover]:brightness-110 data-[cursor-press]:scale-95',
+                            inCart
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-[#27272a] text-[#f5f5f5]'
+                          )}
+                        >
+                          <Trolley01DuotoneIcon
+                            size={15}
+                            primaryColor="#ffffff"
+                            secondaryColor="rgba(255,255,255,0.65)"
+                            strokeWidth={2}
+                          />
+                          <span>{inCart ? 'In Cart' : 'Add'}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ShowcasePointer>
           </div>
         </div>
       </div>

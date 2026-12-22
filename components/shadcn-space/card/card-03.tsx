@@ -48,7 +48,7 @@ export function Card03({ products = [] }: { products?: Product[] }) {
       : DEFAULT_ITEMS
 
   return (
-    <Card className="relative overflow-hidden h-full bg-[#141517] border-black/[0.08] rounded-[24px] flex flex-col justify-between p-0 w-full shadow-[0_18px_40px_-24px_rgba(20,21,23,0.3)]">
+    <Card className="relative overflow-hidden h-full bg-[#27272a] border-black/[0.08] rounded-[24px] flex flex-col justify-between p-0 w-full shadow-[0_18px_40px_-24px_rgba(20,21,23,0.3)]">
       <div className="relative overflow-hidden pt-5 px-5 pb-4">
         <Image
           src="/grainient/temporal-2.png"
@@ -59,7 +59,7 @@ export function Card03({ products = [] }: { products?: Product[] }) {
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/35 to-[#141517]"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/25 via-black/35 to-[#27272a]"
         />
         <CardHeader className="relative z-10 p-0">
           <CardTitle className="text-base sm:text-lg font-medium text-white tracking-tight">

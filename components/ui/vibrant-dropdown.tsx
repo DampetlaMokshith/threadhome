@@ -14,6 +14,7 @@ import { animate, useMotionValue } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { Tick01Icon } from '@hugeicons/core-free-icons'
 import { cn } from '@/lib/utils'
+import { useSharedHoverIndicator } from '@/lib/use-shared-hover-indicator'
 
 // Vibrant Design exact animation constants
 const Z = 1.5 // Hairline inset offset
@@ -112,7 +113,20 @@ export function VibrantDropdown({
   const containerRef = useRef<HTMLDivElement>(null)
   const panelBackdropRef = useRef<HTMLDivElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+  const menuContentRef = useRef<HTMLDivElement>(null)
+  const menuHoverIndicatorRef = useRef<HTMLSpanElement>(null)
   const contentMeasureRef = useRef<HTMLDivElement>(null)
+
+  useSharedHoverIndicator({
+    containerRef: menuContentRef,
+    indicatorRef: menuHoverIndicatorRef,
+    itemSelector: '[data-vibrant-dropdown-item]',
+    enabled: isOpen,
+    onTargetChange: (target, indicator) => {
+      indicator.dataset.destructive =
+        target.dataset.variant === 'destructive' ? 'true' : 'false'
+    },
+  })
 
   const [panelHeight, setPanelHeight] = useState<number>(120)
 
@@ -359,6 +373,7 @@ export function VibrantDropdown({
             }}
           >
             <div
+              ref={menuContentRef}
               className={cn(
                 'absolute p-1.5 font-switzer',
                 align === 'end' ? 'right-0' : 'left-0',
@@ -370,6 +385,12 @@ export function VibrantDropdown({
                 height: panelHeight,
               }}
             >
+              <span
+                ref={menuHoverIndicatorRef}
+                aria-hidden="true"
+                data-destructive="false"
+                className="pointer-events-none absolute top-0 left-0 z-0 rounded-[8px] bg-neutral-100 data-[destructive=true]:bg-red-50 opacity-0 transition-colors duration-150 will-change-[transform,width,height]"
+              />
               {children}
             </div>
           </div>
@@ -455,26 +476,42 @@ export function VibrantDropdownItem({
   )
 
   const commonClass = cn(
-    'flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-[13px] transition-colors duration-150 select-none outline-none focus-visible:ring-1 focus-visible:ring-black/20',
+    'relative z-[1] flex w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] px-2.5 py-1.5 text-left text-[13px] transition-colors duration-150 select-none outline-none focus-visible:ring-1 focus-visible:ring-black/20',
     isNormal ? 'font-normal' : 'font-medium',
     variant === 'default'
       ? active
-        ? cn('text-black hover:bg-neutral-100/80', isNormal ? 'font-normal' : 'font-semibold')
-        : 'text-neutral-600 hover:bg-neutral-100 hover:text-black'
-      : 'text-red-600 hover:bg-red-50 hover:text-red-700',
+        ? cn('text-black hover:bg-neutral-100/80 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent', isNormal ? 'font-normal' : 'font-semibold')
+        : 'text-neutral-600 hover:bg-neutral-100 hover:text-black focus-visible:text-black [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent'
+      : 'text-red-600 hover:bg-red-50 hover:text-red-700 focus-visible:text-red-700 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent',
     className
   )
 
   if (href) {
     return (
-      <Link href={href} onClick={onClick} className={commonClass} role="menuitem">
+      <Link
+        href={href}
+        onClick={onClick}
+        className={commonClass}
+        role="menuitem"
+        data-vibrant-dropdown-item
+        data-variant={variant}
+        data-active={active ? 'true' : undefined}
+      >
         {content}
       </Link>
     )
   }
 
   return (
-    <button type="button" onClick={onClick} className={commonClass} role="menuitem">
+    <button
+      type="button"
+      onClick={onClick}
+      className={commonClass}
+      role="menuitem"
+      data-vibrant-dropdown-item
+      data-variant={variant}
+      data-active={active ? 'true' : undefined}
+    >
       {content}
     </button>
   )

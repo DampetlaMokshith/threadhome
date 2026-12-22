@@ -5,6 +5,7 @@
  */
 
 import { playSound, preloadSound } from '@/components/sounds/react-bits-sound'
+import coin from '@/components/sounds/coin'
 import hint from '@/components/sounds/hint'
 import popover from '@/components/sounds/popover'
 import pulse from '@/components/sounds/pulse'
@@ -129,6 +130,7 @@ export const sound = {
 
   /** Warm up React Bits audio buffers on user interaction */
   preload() {
+    preloadSound(coin, { volume: -8 })
     preloadSound(hint, { volume: -11 })
     preloadSound(pulse, { volume: -6 })
     preloadSound(popover, { volume: -6 })
@@ -144,6 +146,13 @@ export const sound = {
   hobOpen() {
     if (!canPlay(150)) return
     playSound(pulse, { volume: -6 }).catch(() => { })
+  },
+
+  /** Crisp pitch-scaled coin ping for rating stars 1–5 (React Bits Coin) */
+  star(rating: number) {
+    if (!canPlay(35)) return
+    const pitch = (Math.min(5, Math.max(1, rating)) - 3) * 1.5
+    playSound(coin, { pitch, volume: -8 }).catch(() => { })
   },
 
   /** Crisp bubbly pop when clicking wishlist / like button (React Bits Popover) */
@@ -165,7 +174,7 @@ export const sound = {
     if (!canPlay(45)) return
     const p = Math.min(1, Math.max(0, progress))
     const freq = 340 + p * 380
-    playTone({ fromFreq: freq, toFreq: freq * 1.06, durationMs: 26, gain: 0.044, type: 'sine' })
+    playTone({ fromFreq: freq, toFreq: freq * 1.06, durationMs: 32, gain: 0.075, type: 'sine' })
   },
 
   /** Smooth upward liquid ripple matching the contact form wave reveal */

@@ -96,7 +96,10 @@ export function ShareProductDialog({ productTitle, productImage, productUrl, ico
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-2xl md:max-w-[720px]">
+        <DialogContent
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="sm:max-w-2xl md:max-w-[720px]"
+        >
           <DialogHeader>
             <DialogTitle>Share Product</DialogTitle>
           </DialogHeader>

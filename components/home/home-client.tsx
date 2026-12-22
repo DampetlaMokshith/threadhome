@@ -11,6 +11,7 @@ import {
   ConciergeNetworkSection,
   CoverFlowShowcaseSection,
   FeaturedProductsSection,
+  InteractiveShowcaseSection,
   ReviewsProofSection,
   StorefrontPulseSection,
   type HomeBrand,
@@ -35,12 +36,12 @@ export function HomeClient({ products, categories, brands }: HomeClientProps) {
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-white">
+      <main className="min-h-screen bg-[#fafaf9]">
         {/* 1. Architectural Editorial Hero */}
         <HeroCarousel />
 
         {/* Architectural Assurance Ribbon */}
-        <div className="bg-white pb-6 sm:pb-8">
+        <div className="bg-[#fafaf9] pb-6 sm:pb-8">
           <InfiniteRibbon
             repeat={6}
             duration={26}
@@ -62,7 +63,10 @@ export function HomeClient({ products, categories, brands }: HomeClientProps) {
         {/* 5. Performance & Flagship Highlights (ShadcnSpace Card 03, 04, 05) */}
         <StorefrontPulseSection products={products} />
 
-        {/* 6. Floating Obsidian Brand Partners & Service Standards */}
+        {/* 6. Interactive Quick-Shop Demo (ShowcasePointer) */}
+        <InteractiveShowcaseSection products={products} />
+
+        {/* 7. Floating Obsidian Brand Partners & Service Standards */}
         <BrandsAssuranceSection brands={brands} />
 
         {/* 6. Customer Proof Metrics & Testimonials (NumberTicker) */}

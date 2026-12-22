@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/vibrant-dropdown'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
 import { sound } from '@/lib/sound'
+import { useSharedHoverIndicator } from '@/lib/use-shared-hover-indicator'
 
 const SignOutDialog = dynamic(
   () => import('@/components/auth/sign-out-dialog').then((m) => m.SignOutDialog),
@@ -80,6 +81,16 @@ export default function Navbar() {
   const [cartImpact, setCartImpact] = useState(false)
   const [cartImpactKey, setCartImpactKey] = useState(0)
   const [avatarLoadError, setAvatarLoadError] = useState(false)
+  const desktopNavRef = useRef<HTMLElement | null>(null)
+  const navHoverIndicatorRef = useRef<HTMLSpanElement | null>(null)
+
+  useSharedHoverIndicator({
+    containerRef: desktopNavRef,
+    indicatorRef: navHoverIndicatorRef,
+    itemSelector: '[data-navbar-nav-item]',
+    minMediaQuery: '(min-width: 1024px)',
+    deps: [pathname],
+  })
 
   const {
     user,
@@ -353,16 +364,23 @@ export default function Navbar() {
             }`}
         >
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav ref={desktopNavRef} className="relative hidden lg:flex items-center gap-1">
+            <span
+              ref={navHoverIndicatorRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 left-0 z-0 rounded-[6px] bg-white/75 opacity-0 will-change-[transform,width,height]"
+            />
             {navigationLinks.map((link) => {
               const isActive = pathname === link.href
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`h-8 flex items-center px-3 text-sm font-medium transition-all rounded-[6px] ${isActive
-                    ? 'bg-white text-black shadow-xs'
-                    : 'text-neutral-600 hover:text-black hover:bg-white/50'
+                  data-navbar-nav-item
+                  data-active={isActive ? 'true' : undefined}
+                  className={`relative h-8 flex items-center px-3 text-sm font-medium transition-colors rounded-[6px] focus-visible:outline-none ${isActive
+                    ? 'z-[2] bg-white text-black shadow-xs'
+                    : 'z-[1] text-neutral-600 hover:text-black focus-visible:text-black [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent hover:bg-white/50'
                     }`}
                 >
                   {link.label}

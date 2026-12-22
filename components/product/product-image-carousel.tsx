@@ -412,7 +412,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                   setZoomScale(1)
                 }}
                 aria-label="Close image zoom"
-                className="size-9 rounded-[10px] border border-neutral-200 bg-neutral-900 text-white flex items-center justify-center ml-1 cursor-pointer"
+                className="size-9 rounded-[10px] border border-neutral-200 bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] flex items-center justify-center ml-1 cursor-pointer transition-colors"
               >
                 <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
               </button>

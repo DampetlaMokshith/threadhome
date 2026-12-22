@@ -123,7 +123,7 @@ export function HeroCarousel() {
   const activeSlide = HERO_SLIDES[currentSlide]
 
   return (
-    <section className="relative w-full overflow-hidden bg-white font-switzer pt-5 pb-10 sm:pt-12 sm:pb-16 lg:pt-16 lg:pb-20">
+    <section className="relative w-full overflow-hidden bg-[#fafaf9] font-switzer pt-5 pb-10 sm:pt-12 sm:pb-16 lg:pt-16 lg:pb-20">
       {/* Subtle architectural background grid */}
       <div
         aria-hidden="true"
@@ -153,7 +153,7 @@ export function HeroCarousel() {
             <Link
               href="/products"
               onClick={() => sound.tap()}
-              className="min-h-[44px] rounded-[10px] bg-[#141517] hover:bg-neutral-800 text-white px-4 sm:px-6 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors active:scale-[0.98] shadow-xs"
+              className="min-h-[44px] rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] px-4 sm:px-6 py-2.5 text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors active:scale-[0.98] shadow-xs"
             >
               <span>Shop Collection</span>
               <HugeiconsIcon icon={ArrowRight01Icon} className="size-4 shrink-0" />
@@ -170,7 +170,7 @@ export function HeroCarousel() {
 
         {/* Wide Cinematic Media Showcase */}
         <div className="mt-8 sm:mt-10 lg:mt-12">
-          <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] w-full overflow-hidden rounded-[20px] sm:rounded-[28px] bg-[#141517] border border-black/[0.08] shadow-[0_28px_70px_-28px_rgba(20,21,23,0.32)]">
+          <div className="relative aspect-[4/3] sm:aspect-[16/9] lg:aspect-[21/9] w-full overflow-hidden rounded-[20px] sm:rounded-[28px] bg-[#27272a] border border-black/[0.08] shadow-[0_28px_70px_-28px_rgba(20,21,23,0.32)]">
             {activeSlide.type === 'video' ? (
               <VideoSlide
                 src={activeSlide.src}
