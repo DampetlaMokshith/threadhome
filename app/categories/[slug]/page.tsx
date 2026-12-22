@@ -153,14 +153,16 @@ export default async function CategoryDetailPage({
             <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
               {/* Category Image */}
               {category.image && (
-                <div className="relative w-full md:w-48 h-32 md:h-32 bg-gray-50 border border-gray-200 rounded-[10px] overflow-hidden flex-shrink-0">
-                  <Image
-                    src={getSanityImageUrl(category.image, { width: 400, height: 300, fit: 'crop', quality: 85 })}
-                    alt={displayName}
-                    fill
-                    className="object-cover"
-                    sizes="192px"
-                  />
+                <div className="relative w-full md:w-48 h-32 md:h-32 bg-[#f5f3f0] border border-black/[0.06] rounded-[16px] p-2.5 overflow-hidden flex-shrink-0">
+                  <div className="relative w-full h-full rounded-[10px] bg-white overflow-hidden">
+                    <Image
+                      src={getSanityImageUrl(category.image, { width: 400, quality: 85 })}
+                      alt={displayName}
+                      fill
+                      className="object-contain p-2.5"
+                      sizes="192px"
+                    />
+                  </div>
                 </div>
               )}
 

@@ -98,7 +98,6 @@ export function SwipeButton({
     lastSwipeStepRef.current = 0
     isDraggingRef.current = true
     setIsDragging(true)
-    sound.swipeStart()
   }
 
   const handleMove = useCallback((clientX: number) => {

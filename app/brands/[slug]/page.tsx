@@ -160,14 +160,16 @@ export default async function BrandDetailPage({
             <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
               {/* Brand Logo */}
               {brand.logo && (
-                <div className="relative w-24 h-24 md:w-32 md:h-32 bg-gray-50 border border-gray-200 rounded-[10px] overflow-hidden flex-shrink-0">
-                  <Image
-                    src={getSanityImageUrl(brand.logo, { width: 400, fit: 'max', quality: 90 })}
-                    alt={brand.name}
-                    fill
-                    className="object-contain p-4"
-                    sizes="128px"
-                  />
+                <div className="relative w-24 h-24 md:w-32 md:h-32 bg-[#f5f3f0] border border-black/[0.06] rounded-[16px] p-2.5 overflow-hidden flex-shrink-0">
+                  <div className="relative w-full h-full rounded-[10px] bg-white overflow-hidden">
+                    <Image
+                      src={getSanityImageUrl(brand.logo, { width: 400, fit: 'max', quality: 90 })}
+                      alt={brand.name}
+                      fill
+                      className="object-contain p-3"
+                      sizes="128px"
+                    />
+                  </div>
                 </div>
               )}
 
@@ -175,7 +177,7 @@ export default async function BrandDetailPage({
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
                   <div className="flex items-center gap-4">
-                    <h1 className="text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-3xl md:text-4xl font-medium text-black">
+                    <h1 className="text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-3xl md:text-4xl font-medium text-black capitalize">
                       {brand.name}
                     </h1>
                     <p className="text-sm sm:text-base text-gray-500">

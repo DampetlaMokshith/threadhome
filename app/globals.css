@@ -79,6 +79,24 @@
   --color-dither-orange: var(--dither-color-orange);
   --color-dither-red: var(--dither-color-red);
   --color-dither-grey: var(--dither-color-grey);
+  --animate-infinite-ribbon: infinite-ribbon var(--ribbon-duration) linear infinite;
+  --animate-infinite-ribbon-reverse: infinite-ribbon-reverse var(--ribbon-duration) linear infinite;
+  @keyframes infinite-ribbon {
+  0% {
+    transform: translateX(0);
+    }
+  100% {
+    transform: translateX(-100%);
+    }
+  }
+  @keyframes infinite-ribbon-reverse {
+  0% {
+    transform: translateX(-100%);
+    }
+  100% {
+    transform: translateX(0);
+    }
+  }
 }
 
 :root {

@@ -5,7 +5,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { FavouriteIcon, ShoppingCart01Icon, StarIcon, Delete02Icon } from '@hugeicons/core-free-icons'
+import { FavouriteIcon, StarIcon, Delete02Icon } from '@hugeicons/core-free-icons'
+import { Trolley01DuotoneIcon } from '@/components/icons/trolley-01-icon'
 import { Badge } from '@/components/ui/badge'
 import { Product } from '@/types/product'
 import {
@@ -82,9 +83,6 @@ export default function ProductCard({
     ? Math.round((saveAmount / compareAtPrice!) * 100)
     : 0
 
-  // Parse tags from comma-separated string
-  const tags = store.tags ? store.tags.split(',').map(t => t.trim()).filter(Boolean) : []
-
   const handleWishlistClick = async (e: React.MouseEvent) => {
     e.preventDefault()
     e.stopPropagation()
@@ -136,7 +134,8 @@ export default function ProductCard({
       })
     }
 
-    // Optimistically update shared wishlist context
+    // Optimistically update shared wishlist context & play click feedback
+    sound.wishlist()
     setWishlisted(product._id, true)
     wishlistBusyRef.current = true
     setIsWishlistPending(true)
@@ -153,7 +152,6 @@ export default function ProductCard({
       
       // Dispatch event to update navbar badge
       window.dispatchEvent(new Event('wishlistUpdated'))
-      sound.wishlist()
       toast.success('Added to wishlist', {
         description: `${product.title.length > 28 ? product.title.slice(0, 28) + '...' : product.title} saved`,
         action: {
@@ -321,160 +319,148 @@ export default function ProductCard({
   const productUrl = `/products/${product.slug.current}`
 
   return (
-    <div className="group relative">
-      <div className="relative bg-white rounded-[18px] overflow-hidden shadow-[0_10px_50px_0_rgba(0,0,0,0.1)] transition-shadow duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]">
-        {/* Image Container */}
-        <div className="relative aspect-square bg-gray-100 overflow-hidden">
-          {/* Stacked Discount & Stock Badges (prevent overlap) */}
-          {(discountPercentage > 0 || !isAvailable) && (
-            <div className="pointer-events-none absolute top-3 left-3 z-10 flex flex-col items-start gap-1.5">
-              {discountPercentage > 0 && saveAmount > 0 && (
-                <Badge className="bg-black px-2.5 py-1 rounded-[6px]">
-                  <span className="type-body-12 text-white tabular-nums">
-                    Save ₹{saveAmount.toLocaleString('en-IN')}
-                  </span>
+    <div className="group relative h-full">
+      <div className="relative h-full bg-white rounded-[20px] border border-black/[0.07] hover:border-black/[0.18] transition-[border-color] duration-200 flex flex-col justify-between overflow-hidden">
+        {/* Image Pedestal */}
+        <div className="p-2.5 pb-0">
+          <div className="relative aspect-[4/3] w-full rounded-[14px] bg-[#f5f3f0] overflow-hidden">
+            {/* Minimal Single Status Badge (Out of Stock takes priority over Discount %) */}
+            {!isAvailable ? (
+              <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
+                <Badge className="bg-neutral-900/90 text-white border-0 px-2.5 py-1 rounded-full text-[11px] font-medium">
+                  Out of stock
                 </Badge>
-              )}
-              {!isAvailable && (
-                <Badge variant="destructive" className="type-body-12 px-2.5 py-1 rounded-[6px]">
-                  Out of Stock
-                </Badge>
-              )}
-            </div>
-          )}
+              </div>
+            ) : discountPercentage > 0 ? (
+              <div className="pointer-events-none absolute top-2.5 left-2.5 z-10">
+                <span className="inline-flex items-center rounded-full bg-white/95 backdrop-blur-xs border border-black/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-neutral-900 tabular-nums shadow-2xs">
+                  -{discountPercentage}%
+                </span>
+              </div>
+            ) : null}
 
-          {/* Wishlist Button (sibling outside Link to avoid nested interactive elements) */}
-          <AppTooltip
-            content={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
-            side="left"
-          >
-            <button
-              type="button"
-              onClick={handleWishlistClick}
-              disabled={isWishlistPending}
-              aria-busy={isWishlistPending}
-              className={`absolute top-3 right-3 z-10 bg-white p-2 rounded-[6px] shadow-md [@media(hover:hover)_and_(pointer:fine)]:hover:shadow-lg transition-[transform,opacity,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait after:content-[''] after:absolute after:-inset-1.5 sm:after:hidden ${
-                isWishlisted ? 'opacity-100' : 'opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100'
-              }`}
-              aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+            {/* Wishlist Button — Always accessible on mobile & desktop */}
+            <AppTooltip
+              content={isWishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+              side="left"
             >
-              <HugeiconsIcon
-                icon={FavouriteIcon}
-                size={18}
-                className={`transition-all duration-200 ${
-                  isWishlisted ? 'fill-black text-black scale-105' : 'text-gray-600 hover:text-black'
-                }`}
-              />
-            </button>
-          </AppTooltip>
+              <button
+                type="button"
+                onClick={handleWishlistClick}
+                disabled={isWishlistPending}
+                aria-busy={isWishlistPending}
+                className="absolute top-2.5 right-2.5 z-10 size-9 rounded-full bg-white/95 backdrop-blur-xs border border-black/[0.06] flex items-center justify-center shadow-2xs transition-[transform,background-color] duration-150 hover:bg-white active:scale-90 cursor-pointer disabled:opacity-60 disabled:cursor-wait after:content-[''] after:absolute after:-inset-1.5 sm:after:hidden"
+                aria-label={isWishlisted ? `Remove ${product.title} from wishlist` : `Add ${product.title} to wishlist`}
+              >
+                <HugeiconsIcon
+                  icon={FavouriteIcon}
+                  size={17}
+                  className={`transition-all duration-200 ${
+                    isWishlisted ? 'fill-neutral-950 text-neutral-950 scale-105' : 'text-neutral-600 hover:text-neutral-950'
+                  }`}
+                />
+              </button>
+            </AppTooltip>
 
-          {/* Product Image Link */}
-          <Link href={productUrl} onClick={handleProductClick} className="block w-full h-full">
-            <div ref={imageContainerRef} className="relative w-full h-full">
-              {imageLoading && (
-                <div className="absolute inset-0 bg-gray-200 animate-pulse" />
-              )}
-              <Image
-                src={store.previewImageUrl || '/placeholder.png'}
-                alt={product.title}
-                fill
-                className={`object-cover transition-[transform,opacity] duration-250 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-105 ${
-                  imageLoading ? 'opacity-0' : 'opacity-100'
-                }`}
-                onLoad={() => setImageLoading(false)}
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                priority={priority}
-                fetchPriority={priority ? 'high' : undefined}
-                loading={priority ? 'eager' : 'lazy'}
-              />
-            </div>
-          </Link>
+            {/* Product Image Link */}
+            <Link href={productUrl} onClick={handleProductClick} className="block w-full h-full">
+              <div ref={imageContainerRef} className="relative w-full h-full bg-white">
+                {imageLoading && (
+                  <div className="absolute inset-0 bg-[#f5f3f0] animate-pulse" />
+                )}
+                <Image
+                  src={store.previewImageUrl || '/placeholder.png'}
+                  alt={product.title}
+                  fill
+                  className={`object-contain p-4 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.04] ${
+                    imageLoading ? 'opacity-0' : 'opacity-100'
+                  }`}
+                  onLoad={() => setImageLoading(false)}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                  priority={priority}
+                  fetchPriority={priority ? 'high' : undefined}
+                  loading={priority ? 'eager' : 'lazy'}
+                />
+              </div>
+            </Link>
+          </div>
         </div>
 
-        {/* Product Info */}
-        <div className="p-4 space-y-2">
-          <Link href={productUrl} onClick={handleProductClick} className="block space-y-2">
-            {/* Brand and Category */}
-            {(product.brand?.name || product.category?.name) && (
-              <p className="type-link-12 text-gray-500 uppercase tracking-wide">
-                {product.brand?.name}{product.brand?.name && product.category?.name ? ' ' : ''}{product.category?.name}
-              </p>
-            )}
+        {/* Product Info & Action Footer */}
+        <div className="p-4 flex-1 flex flex-col justify-between gap-3.5">
+          <Link href={productUrl} onClick={handleProductClick} className="block space-y-1.5">
+            {/* Brand + Category & Rating Row */}
+            <div className="flex items-center justify-between gap-2 min-h-[18px]">
+              {(product.brand?.name || product.category?.name) ? (
+                <p className="text-xs font-medium text-muted-foreground capitalize truncate">
+                  {product.brand?.name}
+                  {product.brand?.name && product.category?.name ? ' · ' : ''}
+                  {product.category?.name}
+                </p>
+              ) : (
+                <span />
+              )}
+
+              {product.averageRating > 0 && (
+                <div className="inline-flex items-center gap-1 shrink-0">
+                  <HugeiconsIcon
+                    icon={StarIcon}
+                    size={13}
+                    className="fill-[#f5b400] text-[#f5b400]"
+                  />
+                  <span className="text-xs font-medium text-foreground tabular-nums">
+                    {product.averageRating.toFixed(1)}
+                  </span>
+                </div>
+              )}
+            </div>
 
             {/* Title */}
-            <h3 className="type-small-body text-foreground line-clamp-2 min-h-[2.5rem] text-pretty">
+            <h3 className="text-[15px] font-medium leading-[1.35] text-foreground line-clamp-2 min-h-[2.7rem] text-pretty">
               {product.title}
             </h3>
-
-            {/* Ratings */}
-            {product.averageRating > 0 && (
-              <div className="flex items-center gap-1">
-                <div className="flex items-center">
-                  {[...Array(5)].map((_, i) => (
-                    <HugeiconsIcon
-                      icon={StarIcon}
-                      key={i}
-                      size={12}
-                      className={`${
-                        i < Math.floor(product.averageRating)
-                          ? 'fill-black text-black'
-                          : 'text-gray-300'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <span className="type-body-12-400 text-gray-600 tabular-nums">
-                  ({product.totalReviews || 0})
-                </span>
-              </div>
-            )}
-
-            {/* Tags */}
-            {tags.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {tags.slice(0, 2).map((tag, index) => (
-                  <span
-                    key={index}
-                    className="type-body-12 bg-black text-white px-2 py-0.5 rounded-md"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
           </Link>
 
-          {/* Pricing & Add to Cart Row (sibling button outside Link) */}
-          <div className="pt-0 space-y-1">
-            <div className="flex items-center justify-between">
-              <Link href={productUrl} onClick={handleProductClick} className="flex items-baseline gap-2">
-                <span className="type-large-body text-foreground tabular-nums tracking-tight">
-                  ₹{price.toLocaleString('en-IN')}
-                </span>
-                {compareAtPrice && compareAtPrice > price && (
-                  <span className="type-small-body-14 text-gray-400 line-through tabular-nums">
+          {/* Pricing & Add to Cart Row */}
+          <div className="pt-3 border-t border-black/[0.06] flex items-center justify-between gap-2.5">
+            <Link href={productUrl} onClick={handleProductClick} className="min-w-0">
+              <div className="text-[17px] sm:text-lg font-medium leading-none text-foreground tabular-nums tracking-tight">
+                ₹{price.toLocaleString('en-IN')}
+              </div>
+              {(compareAtPrice && compareAtPrice > price) ? (
+                <div className="flex items-center gap-1.5 mt-1 text-[11px] tabular-nums">
+                  <span className="text-muted-foreground line-through">
                     ₹{compareAtPrice.toLocaleString('en-IN')}
                   </span>
-                )}
-              </Link>
-              {/* Add to Cart Icon Button */}
-              <AppTooltip
-                content={isAvailable ? 'Add to cart' : 'Out of stock'}
-                side="top"
-              >
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  disabled={!isAvailable || isCartPending}
-                  aria-busy={isCartPending}
-                  className="relative bg-[#27272a] p-2 rounded-md hover:bg-[#3f3f46] transition-colors active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg cursor-pointer after:content-[''] after:absolute after:-inset-1.5 sm:after:hidden"
-                  aria-label={`Add ${product.title} to cart`}
-                >
-                  <HugeiconsIcon icon={ShoppingCart01Icon} size={16} className="text-white" />
-                </button>
-              </AppTooltip>
-            </div>
-            <p className="type-body-12-400 text-gray-500">*Incl. of all taxes</p>
+                  {saveAmount > 0 && (
+                    <span className="font-medium text-emerald-700 truncate">
+                      Save ₹{saveAmount.toLocaleString('en-IN')}
+                    </span>
+                  )}
+                </div>
+              ) : (
+                <div className="text-[11px] text-muted-foreground mt-1">
+                  2-year warranty
+                </div>
+              )}
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!isAvailable || isCartPending}
+              aria-busy={isCartPending}
+              className="relative size-10 rounded-[12px] bg-[#141517] hover:bg-neutral-800 text-white inline-flex items-center justify-center shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer after:content-[''] after:absolute after:-inset-1 sm:after:hidden"
+              aria-label={isAvailable ? `Add ${product.title} to cart` : `${product.title} is out of stock`}
+            >
+              <Trolley01DuotoneIcon
+                size={17}
+                primaryColor="#ffffff"
+                secondaryColor="rgba(255,255,255,0.65)"
+                strokeWidth={2}
+                className="shrink-0"
+              />
+            </button>
           </div>
         </div>
       </div>

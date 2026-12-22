@@ -5,7 +5,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { sound } from '@/lib/sound'
 
 interface BackButtonLinkProps {
   href: string
@@ -21,7 +20,7 @@ export function BackButtonLink({
   iconClassName,
 }: BackButtonLinkProps) {
   return (
-    <Link href={href} onClick={() => sound.back()}>
+    <Link href={href}>
       <Button variant="ghost" className={cn('group', buttonClassName)}>
         <HugeiconsIcon
           icon={ArrowLeft01Icon}

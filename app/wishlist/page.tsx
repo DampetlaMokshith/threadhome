@@ -6,6 +6,7 @@ import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { EmptyState } from '@/components/ui/empty-state'
 import ProductCard from '@/components/product/product-card'
+import ProductCardSkeleton from '@/components/product/product-card-skeleton'
 import { Product } from '@/types/product'
 import { TextMorph } from '@/components/ui/text-morph'
 import { HugeiconsIcon } from '@hugeicons/react'
@@ -229,14 +230,15 @@ export default function WishlistPage() {
       <div className="min-h-screen bg-white">
         <Navbar />
         <div className="pt-8 sm:pt-10 pb-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded-[10px] w-1/4 mb-8"></div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-96 bg-gray-200 rounded-[10px]"></div>
-                ))}
-              </div>
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between mb-8">
+              <div className="h-8 w-44 bg-[#f5f3f0] rounded-[10px] animate-pulse" />
+              <div className="h-4 w-24 bg-[#f5f3f0] rounded-[6px] animate-pulse" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+              {[...Array(4)].map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
             </div>
           </div>
         </div>
@@ -305,7 +307,7 @@ export default function WishlistPage() {
           ) : (
             <motion.div 
               layout
-              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"
             >
               <AnimatePresence mode="popLayout">
                 {wishlistItems.map((product, index) => (

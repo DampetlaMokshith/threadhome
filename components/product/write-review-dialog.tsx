@@ -22,7 +22,6 @@ import { toast } from 'sonner'
 import { AppTooltip } from '@/components/ui/tooltip'
 import { TextMorph } from '@/components/ui/text-morph'
 import { cn } from '@/lib/utils'
-import { sound } from '@/lib/sound'
 
 interface WriteReviewDialogProps {
   open: boolean
@@ -205,10 +204,7 @@ export function WriteReviewDialog({
                         <AppTooltip key={star} content={RATING_LABELS[star]} side="bottom">
                           <motion.button
                             type="button"
-                            onClick={() => {
-                              sound.star(star)
-                              setRating(star)
-                            }}
+                            onClick={() => setRating(star)}
                             onMouseEnter={() => setHoveredRating(star)}
                             onMouseLeave={() => setHoveredRating(0)}
                             whileHover={{ scale: 1.1 }}

@@ -256,7 +256,7 @@ export function WishlistFlightProvider({ children }: { children: ReactNode }) {
                   '0 20px 45px -4px rgba(0, 0, 0, 0.32), 0 0 0 1.5px rgba(255, 255, 255, 0.9)',
               }}
               transition={{
-                duration: 1.15, // Reduced speed for relaxed, smooth motion
+                duration: 1.85, // Slower, unhurried travel toward navbar target
                 ease: [0.22, 1, 0.36, 1], // Emil Kowalski custom ease-out curve
                 path: arc({
                   strength: 0.38,

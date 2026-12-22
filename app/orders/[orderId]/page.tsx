@@ -8,7 +8,6 @@ import Footer from '@/components/layout/footer'
 import Link from 'next/link'
 import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { sound } from '@/lib/sound'
 import {
   ArrowLeft01Icon,
   Cancel01Icon,
@@ -226,7 +225,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
           <div className="mb-8">
-            <Link href="/orders" onClick={() => sound.back()}>
+            <Link href="/orders">
               <Button variant="ghost" className="mb-3 group rounded-md h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground">
                 <HugeiconsIcon icon={ArrowLeft01Icon} className="mr-1.5 h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
                 Back to Orders

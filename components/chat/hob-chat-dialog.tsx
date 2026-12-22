@@ -976,8 +976,7 @@ export function HobChatDialog({ open, onOpenChange, product }: HobChatDialogProp
                 <button
                   type="button"
                   onClick={() => {
-                    if (viewMode === 'history') sound.back()
-                    else sound.tap()
+                    if (viewMode === 'assist') sound.tap()
                     setViewMode((prev) => (prev === 'assist' ? 'history' : 'assist'))
                   }}
                   className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-lg text-[13px] font-medium transition-colors cursor-pointer ${viewMode === 'history'

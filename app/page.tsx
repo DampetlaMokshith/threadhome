@@ -1,11 +1,10 @@
 import type { Metadata } from 'next'
 import { client } from '@/sanity/lib/client'
 import {
-  getActiveCouponQuery,
-  getHomeFeaturedReviewsQuery,
-  getHomePromoCategoriesQuery,
+  getAllBrandsQuery,
+  getAllCategoriesQuery,
+  getAllProductsQuery,
 } from '@/sanity/lib/queries'
-import { getAvatarsByEmails } from '@/lib/supabase/avatars'
 import {
   buildFaqSchema,
   buildOrganizationSchema,
@@ -15,19 +14,11 @@ import {
   serializeJsonLd,
 } from '@/lib/seo'
 import { ABOUT_FAQS } from '@/lib/store-faqs'
-import { HomeClient, type ActiveCoupon, type PromoCategory } from '@/components/home/home-client'
-import type { MarqueeReviewCard } from '@/components/ui/marquee-reviews'
+import { HomeClient } from '@/components/home/home-client'
+import type { HomeBrand, HomeCategory } from '@/components/home/home-sections'
+import type { Product } from '@/types/product'
 
 export const revalidate = 60
-
-interface RawHomeReview {
-  _id: string
-  userName?: string
-  userEmail?: string
-  comment?: string
-  isVerifiedPurchase?: boolean
-  productTitle?: string
-}
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'ThreadHome — Flagship Home Appliances & Smart TVs India',
@@ -46,48 +37,26 @@ export const metadata: Metadata = buildPageMetadata({
 export default async function HomePage() {
   const siteUrl = getSiteUrl()
 
-  const [categories, activeCoupon, rawReviews] = await Promise.all([
-    client
-      .fetch<PromoCategory[]>(getHomePromoCategoriesQuery)
-      .catch(() => []),
-    client
-      .fetch<ActiveCoupon | null>(getActiveCouponQuery)
-      .catch(() => null),
-    client
-      .fetch<RawHomeReview[]>(getHomeFeaturedReviewsQuery)
-      .catch(() => []),
+  const [products, categories, brands] = await Promise.all([
+    client.fetch<Product[]>(getAllProductsQuery).catch(() => []),
+    client.fetch<HomeCategory[]>(getAllCategoriesQuery).catch(() => []),
+    client.fetch<HomeBrand[]>(getAllBrandsQuery).catch(() => []),
   ])
 
-  const validReviews = (rawReviews || []).filter(
-    (r) => typeof r.userName === 'string' && typeof r.comment === 'string' && r.comment.trim().length > 0
+  const normalizedCategories = (categories || []).filter(
+    (c) => c.name && c.slug?.current
   )
-  const avatarMap = validReviews.length > 0
-    ? await getAvatarsByEmails(validReviews.map((r) => r.userEmail))
-    : new Map<string, string | null>()
+  const normalizedBrands = (brands || []).filter(
+    (b) => b.name && b.slug?.current
+  )
+  const activeProducts = (products || []).filter(
+    (p) => p._id && p.slug?.current && p.shopifyProduct?.store
+  )
 
-  // Strip userEmail cleanly before passing public review cards to HomeClient
-  const initialReviews: MarqueeReviewCard[] = validReviews.map((r) => {
-    const email = r.userEmail?.trim().toLowerCase()
-    const avatar = email ? (avatarMap.get(email) ?? null) : null
-    const productSuffix = r.productTitle
-      ? r.productTitle.length > 26
-        ? `${r.productTitle.slice(0, 26)}…`
-        : r.productTitle
-      : r.isVerifiedPurchase
-        ? 'Verified Buyer'
-        : 'ThreadHome Customer'
-
-    return {
-      image: avatar,
-      name: r.userName!.trim(),
-      handle: productSuffix,
-      review: r.comment!.trim(),
-    }
-  })
-
-  const normalizedCategories = (categories || [])
-    .filter((c) => c.slug && c.name)
-    .map((c) => ({ ...c, name: c.name.trim() }))
+  const featuredFirst = [
+    ...activeProducts.filter((p) => p.isFeatured || p.isNewArrival),
+    ...activeProducts.filter((p) => !p.isFeatured && !p.isNewArrival),
+  ].slice(0, 8)
 
   const homeFaqSchema = buildFaqSchema(ABOUT_FAQS.slice(0, 4))
 
@@ -123,9 +92,9 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <HomeClient
-        initialCategories={normalizedCategories}
-        initialCoupon={activeCoupon}
-        initialReviews={initialReviews}
+        products={featuredFirst}
+        categories={normalizedCategories}
+        brands={normalizedBrands}
       />
     </>
   )

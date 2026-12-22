@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ChevronRightIcon, PackageIcon } from '@hugeicons/core-free-icons'
+import { ArrowRight01Icon, PackageIcon } from '@hugeicons/core-free-icons'
 import { client } from '@/sanity/lib/client'
 import { getAllBrandsQuery } from '@/sanity/lib/queries'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
@@ -105,55 +105,55 @@ export default async function BrandsPage() {
               description="Please check back later for brand updates."
             />
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
               {brands.map((brand) => (
-                <div key={brand._id}>
-                  <Link href={`/brands/${brand.slug.current}`}>
-                    <div className="group relative bg-white border border-gray-200 rounded-[10px] overflow-hidden hover:shadow-md transition-all duration-300 h-full">
-                      {/* Brand Logo */}
-                      <div className="aspect-square relative bg-gray-50 flex items-center justify-center p-8">
-                        {brand.logo ? (
-                          <div className="relative w-full h-full">
-                            <Image
-                              src={getSanityImageUrl(brand.logo, { width: 500, fit: 'max', quality: 90 })}
-                              alt={brand.name}
-                              fill
-                              className="object-contain group-hover:scale-105 transition-transform duration-300"
-                              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                              loading="lazy"
-                            />
-                          </div>
-                        ) : (
-                          <HugeiconsIcon icon={PackageIcon} className="h-16 w-16 text-gray-300" />
-                        )}
+                <Link
+                  key={brand._id}
+                  href={`/brands/${brand.slug.current}`}
+                  className="group h-full rounded-[20px] bg-[#f5f3f0] border border-black/[0.05] hover:border-black/[0.16] p-3.5 sm:p-4 flex flex-col justify-between transition-[border-color] duration-200"
+                >
+                  {/* Uniform White Logo Pedestal */}
+                  <div className="relative aspect-[16/10] w-full rounded-[14px] bg-white border border-black/[0.04] flex items-center justify-center p-6 sm:p-7 overflow-hidden">
+                    {brand.logo ? (
+                      <div className="relative w-full h-full">
+                        <Image
+                          src={getSanityImageUrl(brand.logo, { width: 500, fit: 'max', quality: 90 })}
+                          alt={brand.name}
+                          fill
+                          className="object-contain transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          loading="lazy"
+                        />
                       </div>
+                    ) : (
+                      <HugeiconsIcon icon={PackageIcon} className="size-12 text-neutral-300" />
+                    )}
+                  </div>
 
-                      {/* Brand Info */}
-                      <div className="p-4 border-t border-gray-200">
-                        <div className="flex items-center justify-between">
-                          <h2 className="type-large-body text-foreground group-hover:text-gray-700 transition-colors">
-                            {brand.name}
-                          </h2>
-                          <HugeiconsIcon icon={ChevronRightIcon} className="h-5 w-5 text-gray-400 group-hover:text-black group-hover:translate-x-1 transition-all" />
-                        </div>
-                        {brand.description && (
-                          <p className="text-sm text-gray-600 mt-2 line-clamp-2">
-                            {brand.description}
-                          </p>
-                        )}
-                      </div>
-
-                      {/* Featured Badge */}
-                      {brand.isFeatured && (
-                        <div className="absolute top-3 left-3">
-                          <span className="bg-black text-white text-xs font-medium px-2.5 py-1 rounded-md">
+                  {/* Brand Info */}
+                  <div className="pt-3.5 px-1 flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <h2 className="text-base sm:text-lg font-medium text-foreground capitalize truncate">
+                          {brand.name}
+                        </h2>
+                        {brand.isFeatured && (
+                          <span className="rounded-full bg-white border border-black/[0.06] px-2 py-0.5 text-[10px] font-medium text-neutral-700 shrink-0">
                             Featured
                           </span>
-                        </div>
-                      )}
+                        )}
+                      </div>
+                      <span className="size-8 rounded-full bg-white text-foreground flex items-center justify-center shrink-0 group-hover:bg-[#141517] group-hover:text-white transition-colors">
+                        <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
+                      </span>
                     </div>
-                  </Link>
-                </div>
+                    {brand.description && (
+                      <p className="text-xs sm:text-[13px] text-muted-foreground line-clamp-2 leading-relaxed">
+                        {brand.description}
+                      </p>
+                    )}
+                  </div>
+                </Link>
               ))}
             </div>
           )}

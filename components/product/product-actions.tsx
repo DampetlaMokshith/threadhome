@@ -298,6 +298,7 @@ export function ProductActions({
     wishlistBusyRef.current = true
 
     if (!isInWishlist) {
+      sound.wishlist()
       const mainImgEl = document.querySelector('[data-product-main-image="true"]')
       if (mainImgEl && productImage) {
         const rect = mainImgEl.getBoundingClientRect()
@@ -336,7 +337,6 @@ export function ProductActions({
           image: productImage
         })
         setIsInWishlist(true)
-        sound.wishlist()
         toast.success('Added to wishlist', {
           description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} saved`,
           action: {

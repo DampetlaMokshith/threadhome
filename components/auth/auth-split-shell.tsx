@@ -7,7 +7,6 @@ import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { ArrowLeft01Icon } from '@hugeicons/core-free-icons'
 import { VibrantBrandLogo } from '@/components/layout/vibrant-brand-logo'
-import { sound } from '@/lib/sound'
 import {
   Dialog,
   DialogContent,
@@ -109,7 +108,6 @@ export function AuthSplitShell({
   const router = useRouter()
 
   const handleBack = () => {
-    sound.back()
     if (typeof window !== 'undefined' && window.history.length > 1) {
       router.back()
     } else {

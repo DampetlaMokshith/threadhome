@@ -13,7 +13,6 @@ import { HugeiconsIcon } from '@hugeicons/react'
 import { Copy01Icon, SentIcon, Tick01Icon } from '@hugeicons/core-free-icons'
 import { Copy01DuotoneIcon } from '@/components/icons/copy-01-icon'
 import { InteractiveHoverButton } from '@/components/shadcn-space/button/button-19'
-import { sound } from '@/lib/sound'
 
 interface ShareProductDialogProps {
   productTitle: string
@@ -55,7 +54,6 @@ export function ShareProductDialog({ productTitle, productImage, productUrl, ico
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(productUrl)
-    sound.tap()
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
   }
