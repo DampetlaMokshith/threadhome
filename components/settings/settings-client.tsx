@@ -26,6 +26,7 @@ import { getLoginUrl } from '@/lib/auth-redirect'
 import { getUserOrders } from '@/lib/supabase/orders'
 import { getWishlistCount } from '@/lib/supabase/wishlist'
 import { MemberAvatar } from '@/components/settings/settings-shared'
+import { getLenisInstance } from '@/components/smooth-scroll-provider'
 import { cn } from '@/lib/utils'
 import {
   DEFAULT_DELIVERY_SETTINGS,
@@ -192,7 +193,12 @@ export function SettingsClient() {
       url.searchParams.set('tab', id)
     }
     window.history.replaceState(null, '', url.toString())
-    window.scrollTo({ top: 0, behavior: 'instant' })
+    const lenis = getLenisInstance()
+    if (lenis) {
+      lenis.scrollTo(0, { immediate: true })
+    } else {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    }
   }
   const [userEmail, setUserEmail] = useState('member@threadhome.in')
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null)

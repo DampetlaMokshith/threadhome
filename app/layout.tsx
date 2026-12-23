@@ -7,6 +7,7 @@ import { WishlistProvider } from "@/components/wishlist/wishlist-context";
 import { CartProvider } from "@/components/cart/cart-context";
 import { WishlistFlightProvider } from "@/components/wishlist/wishlist-flight-provider";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { CORE_KEYWORDS, DEFAULT_OG_IMAGE, getSiteUrl, SITE_NAME } from "@/lib/seo";
 
@@ -141,6 +142,7 @@ export default function RootLayout({
             <CartProvider>
               <WishlistFlightProvider>
                 <TooltipProvider delayDuration={200} skipDelayDuration={300}>
+                  <SmoothScrollProvider />
                   {children}
                   <Toaster />
                   <SpeedInsights />

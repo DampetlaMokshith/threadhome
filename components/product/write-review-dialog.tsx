@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
@@ -33,7 +33,6 @@ interface WriteReviewDialogProps {
 }
 
 const RATING_LABELS = ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'] as const
-const DRAWER_SNAPS = [0.84, 0.96]
 const REVIEW_FORM_ID = 'write-review-form'
 
 export function WriteReviewDialog({
@@ -44,20 +43,55 @@ export function WriteReviewDialog({
   userName,
 }: WriteReviewDialogProps) {
   const router = useRouter()
-  const [snap, setSnap] = useState<number | string | null>(DRAWER_SNAPS[0])
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
   const [title, setTitle] = useState('')
   const [comment, setComment] = useState('')
   const [images, setImages] = useState<File[] | undefined>()
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [mobileViewport, setMobileViewport] = useState<{
+    maxHeight: number
+    bottom: number
+  } | null>(null)
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setSnap(DRAWER_SNAPS[0])
+  useEffect(() => {
+    if (!open) {
+      setMobileViewport(null)
+      return
     }
-    onOpenChange(nextOpen)
-  }
+
+    const updateMobileViewport = () => {
+      if (window.innerWidth >= 640) {
+        setMobileViewport(null)
+        return
+      }
+      const vv = window.visualViewport
+      const layoutHeight = window.innerHeight
+      if (!vv) {
+        setMobileViewport(null)
+        return
+      }
+      const keyboardOpen = layoutHeight - vv.height > 110
+      const bottom = Math.max(0, Math.round(layoutHeight - (vv.offsetTop + vv.height)))
+      const maxHeight = Math.max(
+        260,
+        Math.round(vv.height * (keyboardOpen ? 0.96 : 0.85))
+      )
+      setMobileViewport({ maxHeight, bottom })
+    }
+
+    updateMobileViewport()
+    const vv = window.visualViewport
+    vv?.addEventListener('resize', updateMobileViewport)
+    vv?.addEventListener('scroll', updateMobileViewport)
+    window.addEventListener('resize', updateMobileViewport)
+
+    return () => {
+      vv?.removeEventListener('resize', updateMobileViewport)
+      vv?.removeEventListener('scroll', updateMobileViewport)
+      window.removeEventListener('resize', updateMobileViewport)
+    }
+  }, [open])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -117,7 +151,7 @@ export function WriteReviewDialog({
       setTitle('')
       setComment('')
       setImages(undefined)
-      handleOpenChange(false)
+      onOpenChange(false)
       router.refresh()
     } catch (error) {
       console.error('Error submitting review:', error)
@@ -130,18 +164,24 @@ export function WriteReviewDialog({
   }
 
   const displayRating = hoveredRating || rating
-  const isExpanded = snap === DRAWER_SNAPS[1]
 
   return (
     <Drawer
       open={open}
-      onOpenChange={handleOpenChange}
-      snapPoints={DRAWER_SNAPS}
-      fadeFromIndex={0}
-      activeSnapPoint={snap}
-      setActiveSnapPoint={setSnap}
+      onOpenChange={onOpenChange}
+      repositionInputs={false}
     >
-      <DrawerContent className="data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:h-[96dvh] data-[vaul-drawer-direction=bottom]:max-h-[96dvh] rounded-t-3xl border-t border-black/[0.08] bg-background shadow-2xl">
+      <DrawerContent
+        style={
+          mobileViewport
+            ? {
+                maxHeight: `${mobileViewport.maxHeight}px`,
+                bottom: `${mobileViewport.bottom}px`,
+              }
+            : undefined
+        }
+        className="data-[vaul-drawer-direction=bottom]:mt-0 data-[vaul-drawer-direction=bottom]:max-h-[85dvh] overflow-hidden [&::after]:hidden rounded-t-3xl border-t border-black/[0.08] bg-background shadow-2xl"
+      >
         <DrawerClose asChild>
           <Button
             type="button"
@@ -154,12 +194,7 @@ export function WriteReviewDialog({
           </Button>
         </DrawerClose>
 
-        <div
-          className={cn(
-            'flex w-full flex-col transition-[max-height] duration-200',
-            isExpanded ? 'max-h-[calc(96dvh-28px)]' : 'max-h-[calc(84dvh-28px)]'
-          )}
-        >
+        <div className="flex w-full flex-1 min-h-0 flex-col">
           <DrawerHeader className="mx-auto flex w-full max-w-6xl flex-row items-center justify-between gap-4 border-b border-black/[0.06] px-5 pt-3 pb-3.5 sm:pl-8 sm:pr-16 xl:pr-8 text-left shrink-0">
             <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-left">
               <DrawerTitle className="text-xl sm:text-2xl font-medium tracking-tight text-foreground">
@@ -180,7 +215,7 @@ export function WriteReviewDialog({
             </Button>
           </DrawerHeader>
 
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain scrollbar-none">
             <form
               id={REVIEW_FORM_ID}
               onSubmit={handleSubmit}
@@ -263,6 +298,14 @@ export function WriteReviewDialog({
                     id="review-comment"
                     value={comment}
                     onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setComment(e.target.value)}
+                    onFocus={(e) => {
+                      if (window.innerWidth < 640) {
+                        const target = e.currentTarget
+                        setTimeout(() => {
+                          target.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+                        }, 180)
+                      }
+                    }}
                     placeholder="Share your experience with this product..."
                     rows={3}
                     maxLength={1000}
@@ -302,11 +345,12 @@ export function WriteReviewDialog({
             <div className="mx-auto w-full max-w-[1400px] px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-6">
               <div className="relative w-full aspect-[16/5] sm:aspect-[1400/120] overflow-hidden rounded-xl border border-black/[0.06] bg-[#e6d5be]">
                 <Image
-                  src="https://res.cloudinary.com/awi6am1f/image/upload/f_auto,q_auto/v1797006614/review-drawer-banner.jpg"
+                  src="https://res.cloudinary.com/awi6am1f/image/upload/v1797961623/474feea9b884e0eac50c0ebaefb3e3011a399ddf.webp"
                   alt=""
                   fill
                   sizes="(max-width: 768px) 100vw, 1400px"
-                  className="object-cover object-right pointer-events-none select-none"
+                  className="object-cover pointer-events-none select-none"
+                  style={{ objectPosition: '50% 62%' }}
                 />
               </div>
             </div>

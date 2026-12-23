@@ -406,7 +406,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
 
           {/* Product-Specific Seeded Price History Section */}
-          <div className="mb-8 sm:mb-10">
+          <div className="mb-8 sm:mb-10 [contain:layout_style]">
             <PriceRangeChart
               productId={product._id}
               productTitle={product.title}

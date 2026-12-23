@@ -6,6 +6,7 @@ import { getLoginUrl } from '@/lib/auth-redirect'
 import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
 import HoldButton from '@/components/HoldButton'
+import { ThreeDButton } from '@/components/ui/3d-button'
 import {
   Delete02Icon,
   Cancel01Icon,
@@ -39,6 +40,7 @@ import { WriteReviewDialog } from './write-review-dialog'
 import { Button } from '@/components/ui/button'
 import { TextMorph } from '@/components/ui/text-morph'
 import { useWishlist } from '@/components/wishlist/wishlist-context'
+import { getLenisInstance } from '@/components/smooth-scroll-provider'
 import { toast } from 'sonner'
 
 interface ProductData {
@@ -190,23 +192,23 @@ function ReviewsHeroCard({
         className="absolute inset-0 w-full h-full object-cover object-bottom pointer-events-none select-none"
       />
 
-      <div className="relative z-10 w-full">
-        <button
-          type="button"
+      <div className="relative z-10 w-full pb-1">
+        <ThreeDButton
           onClick={onWriteReview}
           disabled={hasSubmittedReview}
-          className={`w-full inline-flex items-center justify-center gap-2 font-medium py-2.5 sm:py-3 rounded-xl text-xs sm:text-[13px] uppercase tracking-[0.06em] transition-[transform,background-color] duration-150 ${hasSubmittedReview
-            ? 'bg-neutral-900/80 backdrop-blur-md text-white/95 border border-white/15 shadow-sm cursor-not-allowed'
-            : 'bg-[#27272a] text-white hover:bg-[#3f3f46] shadow-sm cursor-pointer active:scale-[0.99]'
-            }`}
-        >
-          {hasSubmittedReview && (
-            <HugeiconsIcon icon={CheckmarkCircle02Icon} className="size-4 text-emerald-400 shrink-0" aria-hidden />
-          )}
-          <TextMorph>
-            {hasSubmittedReview ? 'SUBMITTED THE REVIEW' : 'WRITE A REVIEW'}
-          </TextMorph>
-        </button>
+          label={hasSubmittedReview ? 'SUBMITTED THE REVIEW' : 'WRITE A REVIEW'}
+          hoverLabel={hasSubmittedReview ? 'SUBMITTED THE REVIEW' : 'ADD YOUR REVIEW'}
+          showArrow={!hasSubmittedReview}
+          leadingIcon={
+            hasSubmittedReview ? (
+              <HugeiconsIcon
+                icon={CheckmarkCircle02Icon}
+                className="size-4 text-emerald-400 shrink-0"
+                aria-hidden
+              />
+            ) : undefined
+          }
+        />
       </div>
     </div>
   )
@@ -226,7 +228,9 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
   const [deletingReviewId, setDeletingReviewId] = useState<string | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [reviewToDelete, setReviewToDelete] = useState<string | null>(null)
-  const [previewImage, setPreviewImage] = useState<string | null>(null)
+  const [selectedReview, setSelectedReview] = useState<
+    NonNullable<ProductData['reviews']>[number] | null
+  >(null)
   const activeTabRef = useRef(activeTab)
   const isClickScrollingRef = useRef(false)
   const clickScrollTimeoutRef = useRef<NodeJS.Timeout | null>(null)
@@ -469,10 +473,16 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         offset = navTotal + 16
       }
       const elementPosition = element.getBoundingClientRect().top + window.scrollY
-      window.scrollTo({
-        top: elementPosition - offset,
-        behavior: 'smooth',
-      })
+      const targetTop = Math.max(0, elementPosition - offset)
+      const lenis = getLenisInstance()
+      if (lenis) {
+        lenis.scrollTo(targetTop)
+      } else {
+        window.scrollTo({
+          top: targetTop,
+          behavior: 'smooth',
+        })
+      }
     }
   }
 
@@ -656,44 +666,125 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                     {product.reviews.map((review) => (
                       <div
                         key={review._id}
-                        className="w-[calc(50%-6px)] shrink-0 snap-start sm:w-auto sm:shrink border border-gray-200 p-3 sm:p-4 bg-white shadow-sm hover:shadow-md transition-shadow flex flex-col min-h-[120px] rounded-xl"
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => setSelectedReview(review)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            setSelectedReview(review)
+                          }
+                        }}
+                        aria-label={`Read full review by ${review.userName}`}
+                        className="w-[calc(50%-6px)] shrink-0 snap-start sm:w-auto sm:shrink border border-gray-200 p-3 sm:p-3.5 bg-white shadow-sm hover:shadow-md hover:border-gray-300 transition-[box-shadow,border-color,transform] duration-150 active:scale-[0.99] flex flex-col justify-between rounded-xl text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20"
                       >
-                      {/* Header: Reviewer Profile Circle, Name, Stars and Date/Year */}
-                      <div className="flex items-start justify-between gap-2 mb-2.5">
-                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                          <ReviewerAvatar
-                            name={review.userName}
-                            avatarUrl={review.userAvatar}
-                            verifiedPurchase={review.verifiedPurchase}
-                          />
-                          <div className="min-w-0 flex-1">
-                            <span className="block font-medium text-sm sm:text-[15px] text-neutral-950 break-words leading-tight">
-                              {review.userName}
-                            </span>
-                            <div
-                              className="flex items-center gap-0.5 mt-1"
-                              role="img"
-                              aria-label={`${review.rating} out of 5 stars`}
-                            >
-                              {Array.from({ length: 5 }, (_, i) => (
-                                <HugeiconsIcon
-                                  key={i}
-                                  icon={StarIcon}
-                                  className={
-                                    i < review.rating
-                                      ? 'size-3.5 fill-[#f5b400] text-[#f5b400]'
-                                      : 'size-3.5 fill-current text-muted-foreground/30'
-                                  }
-                                />
-                              ))}
+                      <div>
+                        {/* Header: Reviewer Profile Circle, Single-Line Name, Stars, and Top-Right Delete */}
+                        <div className="flex items-start justify-between gap-1.5 mb-2">
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <ReviewerAvatar
+                              name={review.userName}
+                              avatarUrl={review.userAvatar}
+                              verifiedPurchase={review.verifiedPurchase}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <span className="block font-medium text-sm text-neutral-950 truncate leading-tight">
+                                {review.userName}
+                              </span>
+                              <div
+                                className="flex items-center gap-0.5 mt-0.5"
+                                role="img"
+                                aria-label={`${review.rating} out of 5 stars`}
+                              >
+                                {Array.from({ length: 5 }, (_, i) => (
+                                  <HugeiconsIcon
+                                    key={i}
+                                    icon={StarIcon}
+                                    className={
+                                      i < review.rating
+                                        ? 'size-3 fill-[#f5b400] text-[#f5b400]'
+                                        : 'size-3 fill-current text-muted-foreground/30'
+                                    }
+                                  />
+                                ))}
+                              </div>
                             </div>
                           </div>
+
+                          {/* Top-Right Delete Button (server-computed ownership, no email exposed) */}
+                          {user && (review.isOwner || ownedReviewIds.has(review._id)) && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteReviewClick(review._id);
+                              }}
+                              disabled={deletingReviewId === review._id}
+                              aria-label="Delete review"
+                              className="h-7 w-7 shrink-0 -mr-1 -mt-0.5 text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                            >
+                              {deletingReviewId === review._id ? (
+                                <span className="text-xs">...</span>
+                              ) : (
+                                <HugeiconsIcon icon={Delete02Icon} className="w-3.5 h-3.5" />
+                              )}
+                            </Button>
+                          )}
                         </div>
-                        <div className="text-right shrink-0">
-                          <div className="text-xs font-medium text-gray-700 tabular-nums">
+
+                        {review.title && (
+                          <h4 className="font-medium text-sm text-neutral-950 truncate mb-0.5">
+                            {review.title}
+                          </h4>
+                        )}
+
+                        <p className="text-xs text-gray-700 line-clamp-2 mb-2">
+                          {review.description}
+                        </p>
+                      </div>
+
+                      {/* Bottom Row: Review Image Thumbnails (left) + Year & Date (bottom-right) */}
+                      <div className="mt-auto pt-1 flex items-end justify-between gap-2">
+                        {review.images && review.images.length > 0 ? (
+                          <div className="flex gap-1.5 flex-wrap min-w-0">
+                            {review.images.map((img, idx) => {
+                              if (!img) return null;
+                              try {
+                                const imageUrl = getSanityImageUrl(img, {
+                                  width: 100,
+                                  height: 100,
+                                  fit: 'crop',
+                                  quality: 80,
+                                });
+                                return (
+                                  <div
+                                    key={idx}
+                                    className="relative size-10 sm:size-11 rounded-lg overflow-hidden bg-[#f5f3f0] border border-black/[0.04]"
+                                  >
+                                    <Image
+                                      src={imageUrl}
+                                      alt={img.alt || 'Review image'}
+                                      fill
+                                      sizes="44px"
+                                      className="object-cover"
+                                    />
+                                  </div>
+                                );
+                              } catch {
+                                return null;
+                              }
+                            })}
+                          </div>
+                        ) : (
+                          <span aria-hidden="true" />
+                        )}
+
+                        <div className="text-right shrink-0 leading-tight">
+                          <div className="text-[11px] font-medium text-gray-700 tabular-nums">
                             {new Date(review.reviewDate).getFullYear()}
                           </div>
-                          <div className="text-[11px] text-gray-500">
+                          <div className="text-[10px] text-gray-500">
                             {new Date(review.reviewDate).toLocaleDateString('en-US', {
                               month: 'short',
                               day: 'numeric',
@@ -701,70 +792,6 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
                           </div>
                         </div>
                       </div>
-
-                      {review.title && (
-                        <h4 className="font-medium text-sm mb-1">{review.title}</h4>
-                      )}
-
-                      <p className="text-xs text-gray-700 mb-2 line-clamp-3">{review.description}</p>
-
-                      {/* Review Images */}
-                      {review.images && review.images.length > 0 && (
-                        <div className="flex gap-1 flex-wrap mb-2">
-                          {review.images.map((img, idx) => {
-                            if (!img) return null;
-                            try {
-                              const imageUrl = getSanityImageUrl(img, {
-                                width: 60,
-                                height: 60,
-                                fit: 'crop',
-                                quality: 80,
-                              });
-                              const fullImageUrl = getSanityImageUrl(img, {
-                                width: 1200,
-                                height: 1200,
-                                fit: 'max',
-                                quality: 90,
-                              });
-                              return (
-                                <button
-                                  key={idx}
-                                  onClick={() => setPreviewImage(fullImageUrl)}
-                                  className="relative w-14 h-14  overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
-                                >
-                                  <Image
-                                    src={imageUrl}
-                                    alt={img.alt || 'Review image'}
-                                    fill
-                                    className="object-cover"
-                                  />
-                                </button>
-                              );
-                            } catch {
-                              return null;
-                            }
-                          })}
-                        </div>
-                      )}
-
-                      {/* Delete Button - Icon Only (server-computed ownership, no email exposed) */}
-                      {user && (review.isOwner || ownedReviewIds.has(review._id)) && (
-                        <div className="mt-auto pt-2 flex justify-end">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => handleDeleteReviewClick(review._id)}
-                            disabled={deletingReviewId === review._id}
-                            className="h-7 w-7 text-red-600 hover:text-red-700 hover:bg-red-50"
-                          >
-                            {deletingReviewId === review._id ? (
-                              <span className="text-xs">...</span>
-                            ) : (
-                              <HugeiconsIcon icon={Delete02Icon} className="w-3.5 h-3.5" />
-                            )}
-                          </Button>
-                        </div>
-                      )}
                     </div>
                   ))}
                   </div>
@@ -959,26 +986,147 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* Image Preview Dialog */}
-      <Dialog open={!!previewImage} onOpenChange={() => setPreviewImage(null)}>
-        <DialogContent className="max-w-5xl max-h-[90vh] p-0 overflow-hidden bg-[#f5f3f0] border border-black/[0.06]" showCloseButton={false}>
-          <DialogTitle className="sr-only">Review Image Preview</DialogTitle>
-          <button
-            type="button"
-            onClick={() => setPreviewImage(null)}
-            aria-label="Close image preview"
-            className="absolute top-3 right-3 z-50 bg-white/95 p-2 text-neutral-950 hover:bg-white transition-colors shadow-sm border border-black/[0.06] cursor-pointer rounded-full"
-          >
-            <HugeiconsIcon icon={Cancel01Icon} className="h-5 w-5" />
-          </button>
-          {previewImage && (
-            <div className="relative w-full h-[85vh] flex items-center justify-center">
-              <Image
-                src={previewImage}
-                alt="Review image preview"
-                fill
-                className="object-contain p-4 sm:p-6"
-              />
+      {/* Medium Review Detail Dialog (full review text + full images) */}
+      <Dialog
+        open={!!selectedReview}
+        onOpenChange={(open) => {
+          if (!open) setSelectedReview(null)
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          className="w-[calc(100%-2rem)] max-w-lg sm:max-w-xl max-h-[85vh] overflow-y-auto scrollbar-none p-5 sm:p-6 rounded-2xl bg-white border border-gray-200 shadow-lg"
+        >
+          <DialogTitle className="sr-only">
+            {selectedReview ? `Review by ${selectedReview.userName}` : 'Customer Review'}
+          </DialogTitle>
+
+          {selectedReview && (
+            <div className="flex flex-col">
+              {/* Header: Reviewer Profile Circle, Name, Stars + Date/Year + Close */}
+              <div className="flex items-start justify-between gap-3 mb-4">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <ReviewerAvatar
+                    name={selectedReview.userName}
+                    avatarUrl={selectedReview.userAvatar}
+                    verifiedPurchase={selectedReview.verifiedPurchase}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="block font-medium text-[15px] sm:text-base text-neutral-950 break-words leading-tight">
+                      {selectedReview.userName}
+                    </span>
+                    <div
+                      className="flex items-center gap-0.5 mt-1"
+                      role="img"
+                      aria-label={`${selectedReview.rating} out of 5 stars`}
+                    >
+                      {Array.from({ length: 5 }, (_, i) => (
+                        <HugeiconsIcon
+                          key={i}
+                          icon={StarIcon}
+                          className={
+                            i < selectedReview.rating
+                              ? 'size-3.5 fill-[#f5b400] text-[#f5b400]'
+                              : 'size-3.5 fill-current text-muted-foreground/30'
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-2.5 shrink-0">
+                  <div className="text-right">
+                    <div className="text-xs font-medium text-gray-700 tabular-nums">
+                      {new Date(selectedReview.reviewDate).getFullYear()}
+                    </div>
+                    <div className="text-[11px] text-gray-500">
+                      {new Date(selectedReview.reviewDate).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setSelectedReview(null)}
+                    aria-label="Close review dialog"
+                    className="size-8 rounded-full bg-[#f5f3f0] text-neutral-700 hover:bg-[#eae7e1] hover:text-neutral-950 flex items-center justify-center transition-colors cursor-pointer"
+                  >
+                    <HugeiconsIcon icon={Cancel01Icon} className="size-4" />
+                  </button>
+                </div>
+              </div>
+
+              {selectedReview.title && (
+                <h4 className="font-medium text-base text-neutral-950 mb-2 leading-snug">
+                  {selectedReview.title}
+                </h4>
+              )}
+
+              <p className="text-sm text-gray-700 leading-relaxed whitespace-pre-wrap break-words">
+                {selectedReview.description}
+              </p>
+
+              {/* Full Review Images */}
+              {selectedReview.images && selectedReview.images.length > 0 && (
+                <div
+                  className={
+                    selectedReview.images.length === 1
+                      ? 'mt-4 grid grid-cols-1 gap-3'
+                      : 'mt-4 grid grid-cols-2 gap-2.5 sm:gap-3'
+                  }
+                >
+                  {selectedReview.images.map((img, idx) => {
+                    if (!img) return null
+                    try {
+                      const fullImageUrl = getSanityImageUrl(img, {
+                        width: 1200,
+                        height: 1200,
+                        fit: 'max',
+                        quality: 90,
+                      })
+                      return (
+                        <div
+                          key={idx}
+                          className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#f5f3f0] border border-black/[0.06]"
+                        >
+                          <Image
+                            src={fullImageUrl}
+                            alt={img.alt || 'Review image'}
+                            fill
+                            sizes="(max-width: 640px) 90vw, 520px"
+                            className="object-contain p-2"
+                          />
+                        </div>
+                      )
+                    } catch {
+                      return null
+                    }
+                  })}
+                </div>
+              )}
+
+              {/* Owner Delete Action */}
+              {user && (selectedReview.isOwner || ownedReviewIds.has(selectedReview._id)) && (
+                <div className="mt-4 pt-3 border-t border-black/[0.06] flex justify-end">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => {
+                      const reviewId = selectedReview._id
+                      setSelectedReview(null)
+                      handleDeleteReviewClick(reviewId)
+                    }}
+                    disabled={deletingReviewId === selectedReview._id}
+                    aria-label="Delete review"
+                    className="h-8 w-8 text-red-600 hover:text-red-700 hover:bg-red-50 cursor-pointer"
+                  >
+                    <HugeiconsIcon icon={Delete02Icon} className="w-4 h-4" />
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>

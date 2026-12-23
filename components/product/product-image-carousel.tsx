@@ -33,8 +33,9 @@ const GAP_PX = 8
 const MARGIN_PX = 0
 
 export function ProductImageCarousel({ images, productTitle }: ProductImageCarouselProps) {
+  const totalImages = images?.length ?? 0
   const [index, setIndex] = useState<number>(0)
-  const [trackIndex, setTrackIndex] = useState<number>(images?.length > 1 ? 1 : 0)
+  const [trackIndex, setTrackIndex] = useState<number>(totalImages > 1 ? 1 : 0)
   const [isDragging, setIsDragging] = useState<boolean>(false)
   const [hovering, setHovering] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
@@ -42,6 +43,8 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
   const [zoomScale, setZoomScale] = useState(1)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const thumbnailsRef = useRef<HTMLDivElement | null>(null)
+  const trackIndexRef = useRef<number>(totalImages > 1 ? 1 : 0)
+  const hasInitializedRef = useRef(false)
   const didDragRef = useRef(false)
   const skipNextAnimateRef = useRef(false)
   const pinchStartDistRef = useRef<number | null>(null)
@@ -49,7 +52,6 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
   const zoomSwipeStartRef = useRef<{ x: number; y: number } | null>(null)
 
   const x = useMotionValue(0)
-  const totalImages = images?.length ?? 0
   const extendedImages =
     totalImages > 1 ? [images[totalImages - 1], ...images, images[0]] : images
 
@@ -78,29 +80,57 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
     }
   }, [zoomOpen])
 
+  const rebaseIfAtClone = useCallback(() => {
+    if (totalImages <= 1 || !containerRef.current) return trackIndexRef.current
+    const w = containerRef.current.offsetWidth || 1
+    let current = trackIndexRef.current
+    if (current >= totalImages + 1) {
+      const stepsWrapped = Math.floor((current - 1) / totalImages)
+      current -= stepsWrapped * totalImages
+      x.set(x.get() + stepsWrapped * totalImages * w)
+      trackIndexRef.current = current
+    } else if (current <= 0) {
+      const stepsWrapped = Math.floor(-current / totalImages) + 1
+      current += stepsWrapped * totalImages
+      x.set(x.get() - stepsWrapped * totalImages * w)
+      trackIndexRef.current = current
+    }
+    return current
+  }, [totalImages, x])
+
   const goPrev = useCallback(() => {
     if (totalImages <= 1) return
+    const current = rebaseIfAtClone()
+    const nextTrack = current - 1
+    trackIndexRef.current = nextTrack
     setIndex((prev) => (prev - 1 + totalImages) % totalImages)
-    setTrackIndex((prev) => prev - 1)
-  }, [totalImages])
+    setTrackIndex(nextTrack)
+  }, [totalImages, rebaseIfAtClone])
 
   const goNext = useCallback(() => {
     if (totalImages <= 1) return
+    const current = rebaseIfAtClone()
+    const nextTrack = current + 1
+    trackIndexRef.current = nextTrack
     setIndex((prev) => (prev + 1) % totalImages)
-    setTrackIndex((prev) => prev + 1)
-  }, [totalImages])
+    setTrackIndex(nextTrack)
+  }, [totalImages, rebaseIfAtClone])
 
   const goToIndex = useCallback(
     (nextIndex: number) => {
       if (totalImages <= 1) {
+        trackIndexRef.current = 0
         setIndex(0)
         setTrackIndex(0)
         return
       }
+      rebaseIfAtClone()
+      const nextTrack = nextIndex + 1
+      trackIndexRef.current = nextTrack
       setIndex(nextIndex)
-      setTrackIndex(nextIndex + 1)
+      setTrackIndex(nextTrack)
     },
-    [totalImages]
+    [totalImages, rebaseIfAtClone]
   )
 
   useEffect(() => {
@@ -136,9 +166,33 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
   }, [totalImages, goPrev, goNext])
 
   useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+
+    let lastWidth = el.offsetWidth || 1
+    const observer = new ResizeObserver(() => {
+      const nextWidth = el.offsetWidth || 1
+      if (Math.abs(nextWidth - lastWidth) > 0.5) {
+        lastWidth = nextWidth
+        if (!isDragging) {
+          x.set(-trackIndexRef.current * nextWidth)
+        }
+      }
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [isDragging, x])
+
+  useEffect(() => {
     if (!isDragging && containerRef.current) {
       const containerWidth = containerRef.current.offsetWidth || 1
       const targetX = -trackIndex * containerWidth
+
+      if (!hasInitializedRef.current) {
+        hasInitializedRef.current = true
+        x.set(targetX)
+        return
+      }
 
       if (skipNextAnimateRef.current) {
         skipNextAnimateRef.current = false
@@ -153,14 +207,18 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
         onComplete: () => {
           if (totalImages <= 1 || !containerRef.current) return
           const w = containerRef.current.offsetWidth || 1
-          if (trackIndex === 0) {
+          if (trackIndex <= 0) {
+            const wrapped = totalImages
             skipNextAnimateRef.current = true
-            x.set(-totalImages * w)
-            setTrackIndex(totalImages)
-          } else if (trackIndex === totalImages + 1) {
+            trackIndexRef.current = wrapped
+            x.set(-wrapped * w)
+            setTrackIndex(wrapped)
+          } else if (trackIndex >= totalImages + 1) {
+            const wrapped = 1
             skipNextAnimateRef.current = true
-            x.set(-1 * w)
-            setTrackIndex(1)
+            trackIndexRef.current = wrapped
+            x.set(-wrapped * w)
+            setTrackIndex(wrapped)
           }
         },
       })
@@ -236,6 +294,11 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
               dragElastic={0.2}
               dragMomentum={false}
               onDragStart={() => {
+                const rebased = rebaseIfAtClone()
+                if (rebased !== trackIndex) {
+                  skipNextAnimateRef.current = true
+                  setTrackIndex(rebased)
+                }
                 setIsDragging(true)
                 didDragRef.current = true
               }}
@@ -290,7 +353,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                       draggable={false}
                       priority={extIdx === 1 || (totalImages <= 1 && extIdx === 0)}
                       fetchPriority={extIdx === 1 || (totalImages <= 1 && extIdx === 0) ? 'high' : undefined}
-                      loading={extIdx <= 1 ? 'eager' : 'lazy'}
+                      loading="eager"
                       decoding={extIdx <= 1 ? 'sync' : 'async'}
                     />
                   </div>
