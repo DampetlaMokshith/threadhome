@@ -494,7 +494,7 @@ export function FeaturedProductsSection({
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {filteredProducts.slice(0, 8).map((product, index) => (
             <ProductCard
               key={product._id}
@@ -1266,7 +1266,7 @@ export function InteractiveShowcaseSection({ products }: { products: Product[] }
                 <HugeiconsIcon
                   icon={FavouriteIcon}
                   size={13}
-                  className={liked ? 'fill-white text-white' : 'text-neutral-600'}
+                  className={liked ? 'fill-[#e11d48] text-[#e11d48]' : 'text-neutral-600'}
                 />
                 <span>{liked ? 'Saved to Wishlist' : 'Wishlist Ready'}</span>
               </span>
@@ -1372,16 +1372,13 @@ export function InteractiveShowcaseSection({ products }: { products: Product[] }
                         onClick={() => setLiked((prev) => !prev)}
                         aria-label="Preview save to wishlist"
                         className={cn(
-                          'absolute top-2.5 right-2.5 z-10 size-9 rounded-full border flex items-center justify-center transition-[transform,background-color,border-color] duration-150 cursor-pointer data-[cursor-hover]:border-[#27272a] data-[cursor-hover]:scale-105 data-[cursor-press]:scale-90',
-                          liked
-                            ? 'bg-[#27272a] border-[#27272a] text-[#f5f5f5]'
-                            : 'bg-white/95 border-black/[0.08] text-neutral-700'
+                          'absolute top-2.5 right-2.5 z-10 size-9 rounded-full border flex items-center justify-center transition-[transform,background-color,border-color] duration-150 cursor-pointer data-[cursor-hover]:border-[#27272a] data-[cursor-hover]:scale-105 data-[cursor-press]:scale-90 bg-white/95 border-black/[0.08] text-neutral-700'
                         )}
                       >
                         <HugeiconsIcon
                           icon={FavouriteIcon}
                           size={16}
-                          className={liked ? 'fill-white text-white' : ''}
+                          className={liked ? 'fill-[#e11d48] text-[#e11d48]' : ''}
                         />
                       </button>
 

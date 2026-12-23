@@ -727,14 +727,16 @@ export default function CartPage() {
                               />
 
                               <div className="text-right shrink-0">
-                                <p className="text-[15px] font-semibold text-neutral-900 tracking-tight tabular-nums leading-none">
-                                  <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
-                                </p>
-                                {item.compareAtPrice && item.compareAtPrice > item.price && (
-                                  <p className="text-[11px] text-neutral-400 line-through tabular-nums font-normal mt-0.5">
-                                    <TextMorph>₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}</TextMorph>
-                                  </p>
-                                )}
+                                <div className="flex items-baseline justify-end gap-1.5 flex-wrap">
+                                  <span className="text-[15px] font-semibold text-neutral-900 tracking-tight tabular-nums leading-none">
+                                    <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                                  </span>
+                                  {item.compareAtPrice && item.compareAtPrice > item.price && (
+                                    <span className="inline-block relative text-[11px] leading-none text-neutral-400 tabular-nums font-normal after:content-[''] after:pointer-events-none after:absolute after:-inset-x-0.5 after:top-1/2 after:h-[1.25px] after:-translate-y-1/2 after:bg-neutral-400">
+                                      <TextMorph>₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="text-[9px] text-neutral-400 font-normal mt-0.5">*Incl. of all taxes</p>
                               </div>
                             </div>
@@ -797,14 +799,16 @@ export default function CartPage() {
                           {/* Price and Remove */}
                           <div className="flex flex-col items-end justify-between">
                             <div className="text-right">
-                              <p className="text-lg sm:text-xl font-medium text-neutral-900 tracking-tight tabular-nums">
-                                <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
-                              </p>
-                              {item.compareAtPrice && item.compareAtPrice > item.price && (
-                                <p className="text-xs sm:text-sm text-neutral-400 line-through tabular-nums font-normal">
-                                  <TextMorph>₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}</TextMorph>
-                                </p>
-                              )}
+                              <div className="flex items-baseline justify-end gap-2 flex-wrap">
+                                <span className="text-lg sm:text-xl font-medium leading-none text-neutral-900 tracking-tight tabular-nums">
+                                  <TextMorph>₹{(item.price * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                                </span>
+                                {item.compareAtPrice && item.compareAtPrice > item.price && (
+                                  <span className="inline-block relative text-xs sm:text-sm leading-none text-neutral-400 tabular-nums font-normal after:content-[''] after:pointer-events-none after:absolute after:-inset-x-0.5 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-neutral-400">
+                                    <TextMorph>₹{(item.compareAtPrice * item.quantity).toLocaleString('en-IN')}</TextMorph>
+                                  </span>
+                                )}
+                              </div>
                               <p className="text-[11px] text-neutral-500 font-normal mt-0.5">*Incl. of all taxes</p>
                             </div>
 

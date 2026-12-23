@@ -244,15 +244,15 @@ export function StickyHeader({
                   )}
 
                   <div className="hidden sm:flex items-baseline gap-2">
-                    {/* Strikethrough — hidden on mobile */}
-                    {compareAtPrice && compareAtPrice > price && (
-                      <span className="type-small-body-14 leading-none text-neutral-400 whitespace-nowrap tabular-nums relative after:content-[''] after:pointer-events-none after:absolute after:-inset-x-0.5 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-neutral-400">
-                        <TextMorph>₹{compareAtPrice.toLocaleString('en-IN')}</TextMorph>
-                      </span>
-                    )}
                     <span className="type-large-body leading-none text-foreground font-medium whitespace-nowrap tabular-nums tracking-tight">
                       <TextMorph>₹{price.toLocaleString('en-IN')}</TextMorph>
                     </span>
+                    {/* Strikethrough — hidden on mobile */}
+                    {compareAtPrice && compareAtPrice > price && (
+                      <span className="type-small-body-14 leading-none text-neutral-400 whitespace-nowrap tabular-nums relative inline-block after:content-[''] after:pointer-events-none after:absolute after:-inset-x-0.5 after:top-1/2 after:h-[1.5px] after:-translate-y-1/2 after:bg-neutral-400">
+                        <TextMorph>₹{compareAtPrice.toLocaleString('en-IN')}</TextMorph>
+                      </span>
+                    )}
                   </div>
 
                   <Button

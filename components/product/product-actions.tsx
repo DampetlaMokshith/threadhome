@@ -638,7 +638,7 @@ export function ProductActions({
               }`}
             aria-label={isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
           >
-            <HugeiconsIcon icon={FavouriteIcon} className={`size-5 ${isInWishlist ? 'fill-current text-rose-500' : ''}`} />
+            <HugeiconsIcon icon={FavouriteIcon} className={`size-5 ${isInWishlist ? 'fill-[#e11d48] text-[#e11d48]' : ''}`} />
           </Button>
         </AppTooltip>
       </div>

@@ -1,16 +1,20 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { EmptyState } from '@/components/ui/empty-state'
-import ProductCard from '@/components/product/product-card'
-import ProductCardSkeleton from '@/components/product/product-card-skeleton'
+import {
+  WishlistItemCard,
+  WishlistItemSkeleton,
+} from '@/components/wishlist/wishlist-item-card'
 import { Product } from '@/types/product'
 import { TextMorph } from '@/components/ui/text-morph'
+import { Button } from '@/components/ui/button'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { FavouriteIcon, Delete02Icon } from '@hugeicons/core-free-icons'
+import { ArrowLeft01Icon, FavouriteIcon, Delete02Icon } from '@hugeicons/core-free-icons'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -26,6 +30,49 @@ import { getWishlistItems, removeFromWishlist, addToWishlist } from '@/lib/supab
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { createClient } from '@/lib/supabase/client'
 import { fetchSanity } from '@/sanity/lib/fetch'
+
+const WISHLIST_PRODUCTS_QUERY = `*[_type == "productContent" && _id in $productIds] {
+  _id,
+  "title": coalesce(customTitle, shopifyProduct->store.title),
+  slug,
+  shopifyProduct->{
+    store {
+      id,
+      gid,
+      title,
+      status,
+      vendor,
+      previewImageUrl,
+      priceRange {
+        minVariantPrice,
+        maxVariantPrice
+      },
+      variants[0...1]->{
+        store {
+          id,
+          gid,
+          title,
+          price,
+          compareAtPrice,
+          inventory {
+            isAvailable
+          }
+        }
+      }
+    }
+  },
+  brand->{
+    _id,
+    name,
+    slug
+  },
+  category->{
+    _id,
+    name
+  },
+  averageRating,
+  totalReviews
+}`
 
 export default function WishlistPage() {
   const [wishlistItems, setWishlistItems] = useState<Product[]>([])
@@ -54,50 +101,7 @@ export default function WishlistPage() {
         
         // Fetch full product data from Sanity for each wishlist item
         if (productIds.length > 0) {
-          const query = `*[_type == "productContent" && _id in $productIds] {
-            _id,
-            "title": coalesce(customTitle, shopifyProduct->store.title),
-            slug,
-            shopifyProduct->{
-              store {
-                id,
-                gid,
-                title,
-                status,
-                vendor,
-                previewImageUrl,
-                priceRange {
-                  minVariantPrice,
-                  maxVariantPrice
-                },
-                variants[0...1]->{
-                  store {
-                    id,
-                    gid,
-                    title,
-                    price,
-                    compareAtPrice,
-                    inventory {
-                      isAvailable
-                    }
-                  }
-                }
-              }
-            },
-            brand->{
-              _id,
-              name,
-              slug
-            },
-            category->{
-              _id,
-              name
-            },
-            averageRating,
-            totalReviews
-          }`
-          
-          const products = await fetchSanity<Product[]>(query, { productIds })
+          const products = await fetchSanity<Product[]>(WISHLIST_PRODUCTS_QUERY, { productIds })
           setWishlistItems(products || [])
         } else {
           setWishlistItems([])
@@ -181,25 +185,7 @@ export default function WishlistPage() {
               const items = await getWishlistItems()
               const productIds = items.map(item => item.product_id)
               if (productIds.length > 0) {
-                const query = `*[_type == "productContent" && _id in $productIds] {
-                  _id,
-                  "title": coalesce(customTitle, shopifyProduct->store.title),
-                  slug,
-                  shopifyProduct->{
-                    store {
-                      title,
-                      vendor,
-                      priceRange { minVariantPrice, maxVariantPrice },
-                      previewImageUrl,
-                      variants[]->{ store { id, title, price, isAvailable } }
-                    }
-                  },
-                  brand->{ _id, name, slug },
-                  category->{ _id, name },
-                  averageRating,
-                  totalReviews
-                }`
-                const products = await fetchSanity<Product[]>(query, { productIds })
+                const products = await fetchSanity<Product[]>(WISHLIST_PRODUCTS_QUERY, { productIds })
                 setWishlistItems(products || [])
               } else {
                 setWishlistItems([])
@@ -221,23 +207,19 @@ export default function WishlistPage() {
   }
 
   
-  const handleAddToCart = (_productId: string) => {
-    // Cart functionality is handled by ProductCard component
-  }
-
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-white font-switzer">
         <Navbar />
         <div className="pt-8 sm:pt-10 pb-12">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center justify-between mb-6 sm:mb-8">
               <div className="h-8 w-44 bg-[#f5f3f0] rounded-[10px] animate-pulse" />
-              <div className="h-4 w-24 bg-[#f5f3f0] rounded-[6px] animate-pulse" />
+              <div className="h-6 w-24 bg-[#f5f3f0] rounded-full animate-pulse" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-              {[...Array(4)].map((_, i) => (
-                <ProductCardSkeleton key={i} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 sm:gap-y-10">
+              {[...Array(3)].map((_, i) => (
+                <WishlistItemSkeleton key={i} />
               ))}
             </div>
           </div>
@@ -247,83 +229,68 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white font-switzer flex flex-col">
       <Navbar />
       
-      <motion.main 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3 }}
-        className="pt-8 sm:pt-10 pb-12"
-      >
+      <main className="flex-1 pt-8 sm:pt-10 pb-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Header */}
-          <motion.div 
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.1 }}
-            className="mb-8"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-3">
-
-                <h1 className="type-h2 text-foreground">My Wishlist</h1>
+          <div className="mb-6 sm:mb-8">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div>
+                <h1 className="type-h2 text-foreground flex items-baseline gap-2">
+                  <span>My Wishlist</span>
+                  <span className="text-xs sm:text-sm font-normal text-neutral-400 tabular-nums">
+                    (<TextMorph>{wishlistItems.length}</TextMorph>)
+                  </span>
+                </h1>
               </div>
-              <p className="type-small-body-14 text-gray-600">
-                <TextMorph>{wishlistItems.length}</TextMorph> {wishlistItems.length === 1 ? 'item' : 'items'} saved
-              </p>
+              <Link href="/products" className="shrink-0">
+                <Button variant="outline" className="rounded-md h-9 text-xs font-medium group cursor-pointer">
+                  <HugeiconsIcon icon={ArrowLeft01Icon} className="size-3.5 transition-transform group-hover:-translate-x-1" />
+                  Continue Shopping
+                </Button>
+              </Link>
             </div>
-          </motion.div>
+          </div>
 
           {/* Wishlist Items */}
           {!isAuthenticated && wishlistItems.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25 }}
-            >
-              <EmptyState
-                icon={FavouriteIcon}
-                titlePrimary="Sign in"
-                titleMuted="to view your wishlist"
-                description="Sign in to save and sync your favorite products across all devices."
-                action={{ label: 'Login', href: getLoginUrl('/wishlist') }}
-              />
-            </motion.div>
+            <EmptyState
+              icon={FavouriteIcon}
+              titlePrimary="Sign in"
+              titleMuted="to view your wishlist"
+              description="Sign in to save and sync your favorite products across all devices."
+              action={{ label: 'Login', href: getLoginUrl('/wishlist') }}
+            />
           ) : wishlistItems.length === 0 ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.25 }}
-            >
-              <EmptyState
-                icon={FavouriteIcon}
-                titlePrimary="Your wishlist"
-                titleMuted="is empty"
-                description="Explore our catalog to find quality appliances and add them to your wishlist."
-                action={{ label: 'Browse Products', href: '/products' }}
-              />
-            </motion.div>
+            <EmptyState
+              icon={FavouriteIcon}
+              titlePrimary="Your wishlist"
+              titleMuted="is empty"
+              description="Explore our catalog to find quality appliances and add them to your wishlist."
+              action={{ label: 'Browse Products', href: '/products' }}
+            />
           ) : (
             <motion.div 
               layout
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 sm:gap-y-10"
             >
               <AnimatePresence mode="popLayout">
                 {wishlistItems.map((product, index) => (
                   <motion.div
                     key={product._id}
                     layout
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.2 } }}
-                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.18 } }}
+                    transition={{ duration: 0.22, delay: Math.min(index * 0.04, 0.2) }}
                   >
-                    <ProductCard
+                    <WishlistItemCard
                       product={product}
-                      onAddToCart={handleAddToCart}
-                      onToggleWishlist={handleRemoveFromWishlist}
-                      isInWishlist={true}
+                      
+                      onRequestRemove={handleRemoveFromWishlist}
+                      priority={index < 2}
                     />
                   </motion.div>
                 ))}
@@ -331,7 +298,7 @@ export default function WishlistPage() {
             </motion.div>
           )}
         </div>
-      </motion.main>
+      </main>
 
       {/* Remove Confirmation Dialog */}
       <AlertDialog open={confirmDialogOpen} onOpenChange={(open) => {
