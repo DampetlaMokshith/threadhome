@@ -11,8 +11,10 @@ import { Product } from '@/types/product'
 import { addToCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
 import { useWishlist } from '@/components/wishlist/wishlist-context'
+import { useCart } from '@/components/cart/cart-context'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
 import { getLoginUrl } from '@/lib/auth-redirect'
+import { TextMorph } from '@/components/ui/text-morph'
 import { toast } from 'sonner'
 import { sound } from '@/lib/sound'
 
@@ -32,6 +34,7 @@ export function WishlistItemCard({
   const pathname = usePathname()
   const router = useRouter()
   const { user, isLoaded } = useWishlist()
+  const { getCartItemQuantity, markCartItemAdded } = useCart()
   const { triggerFlight } = useWishlistFlight()
   const imageStageRef = useRef<HTMLDivElement>(null)
   const cartBusyRef = useRef(false)
@@ -44,6 +47,8 @@ export function WishlistItemCard({
 
   const store = product.shopifyProduct.store
   const firstVariant = store.variants?.[0]?.store
+  const firstVariantId = firstVariant?.gid || ''
+  const cartQty = getCartItemQuantity(product._id, firstVariantId)
   const price = firstVariant?.price || store.priceRange.minVariantPrice
   const compareAtPrice = firstVariant?.compareAtPrice || null
   const isAvailable = firstVariant?.inventory?.isAvailable ?? true
@@ -121,6 +126,7 @@ export function WishlistItemCard({
         brand: product.brand?.name || store.vendor,
       })
 
+      markCartItemAdded(product._id, variantId, 1)
       window.dispatchEvent(new Event('cartUpdated'))
       sound.pop()
       toast.success('Added to cart', {
@@ -149,11 +155,11 @@ export function WishlistItemCard({
           <div className="flex items-center gap-2">
             
             {!isAvailable ? (
-              <span className="inline-flex items-center rounded-full bg-neutral-100 border border-black/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+              <span className="inline-flex items-center rounded-[10px] bg-neutral-100 border border-black/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
                 Sold out
               </span>
             ) : saveAmount > 0 ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50/90 border border-emerald-600/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 tabular-nums">
+              <span className="inline-flex items-center rounded-[10px] bg-emerald-50/90 border border-emerald-600/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 tabular-nums">
                 ₹{saveAmount.toLocaleString('en-IN')} Off!
               </span>
             ) : null}
@@ -196,9 +202,9 @@ export function WishlistItemCard({
       </div>
 
       {/* Open Editorial Metadata & Single Minimal Action Row */}
-      <div className="pt-3.5 px-1 flex-1 flex flex-col gap-1">
+      <div className="pt-3.5 px-1.5 flex-1 flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2 min-h-[16px]">
-          <p className="text-[11px] sm:text-xs font-medium text-neutral-500 capitalize truncate">
+          <p className="text-[11px] sm:text-xs font-medium tracking-[0.008em] text-neutral-500 capitalize truncate">
             {product.brand?.name}
             {product.brand?.name && product.category?.name ? ' · ' : ''}
             {product.category?.name}
@@ -221,14 +227,14 @@ export function WishlistItemCard({
           onClick={handleProductNavigate}
           className="block w-fit max-w-full"
         >
-          <h2 className="text-[15px] sm:text-base font-medium leading-snug text-neutral-950 line-clamp-2 text-pretty hover:text-neutral-600 transition-colors">
+          <h2 className="text-[15px] sm:text-base font-medium leading-[1.42] tracking-[0.005em] text-neutral-950 line-clamp-2 text-pretty hover:text-neutral-600 transition-colors">
             {product.title}
           </h2>
         </Link>
 
         <div className="mt-auto pt-2 flex items-center justify-between gap-3">
           <div className="flex items-baseline gap-2 flex-wrap min-w-0">
-            <span className="text-base sm:text-[17px] font-medium leading-none text-neutral-950 tabular-nums tracking-tight">
+            <span className="text-base sm:text-[17px] font-medium leading-none text-neutral-950 tabular-nums tracking-[-0.01em]">
               ₹{price.toLocaleString('en-IN')}
             </span>
             {compareAtPrice && compareAtPrice > price && (
@@ -238,24 +244,38 @@ export function WishlistItemCard({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!isAvailable || isCartPending}
-            aria-busy={isCartPending}
-            className="h-9 px-4 rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-[background-color,transform,opacity] duration-150 active:scale-[0.96] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer touch-manipulation"
-          >
-            <Trolley01DuotoneIcon
-              size={14}
-              primaryColor="#ffffff"
-              secondaryColor="rgba(255,255,255,0.65)"
-              strokeWidth={2}
-              className="shrink-0"
-            />
-            <span>
-              {!isAvailable ? 'Sold Out' : isCartPending ? 'Adding...' : 'Add to Cart'}
-            </span>
-          </button>
+          {cartQty > 0 ? (
+            <button
+              type="button"
+              onClick={() => router.push('/cart')}
+              className="h-9 px-4 rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer touch-manipulation"
+              aria-label={`Go to cart (${cartQty} in cart)`}
+            >
+              <span>Go to cart</span>
+              <span className="size-5 rounded-full bg-white text-black text-[11px] font-medium flex items-center justify-center tabular-nums">
+                <TextMorph>{cartQty}</TextMorph>
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!isAvailable || isCartPending}
+              aria-busy={isCartPending}
+              className="h-9 px-4 rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-[background-color,transform,opacity] duration-150 active:scale-[0.96] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer touch-manipulation"
+            >
+              <Trolley01DuotoneIcon
+                size={14}
+                primaryColor="#ffffff"
+                secondaryColor="rgba(255,255,255,0.65)"
+                strokeWidth={2}
+                className="shrink-0"
+              />
+              <span>
+                {!isAvailable ? 'Sold Out' : isCartPending ? 'Adding...' : 'Add to Cart'}
+              </span>
+            </button>
+          )}
         </div>
       </div>
     </article>
@@ -264,19 +284,19 @@ export function WishlistItemCard({
 
 export function WishlistItemSkeleton() {
   return (
-    <div className="flex flex-col">
-      <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[22px] bg-[#fafaf9] border border-black/[0.04] shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#f5f3f0]/70 via-[#fafaf9] to-[#f5f3f0]/70 bg-[length:200%_100%] animate-shimmer" />
+    <div className="flex flex-col h-full">
+      <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[22px] bg-[#fafaf9] overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#f5f3f0]/70 via-white/80 to-[#f5f3f0]/70 bg-[length:200%_100%] animate-shimmer" />
       </div>
-      <div className="pt-3.5 px-1 space-y-2">
-        <div className="flex items-center justify-between">
+      <div className="pt-3.5 px-1 flex-1 flex flex-col gap-1.5">
+        <div className="flex items-center justify-between gap-2 min-h-[16px]">
           <div className="h-3 w-24 bg-[#e7e5e0] rounded-[4px] animate-pulse" />
           <div className="h-3 w-8 bg-[#e7e5e0] rounded-[4px] animate-pulse" />
         </div>
         <div className="h-4 w-4/5 bg-[#e7e5e0] rounded-[6px] animate-pulse" />
-        <div className="pt-1 flex items-center justify-between gap-3">
+        <div className="mt-auto pt-2 flex items-center justify-between gap-3">
           <div className="h-5 w-24 bg-[#e7e5e0] rounded-[6px] animate-pulse" />
-          <div className="h-9 w-28 bg-[#e7e5e0] rounded-[10px] animate-pulse" />
+          <div className="h-9 w-28 bg-[#e7e5e0] rounded-[10px] animate-pulse shrink-0" />
         </div>
       </div>
     </div>

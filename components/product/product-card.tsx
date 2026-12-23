@@ -23,9 +23,11 @@ import { addToWishlist, removeFromWishlist } from '@/lib/supabase/wishlist'
 import { addToCart } from '@/lib/supabase/cart'
 import { createClient } from '@/lib/supabase/client'
 import { useWishlist } from '@/components/wishlist/wishlist-context'
+import { useCart } from '@/components/cart/cart-context'
 import { useWishlistFlight } from '@/components/wishlist/wishlist-flight-provider'
 import { getLoginUrl } from '@/lib/auth-redirect'
 import { AppTooltip } from '@/components/ui/tooltip'
+import { TextMorph } from '@/components/ui/text-morph'
 import { sound } from '@/lib/sound'
 
 interface ProductCardProps {
@@ -34,6 +36,7 @@ interface ProductCardProps {
   onToggleWishlist?: (productId: string) => void
   isInWishlist?: boolean
   priority?: boolean
+  variant?: 'default' | 'framed'
 }
 
 export default function ProductCard({ 
@@ -42,10 +45,13 @@ export default function ProductCard({
   onToggleWishlist,
   isInWishlist = false,
   priority = false,
+  variant = 'default',
 }: ProductCardProps) {
+  const isFramed = variant === 'framed'
   const pathname = usePathname()
   const router = useRouter()
   const { user, isLoaded, isInWishlist: isInContextWishlist, setWishlisted } = useWishlist()
+  const { getCartItemQuantity, markCartItemAdded } = useCart()
   const { triggerFlight } = useWishlistFlight()
   const imageContainerRef = useRef<HTMLDivElement>(null)
   const wishlistBusyRef = useRef(false)
@@ -67,6 +73,8 @@ export default function ProductCard({
 
   const store = product.shopifyProduct.store
   const firstVariant = store.variants?.[0]?.store
+  const firstVariantId = firstVariant?.gid || ''
+  const cartQty = getCartItemQuantity(product._id, firstVariantId)
   
   // Get pricing from the first variant or product price range
   const price = firstVariant?.price || store.priceRange.minVariantPrice
@@ -283,6 +291,7 @@ export default function ProductCard({
       })
 
       // Dispatch event to update navbar badge
+      markCartItemAdded(product._id, variantId, 1)
       window.dispatchEvent(new Event('cartUpdated'))
       sound.pop()
       toast.success('Added to cart', {
@@ -314,18 +323,30 @@ export default function ProductCard({
   const productUrl = `/products/${product.slug.current}`
 
   return (
-    <article className="group relative h-full flex flex-col">
-      {/* Minimal Borderless Studio Plinth */}
-      <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[22px] bg-white overflow-hidden">
+    <article
+      className={
+        isFramed
+          ? 'group relative h-full flex flex-col rounded-[22px] bg-white border border-black/[0.07] [@media(hover:hover)_and_(pointer:fine)]:hover:border-black/[0.18] p-3 sm:p-3.5 transition-[border-color] duration-200'
+          : 'group relative h-full flex flex-col'
+      }
+    >
+      {/* Minimal Studio Plinth */}
+      <div
+        className={
+          isFramed
+            ? 'relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[14px] bg-[#fafaf9] border border-black/[0.04] overflow-hidden shrink-0'
+            : 'relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[22px] bg-white overflow-hidden'
+        }
+      >
         {/* Quiet Top Row Overlay: Discount/Status & Wishlist Heart */}
         <div className="pointer-events-none absolute inset-x-3.5 top-3 z-10 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             {!isAvailable ? (
-              <span className="inline-flex items-center rounded-full bg-neutral-100 border border-black/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
+              <span className="inline-flex items-center rounded-[10px] bg-neutral-100 border border-black/[0.06] px-2.5 py-0.5 text-[11px] font-medium text-neutral-600">
                 Sold out
               </span>
             ) : saveAmount > 0 ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-50/90 border border-emerald-600/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 tabular-nums">
+              <span className="inline-flex items-center rounded-[10px] bg-emerald-50/90 border border-emerald-600/15 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700 tabular-nums">
                 ₹{saveAmount.toLocaleString('en-IN')} Off!
               </span>
             ) : null}
@@ -355,7 +376,10 @@ export default function ProductCard({
 
         {/* Clean Centered Appliance Cutout */}
         <Link href={productUrl} onClick={handleProductClick} className="block w-full h-full">
-          <div ref={imageContainerRef} className="relative w-full h-full bg-white">
+          <div
+            ref={imageContainerRef}
+            className={`relative w-full h-full ${isFramed ? 'bg-[#fafaf9]' : 'bg-white'}`}
+          >
             {imageLoading && (
               <div className="absolute inset-0 bg-[#f5f3f0]/70 animate-pulse" />
             )}
@@ -364,10 +388,14 @@ export default function ProductCard({
               alt={product.title}
               fill
               className={`object-contain p-3 sm:p-3.5 scale-[1.07] transition-opacity duration-300 ${
-                imageLoading ? 'opacity-0' : 'opacity-100'
-              }`}
+                isFramed ? 'mix-blend-multiply' : ''
+              } ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
               onLoad={() => setImageLoading(false)}
-              sizes="(max-width: 639px) 100vw, 50vw"
+              sizes={
+                isFramed
+                  ? '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw'
+                  : '(max-width: 639px) 100vw, 50vw'
+              }
               priority={priority}
               fetchPriority={priority ? 'high' : undefined}
               loading={priority ? 'eager' : 'lazy'}
@@ -377,9 +405,9 @@ export default function ProductCard({
       </div>
 
       {/* Open Editorial Metadata & Single Minimal Action Row */}
-      <div className="pt-3.5 px-1 flex-1 flex flex-col gap-1">
+      <div className={`pt-3.5 px-1.5 flex-1 flex flex-col gap-1.5 ${isFramed ? 'pb-1' : ''}`}>
         <div className="flex items-center justify-between gap-2 min-h-[16px]">
-          <p className="text-[11px] sm:text-xs font-medium text-neutral-500 capitalize truncate">
+          <p className="text-[11px] sm:text-xs font-medium tracking-[0.008em] text-neutral-500 capitalize truncate">
             {product.brand?.name}
             {product.brand?.name && product.category?.name ? ' · ' : ''}
             {product.category?.name}
@@ -398,14 +426,14 @@ export default function ProductCard({
         </div>
 
         <Link href={productUrl} onClick={handleProductClick} className="block w-fit max-w-full">
-          <h3 className="text-[15px] sm:text-base font-medium leading-snug text-neutral-950 line-clamp-2 text-pretty hover:text-neutral-600 transition-colors">
+          <h3 className="text-[15px] sm:text-base font-medium leading-[1.42] tracking-[0.005em] text-neutral-950 line-clamp-2 text-pretty hover:text-neutral-600 transition-colors">
             {product.title}
           </h3>
         </Link>
 
         <div className="mt-auto pt-2 flex items-center justify-between gap-2.5">
           <div className="flex items-baseline gap-2 flex-wrap min-w-0">
-            <span className="text-base sm:text-[17px] font-medium leading-none text-neutral-950 tabular-nums tracking-tight">
+            <span className="text-base sm:text-[17px] font-medium leading-none text-neutral-950 tabular-nums tracking-[-0.01em]">
               ₹{price.toLocaleString('en-IN')}
             </span>
             {compareAtPrice && compareAtPrice > price && (
@@ -415,25 +443,39 @@ export default function ProductCard({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddToCart}
-            disabled={!isAvailable || isCartPending}
-            aria-busy={isCartPending}
-            className="h-9 px-3.5 sm:px-4 rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-[background-color,transform,opacity] duration-150 active:scale-[0.96] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer touch-manipulation"
-            aria-label={isAvailable ? `Add ${product.title} to cart` : `${product.title} is out of stock`}
-          >
-            <Trolley01DuotoneIcon
-              size={14}
-              primaryColor="#ffffff"
-              secondaryColor="rgba(255,255,255,0.65)"
-              strokeWidth={2}
-              className="shrink-0"
-            />
-            <span>
-              {!isAvailable ? 'Sold Out' : isCartPending ? 'Adding...' : 'Add to Cart'}
-            </span>
-          </button>
+          {cartQty > 0 ? (
+            <button
+              type="button"
+              onClick={() => router.push('/cart')}
+              className="h-9 px-3.5 sm:px-4 rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-[background-color,transform] duration-150 active:scale-[0.96] cursor-pointer touch-manipulation"
+              aria-label={`Go to cart (${cartQty} in cart)`}
+            >
+              <span>Go to cart</span>
+              <span className="size-5 rounded-full bg-white text-black text-[11px] font-medium flex items-center justify-center tabular-nums">
+                <TextMorph>{cartQty}</TextMorph>
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              disabled={!isAvailable || isCartPending}
+              aria-busy={isCartPending}
+              className="h-9 px-3.5 sm:px-4 rounded-[10px] bg-[#27272a] hover:bg-[#3f3f46] text-[#f5f5f5] text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-[background-color,transform,opacity] duration-150 active:scale-[0.96] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer touch-manipulation"
+              aria-label={isAvailable ? `Add ${product.title} to cart` : `${product.title} is out of stock`}
+            >
+              <Trolley01DuotoneIcon
+                size={14}
+                primaryColor="#ffffff"
+                secondaryColor="rgba(255,255,255,0.65)"
+                strokeWidth={2}
+                className="shrink-0"
+              />
+              <span>
+                {!isAvailable ? 'Sold Out' : isCartPending ? 'Adding...' : 'Add to Cart'}
+              </span>
+            </button>
+          )}
         </div>
       </div>
 

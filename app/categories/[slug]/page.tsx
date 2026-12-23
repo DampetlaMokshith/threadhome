@@ -4,7 +4,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowLeft01Icon, PackageIcon } from '@hugeicons/core-free-icons'
+import { PackageIcon } from '@hugeicons/core-free-icons'
 import { BackButtonLink } from '@/components/ui/back-button-link'
 import { client } from '@/sanity/lib/client'
 import { getCategoryBySlugQuery, getProductsByCategoryQuery } from '@/sanity/lib/queries'
@@ -17,7 +17,6 @@ import {
   getSiteUrl,
   serializeJsonLd,
 } from '@/lib/seo'
-import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
@@ -132,63 +131,25 @@ export default async function CategoryDetailPage({
 
       <main className="pt-8 sm:pt-10 pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb + Back Navigation */}
-          <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted-foreground flex items-center gap-2">
+          {/* Breadcrumb (desktop) + Back Navigation (mobile & smaller devices) */}
+          <nav
+            aria-label="Breadcrumb"
+            className="hidden md:flex items-center gap-2 mb-6 text-sm text-muted-foreground"
+          >
             <Link href="/" className="hover:text-foreground transition-colors">Home</Link>
             <span aria-hidden="true">/</span>
             <Link href="/categories" className="hover:text-foreground transition-colors">Categories</Link>
             <span aria-hidden="true">/</span>
             <span className="text-foreground font-medium capitalize">{displayName}</span>
           </nav>
-          <div className="mb-8">
+          <div className="md:hidden mb-5">
             <BackButtonLink
               href="/categories"
               label="Back to All Categories"
-              buttonClassName="mb-4"
             />
           </div>
 
-          {/* Category Header */}
-          <div className="mb-12 border-b border-gray-200 pb-8">
-            <div className="flex flex-col md:flex-row items-start md:items-center gap-6">
-              {/* Category Image */}
-              {category.image && (
-                <div className="relative w-full md:w-48 h-32 md:h-32 bg-[#f5f3f0] border border-black/[0.06] rounded-[16px] p-2.5 overflow-hidden flex-shrink-0">
-                  <div className="relative w-full h-full rounded-[10px] bg-white overflow-hidden">
-                    <Image
-                      src={getSanityImageUrl(category.image, { width: 400, quality: 85 })}
-                      alt={displayName}
-                      fill
-                      className="object-contain p-2.5"
-                      sizes="192px"
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Category Info */}
-              <div className="flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-4 mb-3">
-                  <h1 className="text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-3xl md:text-4xl font-medium text-black capitalize">
-                    {displayName}
-                  </h1>
-                  <Link href="/products">
-                    <Button variant="outline" className="whitespace-nowrap">
-                      View All Products
-                    </Button>
-                  </Link>
-                </div>
-                {category.description && (
-                  <p className="text-lg text-gray-600 mb-4 max-w-3xl">
-                    {category.description}
-                  </p>
-                )}
-                <p className="text-gray-500">
-                  {products.length} {products.length === 1 ? 'product' : 'products'} available
-                </p>
-              </div>
-            </div>
-          </div>
+          
 
           {/* Products Grid */}
           {products.length === 0 ? (
@@ -200,10 +161,10 @@ export default async function CategoryDetailPage({
               action={{ label: 'Browse All Products', href: '/products' }}
             />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 lg:gap-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {products.map((product, index) => (
                 <div key={product._id}>
-                  <ProductCard product={product} priority={index < 4} />
+                  <ProductCard product={product} priority={index < 3} />
                 </div>
               ))}
             </div>

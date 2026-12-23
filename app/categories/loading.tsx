@@ -11,18 +11,19 @@ export default function CategoriesLoading() {
             <div className="h-4 w-80 max-w-full bg-[#f5f3f0]/80 rounded-[6px] animate-pulse" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="rounded-[20px] bg-[#f5f3f0] border border-black/[0.05] p-3.5 sm:p-4 flex flex-col justify-between"
-              >
-                <div className="relative aspect-[4/3] w-full rounded-[14px] bg-white border border-black/[0.04] overflow-hidden">
-                  <div className="absolute inset-0 bg-gradient-to-r from-white via-[#f5f3f0]/60 to-white bg-[length:200%_100%] animate-shimmer" />
+              <div key={i} className="flex flex-col h-full">
+                <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[22px] bg-[#fafaf9] overflow-hidden shrink-0">
+                  <div className="absolute inset-0 bg-gradient-to-r from-[#f5f3f0]/70 via-white/80 to-[#f5f3f0]/70 bg-[length:200%_100%] animate-shimmer" />
                 </div>
-                <div className="pt-3.5 px-1 flex items-center justify-between gap-2">
-                  <div className="h-5 w-28 bg-white rounded-[6px] animate-pulse" />
-                  <div className="size-8 rounded-full bg-white animate-pulse shrink-0" />
+                <div className="pt-3.5 px-1 pb-1 flex-1 flex flex-col gap-1.5">
+                  <div className="h-5 w-32 bg-[#e7e5e0] rounded-[6px] animate-pulse" />
+                  <div className="space-y-1.5 min-h-[2.45rem]">
+                    <div className="h-3.5 w-full bg-[#e7e5e0]/80 rounded-[4px] animate-pulse" />
+                    <div className="h-3.5 w-2/3 bg-[#e7e5e0]/80 rounded-[4px] animate-pulse" />
+                  </div>
+                  <div className="mt-auto pt-2 h-4 w-28 bg-[#e7e5e0] rounded-[4px] animate-pulse" />
                 </div>
               </div>
             ))}

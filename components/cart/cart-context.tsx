@@ -12,9 +12,18 @@ import React, {
 import { createClient } from '@/lib/supabase/client'
 import { useWishlist } from '@/components/wishlist/wishlist-context'
 
+export interface CartItemSummary {
+  product_id: string
+  variant_id: string
+  quantity: number
+}
+
 interface CartContextValue {
   cartCount: number
   cartLoaded: boolean
+  cartItems: CartItemSummary[]
+  getCartItemQuantity: (productId: string, variantId?: string) => number
+  markCartItemAdded: (productId: string, variantId: string, quantity?: number) => void
   refreshCartCount: () => Promise<void>
 }
 
@@ -23,12 +32,14 @@ const CartContext = createContext<CartContextValue | null>(null)
 export function CartProvider({ children }: { children: ReactNode }) {
   const { user, authLoaded } = useWishlist()
   const [cartCount, setCartCount] = useState(0)
+  const [cartItems, setCartItems] = useState<CartItemSummary[]>([])
   const [cartLoaded, setCartLoaded] = useState(false)
   const lastFetchedUserIdRef = useRef<string | null | undefined>(undefined)
 
   const fetchCountForUser = useCallback(async (userId: string | null) => {
     if (!userId) {
       setCartCount(0)
+      setCartItems([])
       setCartLoaded(true)
       return
     }
@@ -37,11 +48,19 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const supabase = createClient()
       const { data, error } = await supabase
         .from('cart_items')
-        .select('quantity')
+        .select('product_id, variant_id, quantity')
         .eq('user_id', userId)
 
       if (error) throw error
-      const total = (data || []).reduce((sum, item: { quantity?: number | null }) => sum + (item.quantity || 0), 0)
+      const items: CartItemSummary[] = (data || []).map(
+        (row: { product_id?: string | null; variant_id?: string | null; quantity?: number | null }) => ({
+          product_id: row.product_id || '',
+          variant_id: row.variant_id || '',
+          quantity: row.quantity || 0,
+        })
+      )
+      const total = items.reduce((sum, item) => sum + item.quantity, 0)
+      setCartItems(items)
       setCartCount(total)
     } catch (err) {
       if (process.env.NODE_ENV === 'development') {
@@ -55,6 +74,37 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const refreshCartCount = useCallback(async () => {
     await fetchCountForUser(user?.id ?? null)
   }, [fetchCountForUser, user?.id])
+
+  const getCartItemQuantity = useCallback(
+    (productId: string, variantId?: string) => {
+      if (!productId) return 0
+      return cartItems.reduce((sum, item) => {
+        if (item.product_id !== productId) return sum
+        if (variantId && item.variant_id && item.variant_id !== variantId) return sum
+        return sum + item.quantity
+      }, 0)
+    },
+    [cartItems]
+  )
+
+  const markCartItemAdded = useCallback(
+    (productId: string, variantId: string, quantity = 1) => {
+      if (!productId) return
+      setCartItems((prev) => {
+        const idx = prev.findIndex(
+          (item) => item.product_id === productId && item.variant_id === variantId
+        )
+        if (idx >= 0) {
+          const next = [...prev]
+          next[idx] = { ...next[idx], quantity: next[idx].quantity + quantity }
+          return next
+        }
+        return [...prev, { product_id: productId, variant_id: variantId, quantity }]
+      })
+      setCartCount((prev) => prev + quantity)
+    },
+    []
+  )
 
   useEffect(() => {
     if (!authLoaded) return
@@ -88,6 +138,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       value={{
         cartCount,
         cartLoaded,
+        cartItems,
+        getCartItemQuantity,
+        markCartItemAdded,
         refreshCartCount,
       }}
     >
@@ -102,6 +155,9 @@ export function useCart() {
     return {
       cartCount: 0,
       cartLoaded: false,
+      cartItems: [] as CartItemSummary[],
+      getCartItemQuantity: () => 0,
+      markCartItemAdded: () => {},
       refreshCartCount: async () => {},
     }
   }

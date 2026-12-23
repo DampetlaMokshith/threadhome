@@ -1,8 +1,8 @@
 export default function ProductCardSkeleton() {
   return (
     <div className="flex flex-col h-full">
-      <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[22px] bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)] overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-[#f5f3f0]/70 via-white to-[#f5f3f0]/70 bg-[length:200%_100%] animate-shimmer" />
+      <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[22px] bg-[#fafaf9] overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-[#f5f3f0]/70 via-white/80 to-[#f5f3f0]/70 bg-[length:200%_100%] animate-shimmer" />
       </div>
       <div className="pt-3.5 px-1 flex-1 flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2 min-h-[16px]">

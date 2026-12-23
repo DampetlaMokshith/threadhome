@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
 import { HugeiconsIcon } from '@hugeicons/react'
-import { ArrowRight01Icon, PackageIcon } from '@hugeicons/core-free-icons'
+import { PackageIcon } from '@hugeicons/core-free-icons'
 import { client } from '@/sanity/lib/client'
 import { getAllBrandsQuery } from '@/sanity/lib/queries'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
@@ -91,9 +91,7 @@ export default async function BrandsPage() {
             <h1 className="type-h2 text-[22px] leading-[1.2] tracking-[-0.02em] sm:text-[36px] sm:leading-[1.25] sm:tracking-[-0.9px] text-foreground mb-4">
               Shop by Brand
             </h1>
-            <p className="type-body text-gray-600">
-              Explore products from your favorite brands
-            </p>
+          
           </div>
 
           {/* Brands Grid */}
@@ -105,23 +103,23 @@ export default async function BrandsPage() {
               description="Please check back later for brand updates."
             />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
               {brands.map((brand) => (
                 <Link
                   key={brand._id}
                   href={`/brands/${brand.slug.current}`}
-                  className="group h-full rounded-[20px] bg-[#f5f3f0] border border-black/[0.05] hover:border-black/[0.16] p-3.5 sm:p-4 flex flex-col justify-between transition-[border-color] duration-200"
+                  className="group flex flex-col h-full bg-white p-3 sm:p-3.5 transition-[border-color] duration-200"
                 >
-                  {/* Uniform White Logo Pedestal */}
-                  <div className="relative aspect-[16/10] w-full rounded-[14px] bg-white border border-black/[0.04] flex items-center justify-center p-6 sm:p-7 overflow-hidden">
+                  {/* Clean Studio Logo Plinth */}
+                  <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[10px] bg-[#fafaf9] border border-black/[0.04] overflow-hidden flex items-center justify-center p-7 sm:p-8 shrink-0">
                     {brand.logo ? (
                       <div className="relative w-full h-full">
                         <Image
                           src={getSanityImageUrl(brand.logo, { width: 500, fit: 'max', quality: 90 })}
                           alt={brand.name}
                           fill
-                          className="object-contain transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.04]"
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          className="object-contain mix-blend-multiply"
+                          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
                           loading="lazy"
                         />
                       </div>
@@ -130,28 +128,49 @@ export default async function BrandsPage() {
                     )}
                   </div>
 
-                  {/* Brand Info */}
-                  <div className="pt-3.5 px-1 flex flex-col gap-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <h2 className="text-base sm:text-lg font-medium text-foreground capitalize truncate">
-                          {brand.name}
-                        </h2>
-                        {brand.isFeatured && (
-                          <span className="rounded-full bg-white border border-black/[0.06] px-2 py-0.5 text-[10px] font-medium text-neutral-700 shrink-0">
-                            Featured
+                  {/* Equal-Height Brand Metadata & Kobbe-Style CTA */}
+                  <div className="pt-3.5 px-1.5 pb-1 flex-1 flex flex-col gap-2">
+                    <h2 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 capitalize truncate group-hover:text-neutral-700 transition-colors">
+                      {brand.name}
+                    </h2>
+                    <p className="text-xs sm:text-[13px] tracking-[0.008em] text-neutral-500 line-clamp-2 leading-[1.6] min-h-[2.6rem]">
+                      {brand.description || `Explore ${brand.name} home appliances`}
+                    </p>
+                    <div className="mt-auto pt-2">
+                      <span className="inline-flex items-center gap-0.5 text-xs font-medium leading-tight whitespace-nowrap text-neutral-900">
+                        <span className="relative inline-flex overflow-hidden">
+                          <span className="transition-transform duration-500 ease-out motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-full">
+                            Explore appliances
                           </span>
-                        )}
-                      </div>
-                      <span className="size-8 rounded-full bg-white text-foreground flex items-center justify-center shrink-0 group-hover:bg-[#27272a] group-hover:text-[#f5f5f5] transition-colors">
-                        <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" />
+                          <span
+                            className="transition-transform duration-500 ease-out motion-reduce:transition-none absolute inset-0 translate-y-full [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0"
+                            aria-hidden="true"
+                          >
+                            Explore appliances
+                          </span>
+                        </span>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="15"
+                          height="15"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          color="currentColor"
+                          className="transition-transform duration-500 ease-out motion-reduce:transition-none shrink-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0.5"
+                          strokeWidth="1.8"
+                          stroke="currentColor"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M9 17.3497C9 17.3497 15.9383 17.8924 16.9154 16.9154C17.8924 15.9383 17.3496 9 17.3496 9M16.5 16.5L6.5 6.5"
+                            stroke="currentColor"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth="1.8"
+                          />
+                        </svg>
                       </span>
                     </div>
-                    {brand.description && (
-                      <p className="text-xs sm:text-[13px] text-muted-foreground line-clamp-2 leading-relaxed">
-                        {brand.description}
-                      </p>
-                    )}
                   </div>
                 </Link>
               ))}
