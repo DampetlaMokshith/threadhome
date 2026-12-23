@@ -54,8 +54,8 @@ export function HomeClient({ products, categories, brands }: HomeClientProps) {
         {/* 2. Dark Obsidian 3D Cover Flow Showcase */}
         <CoverFlowShowcaseSection products={products} />
 
-        {/* 3. Interactive Flagship Appliances & Category Pedestals */}
-        <FeaturedProductsSection products={products} categories={categories} />
+        {/* 3. Interactive Flagship Appliances & Category / Brand Pedestals */}
+        <FeaturedProductsSection products={products} categories={categories} brands={brands} />
 
         {/* 4. Grainient-Style Interactive 3-Card Bento: Hob AI + Worldwide DotMap */}
         <ConciergeNetworkSection products={products} />

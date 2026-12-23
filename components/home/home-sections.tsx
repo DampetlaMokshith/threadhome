@@ -38,6 +38,7 @@ export interface HomeCategory {
   name: string
   slug: { current: string }
   image?: unknown
+  description?: string
   isFeatured?: boolean
 }
 
@@ -385,9 +386,11 @@ export function CoverFlowShowcaseSection({ products }: { products: Product[] }) 
 export function FeaturedProductsSection({
   products,
   categories,
+  brands = [],
 }: {
   products: Product[]
   categories: HomeCategory[]
+  brands?: HomeBrand[]
 }) {
   const [selectedSlug, setSelectedSlug] = useState<string>('all')
   const filterTrackRef = useRef<HTMLDivElement>(null)
@@ -526,10 +529,10 @@ export function FeaturedProductsSection({
               </Link>
             </div>
 
-            <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-3 lg:grid-cols-4 md:gap-4 md:overflow-visible">
+            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 md:overflow-visible">
               {categories.slice(0, 8).map((category) => {
                 const imgUrl = category.image
-                  ? getSanityImageUrl(category.image, { width: 560, quality: 80 })
+                  ? getSanityImageUrl(category.image, { width: 640, quality: 85 })
                   : ''
 
                 return (
@@ -537,16 +540,16 @@ export function FeaturedProductsSection({
                     key={category._id}
                     href={`/categories/${encodeURIComponent(category.slug.current)}`}
                     onClick={() => sound.tap()}
-                    className="min-w-[66%] sm:min-w-[42%] md:min-w-0 snap-start rounded-[16px] bg-[#f5f3f0] p-3.5 border border-black/[0.04] hover:border-black/[0.12] transition-colors flex flex-col justify-between group"
+                    className="min-w-[72%] sm:min-w-[44%] md:min-w-0 snap-start group flex flex-col h-full bg-white p-3 sm:p-3.5"
                   >
-                    <div className="relative aspect-[4/3] w-full rounded-[12px] bg-white overflow-hidden mb-3">
+                    <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[10px] bg-[#fafaf9] border border-black/[0.04] overflow-hidden shrink-0">
                       {imgUrl ? (
                         <Image
                           src={imgUrl}
                           alt={category.name}
                           fill
-                          sizes="(max-width: 767px) 66vw, 25vw"
-                          className="object-contain p-3 group-hover:scale-[1.04] transition-transform duration-300"
+                          sizes="(max-width: 767px) 72vw, (max-width: 1023px) 50vw, 25vw"
+                          className="object-contain mix-blend-multiply p-4 sm:p-5 scale-[1.05]"
                         />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
@@ -555,13 +558,149 @@ export function FeaturedProductsSection({
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 px-0.5">
-                      <span className="text-sm sm:text-base font-medium text-foreground capitalize truncate">
-                        {category.name}
-                      </span>
-                      <span className="size-7 rounded-full bg-white flex items-center justify-center text-foreground shrink-0 group-hover:bg-[#27272a] group-hover:text-[#f5f5f5] transition-colors">
-                        <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
-                      </span>
+                    <div className="pt-3.5 px-1.5 pb-1 flex-1 flex flex-col gap-2">
+                      <h4 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 capitalize truncate group-hover:text-neutral-700 transition-colors">
+                        {category.name.trim()}
+                      </h4>
+                      <p className="text-xs sm:text-[13px] tracking-[0.008em] text-neutral-500 line-clamp-2 leading-[1.6] min-h-[2.6rem]">
+                        {category.description || `Browse ${category.name.trim()} appliances`}
+                      </p>
+                      <div className="mt-auto pt-2">
+                        <span className="inline-flex items-center gap-0.5 text-xs font-medium leading-tight whitespace-nowrap text-neutral-900">
+                          <span className="relative inline-flex overflow-hidden">
+                            <span className="transition-transform duration-500 ease-out motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-full">
+                              Browse category
+                            </span>
+                            <span
+                              className="transition-transform duration-500 ease-out motion-reduce:transition-none absolute inset-0 translate-y-full [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0"
+                              aria-hidden="true"
+                            >
+                              Browse category
+                            </span>
+                          </span>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            color="currentColor"
+                            className="transition-transform duration-500 ease-out motion-reduce:transition-none shrink-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0.5"
+                            strokeWidth="1.8"
+                            stroke="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M9 17.3497C9 17.3497 15.9383 17.8924 16.9154 16.9154C17.8924 15.9383 17.3496 9 17.3496 9M16.5 16.5L6.5 6.5"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="1.8"
+                            />
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Brand Pedestals */}
+        {brands.length > 0 && (
+          <div className="mt-12 sm:mt-14 pt-10 border-t border-black/[0.06]">
+            <div className="flex items-end justify-between gap-4 mb-5">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-medium tracking-tight text-foreground">
+                  Shop by Brand
+                </h3>
+                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+                  Explore products from your favorite brands.
+                </p>
+              </div>
+              <Link
+                href="/brands"
+                onClick={() => sound.tap()}
+                className="text-xs sm:text-sm font-medium text-foreground hover:text-muted-foreground inline-flex items-center gap-1 shrink-0 min-h-[44px]"
+              >
+                <span>All brands</span>
+                <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
+              </Link>
+            </div>
+
+            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 pb-1 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 md:overflow-visible">
+              {brands.slice(0, 8).map((brand) => {
+                const logoUrl = brand.logo
+                  ? getSanityImageUrl(brand.logo, { width: 500, fit: 'max', quality: 90 })
+                  : ''
+
+                return (
+                  <Link
+                    key={brand._id}
+                    href={`/brands/${encodeURIComponent(brand.slug.current)}`}
+                    onClick={() => sound.tap()}
+                    className="min-w-[72%] sm:min-w-[44%] md:min-w-0 snap-start group flex flex-col h-full bg-white p-3 sm:p-3.5"
+                  >
+                    <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[10px] bg-[#fafaf9] border border-black/[0.04] overflow-hidden flex items-center justify-center p-7 sm:p-8 shrink-0">
+                      {logoUrl ? (
+                        <div className="relative w-full h-full">
+                          <Image
+                            src={logoUrl}
+                            alt={brand.name}
+                            fill
+                            sizes="(max-width: 767px) 72vw, (max-width: 1023px) 50vw, 25vw"
+                            className="object-contain mix-blend-multiply"
+                          />
+                        </div>
+                      ) : (
+                        <HugeiconsIcon icon={PackageIcon} className="size-10 text-neutral-300" />
+                      )}
+                    </div>
+
+                    <div className="pt-3.5 px-1.5 pb-1 flex-1 flex flex-col gap-2">
+                      <h4 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 capitalize truncate group-hover:text-neutral-700 transition-colors">
+                        {brand.name}
+                      </h4>
+                      <p className="text-xs sm:text-[13px] tracking-[0.008em] text-neutral-500 line-clamp-2 leading-[1.6] min-h-[2.6rem]">
+                        {brand.description || `Explore ${brand.name} home appliances`}
+                      </p>
+                      <div className="mt-auto pt-2">
+                        <span className="inline-flex items-center gap-0.5 text-xs font-medium leading-tight whitespace-nowrap text-neutral-900">
+                          <span className="relative inline-flex overflow-hidden">
+                            <span className="transition-transform duration-500 ease-out motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-full">
+                              Explore appliances
+                            </span>
+                            <span
+                              className="transition-transform duration-500 ease-out motion-reduce:transition-none absolute inset-0 translate-y-full [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0"
+                              aria-hidden="true"
+                            >
+                              Explore appliances
+                            </span>
+                          </span>
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="15"
+                            height="15"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            color="currentColor"
+                            className="transition-transform duration-500 ease-out motion-reduce:transition-none shrink-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-y-0.5"
+                            strokeWidth="1.8"
+                            stroke="currentColor"
+                            aria-hidden="true"
+                          >
+                            <path
+                              d="M9 17.3497C9 17.3497 15.9383 17.8924 16.9154 16.9154C17.8924 15.9383 17.3496 9 17.3496 9M16.5 16.5L6.5 6.5"
+                              stroke="currentColor"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth="1.8"
+                            />
+                          </svg>
+                        </span>
+                      </div>
                     </div>
                   </Link>
                 )
