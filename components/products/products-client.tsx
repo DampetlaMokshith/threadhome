@@ -151,7 +151,7 @@ export function ProductsClient({ initialProducts }: { initialProducts: Product[]
         </div>
 
         {/* Products Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 lg:gap-10">
+        <div className="grid grid-cols-2 gap-3.5 sm:gap-8 lg:gap-10">
           {sortedProducts.map((product: Product, index: number) => (
             <div key={product._id} className="transition-opacity duration-200">
               <ProductCard product={product} priority={index < 4} />

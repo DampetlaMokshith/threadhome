@@ -10,23 +10,23 @@ export default function BrandDetailLoading() {
           <div className="hidden md:block h-4 w-40 bg-[#f5f3f0] rounded-[6px] animate-pulse mb-6" />
           <div className="md:hidden h-8 w-36 bg-[#f5f3f0] rounded-[8px] animate-pulse mb-5" />
 
-          <div className="mb-8 sm:mb-10 rounded-[22px] bg-[#fafaf9] p-5 sm:p-7 lg:p-8">
-            <div className="flex flex-col lg:grid lg:grid-cols-12 lg:items-center gap-5 lg:gap-10">
-              <div className="lg:col-span-4 lg:order-2 flex lg:justify-end">
-                <div className="w-full sm:w-64 lg:w-full lg:max-w-[260px] h-24 sm:h-28 lg:h-32 rounded-[16px] bg-white animate-pulse" />
+          <div className="mb-8 sm:mb-10 rounded-[22px] bg-[#fafaf9] p-4 sm:p-7 lg:p-8">
+            <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-0">
+              <div className="lg:col-span-8 lg:row-start-1 flex items-center gap-2.5">
+                <div className="h-8 w-32 sm:w-40 bg-[#e7e5e0] rounded-[8px] animate-pulse" />
+                <div className="h-5 w-7 bg-[#e7e5e0]/70 rounded-[6px] animate-pulse" />
               </div>
-              <div className="lg:col-span-8 lg:order-1 space-y-3 w-full">
-                <div className="flex items-center gap-3">
-                  <div className="h-8 w-40 bg-[#e7e5e0] rounded-[8px] animate-pulse" />
-                  <div className="h-5 w-24 bg-white rounded-full animate-pulse" />
-                </div>
+              <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 flex justify-end">
+                <div className="w-24 h-16 sm:w-28 sm:h-20 lg:w-full lg:max-w-[260px] lg:h-32 rounded-[12px] lg:rounded-[16px] bg-white animate-pulse" />
+              </div>
+              <div className="col-span-2 lg:col-span-8 lg:row-start-2 space-y-2 lg:mt-3">
                 <div className="h-4 w-full max-w-2xl bg-[#e7e5e0]/70 rounded-[6px] animate-pulse" />
                 <div className="h-4 w-2/3 max-w-xl bg-[#e7e5e0]/70 rounded-[6px] animate-pulse" />
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-8">
             {Array.from({ length: 3 }).map((_, i) => (
               <ProductCardSkeleton key={i} />
             ))}

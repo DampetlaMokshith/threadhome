@@ -60,7 +60,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
   const [brands, setBrands] = useState<Brand[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
-  const [isMobileViewport, setIsMobileViewport] = useState(false)
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean | null>(null)
   const [canvasNearViewport, setCanvasNearViewport] = useState(false)
   const canvasSentinelRef = useRef<HTMLDivElement>(null)
 
@@ -396,36 +396,42 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
               </div>
             )
 
-            return isMobileViewport ? (
-              /* Mobile (< sm): 2 independent flex columns so Category/Connect never stretch to Product height */
-              <div className="space-y-8">
-                <div>
-                  <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
-                </div>
-                <div className="grid grid-cols-2 gap-x-8 items-start">
-                  <div className="flex flex-col gap-8 min-w-0">
+            return (
+              <>
+                {/* Mobile (< sm): 2 independent flex columns so Category/Connect never stretch to Product height */}
+                {isMobileViewport !== false && (
+                  <div className="sm:hidden space-y-8">
+                    <div>
+                      <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-8 items-start">
+                      <div className="flex flex-col gap-8 min-w-0">
+                        {companyCol}
+                        {categoryCol}
+                        {connectCol}
+                      </div>
+                      <div className="flex flex-col gap-8 min-w-0">
+                        {brandCol}
+                        {productCol}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Desktop & Tablet (sm+): single 3/12-column grid */}
+                {isMobileViewport !== true && (
+                  <div className="hidden sm:grid gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12">
+                    <div className="sm:col-span-3 lg:col-span-2 mb-2 lg:mb-0">
+                      <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
+                    </div>
                     {companyCol}
+                    {brandCol}
                     {categoryCol}
+                    {productCol}
                     {connectCol}
                   </div>
-                  <div className="flex flex-col gap-8 min-w-0">
-                    {brandCol}
-                    {productCol}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              /* Desktop & Tablet (sm+): single 3/12-column grid in DOM */
-              <div className="grid gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12">
-                <div className="sm:col-span-3 lg:col-span-2 mb-2 lg:mb-0">
-                  <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
-                </div>
-                {companyCol}
-                {brandCol}
-                {categoryCol}
-                {productCol}
-                {connectCol}
-              </div>
+                )}
+              </>
             )
           })()}
         </div>

@@ -76,7 +76,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
-  const [isMobileNav, setIsMobileNav] = useState(false)
+  const [isMobileNav, setIsMobileNav] = useState<boolean | null>(null)
   const [wishlistImpact, setWishlistImpact] = useState(false)
   const [impactKey, setImpactKey] = useState(0)
   const [cartImpact, setCartImpact] = useState(false)
@@ -373,9 +373,9 @@ export default function Navbar() {
             }`}
         >
           {/* Desktop Navigation Links */}
-          {!isMobileNav && (
+          {isMobileNav !== true && (
             <>
-              <nav ref={desktopNavRef} className="relative flex items-center gap-1">
+              <nav ref={desktopNavRef} className="relative hidden lg:flex items-center gap-1">
                 <span
                   ref={navHoverIndicatorRef}
                   aria-hidden="true"
@@ -401,12 +401,12 @@ export default function Navbar() {
               </nav>
 
               {/* Desktop Divider between navigation links and actions */}
-              <div className="h-4 w-px bg-black/[0.08] mx-0.5" />
+              <div className="hidden lg:block h-4 w-px bg-black/[0.08] mx-0.5" />
             </>
           )}
 
           {/* Mobile Navigation Dropdown (< lg): 2-column menu (Products/Brands/Categories | About Us/My Orders/Settings) */}
-          {isMobileNav && (
+          {isMobileNav !== false && (
             <VibrantDropdown
               isOpen={mobileMenuOpen}
               onOpenChange={setMobileMenuOpen}
@@ -418,7 +418,7 @@ export default function Navbar() {
               panelRadius={14}
               gap={8}
               layerZIndex={60}
-              className="shrink-0"
+              className="lg:hidden shrink-0"
               trigger={
                 <span
                   className="size-8 rounded-[6px] bg-white hover:bg-neutral-100 text-black shadow-xs flex items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0"
@@ -567,8 +567,8 @@ export default function Navbar() {
                   label="Signed in as"
                   value={user.email}
                 />
-                {!isMobileNav && (
-                  <div>
+                {isMobileNav !== true && (
+                  <div className="hidden lg:block">
                     <VibrantDropdownItem
                       href="/orders"
                       active={pathname === '/orders'}

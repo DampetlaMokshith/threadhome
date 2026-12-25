@@ -217,7 +217,7 @@ export default function WishlistPage() {
               <div className="h-8 w-44 bg-[#f5f3f0] rounded-[10px] animate-pulse" />
               <div className="h-6 w-24 bg-[#f5f3f0] rounded-full animate-pulse" />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 sm:gap-y-10">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-6 sm:gap-x-6 sm:gap-y-10">
               {[...Array(3)].map((_, i) => (
                 <WishlistItemSkeleton key={i} />
               ))}
@@ -274,7 +274,7 @@ export default function WishlistPage() {
           ) : (
             <motion.div 
               layout
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8 sm:gap-y-10"
+              className="grid grid-cols-2 lg:grid-cols-3 gap-x-3.5 gap-y-6 sm:gap-x-6 sm:gap-y-10"
             >
               <AnimatePresence mode="popLayout">
                 {wishlistItems.map((product, index) => (

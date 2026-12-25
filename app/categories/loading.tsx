@@ -11,7 +11,7 @@ export default function CategoriesLoading() {
             <div className="h-4 w-80 max-w-full bg-[#f5f3f0]/80 rounded-[6px] animate-pulse" />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
             {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="flex flex-col h-full">
                 <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[22px] bg-[#fafaf9] overflow-hidden shrink-0">

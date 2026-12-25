@@ -158,23 +158,9 @@ export default async function BrandDetailPage({
           </div>
 
           {/* Minimal Editorial Brand Header */}
-          <section className="mb-8 sm:mb-10  bg-white p-5 sm:p-7 lg:p-8">
-            <div className="flex flex-col lg:grid lg:grid-cols-12 lg:items-center gap-5 lg:gap-10">
-              {brand.logo && (
-                <div className="lg:col-span-4 lg:order-2 flex lg:justify-end">
-                  <div className="relative w-full sm:w-64 lg:w-full lg:max-w-[260px] h-24 sm:h-28 lg:h-32 rounded-[10px] bg-[#fafaf9] border border-black/[0.05] shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-4 sm:p-5 overflow-hidden">
-                    <Image
-                      src={getSanityImageUrl(brand.logo, { width: 400, fit: 'max', quality: 90 })}
-                      alt={brand.name}
-                      fill
-                      className="object-contain p-3 sm:p-4 mix-blend-multiply"
-                      sizes="(max-width: 639px) 100vw, 260px"
-                    />
-                  </div>
-                </div>
-              )}
-
-              <div className={brand.logo ? 'lg:col-span-8 lg:order-1 min-w-0' : 'lg:col-span-12 min-w-0'}>
+          <section className="mb-8 sm:mb-10 bg-white p-1 sm:p-7 lg:p-8">
+            <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-0">
+              <div className={brand.logo ? 'lg:col-span-8 lg:row-start-1 min-w-0' : 'col-span-2 lg:col-span-12 min-w-0'}>
                 <div className="flex flex-wrap items-baseline gap-2">
                   <h1 className="text-2xl sm:text-3xl md:text-[34px] font-medium leading-[1.18] tracking-[-0.02em] text-neutral-950">
                     {formatDisplayLabel(brand.name)}
@@ -183,53 +169,71 @@ export default async function BrandDetailPage({
                     ({products.length})
                   </span>
                 </div>
+              </div>
 
-                {brand.description && (
-                  <p className="mt-3 text-xs sm:text-sm leading-[1.7] tracking-[0.006em] text-neutral-600 max-w-2xl text-pretty">
-                    {brand.description}
-                  </p>
-                )}
+              {brand.logo && (
+                <div className="lg:col-span-4 lg:col-start-9 lg:row-start-1 lg:row-span-2 flex justify-end">
+                  <div className="relative w-24 h-16 sm:w-28 sm:h-20 lg:w-full lg:max-w-[260px] lg:h-32 rounded-[10px] bg-[#fafaf9] border border-black/[0.05] shadow-[0_1px_2px_rgba(0,0,0,0.03)] p-2 sm:p-3 lg:p-5 overflow-hidden shrink-0">
+                    <Image
+                      src={getSanityImageUrl(brand.logo, { width: 400, fit: 'max', quality: 90 })}
+                      alt={formatDisplayLabel(brand.name)}
+                      fill
+                      className="object-contain p-2 sm:p-2.5 lg:p-4 mix-blend-multiply"
+                      sizes="(max-width: 639px) 96px, (max-width: 1023px) 112px, 260px"
+                    />
+                  </div>
+                </div>
+              )}
 
-                {brand.website && (
-                  <div className="mt-4">
-                    <a
-                      href={brand.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group/link inline-flex items-center gap-1 text-xs font-medium text-neutral-900"
-                    >
-                      <span className="relative inline-flex overflow-hidden">
-                        <span className="transition-transform duration-500 ease-out group-hover/link:-translate-y-full">
-                          Official {brand.name} Website
+              {(brand.description || brand.website) && (
+                <div className={brand.logo ? 'col-span-2 lg:col-span-8 lg:row-start-2 min-w-0' : 'col-span-2 lg:col-span-12 min-w-0'}>
+                  {brand.description && (
+                    <p className="lg:mt-3 text-xs sm:text-sm leading-[1.65] lg:leading-[1.7] tracking-[0.006em] text-neutral-600 max-w-2xl text-pretty">
+                      {brand.description}
+                    </p>
+                  )}
+
+                  {brand.website && (
+                    <div className="mt-3 lg:mt-4">
+                      <a
+                        href={brand.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group/link inline-flex items-center gap-1 text-xs font-medium text-neutral-900"
+                      >
+                        <span className="relative inline-flex overflow-hidden">
+                          <span className="transition-transform duration-500 ease-out group-hover/link:-translate-y-full">
+                            Official {formatDisplayLabel(brand.name)} Website
+                          </span>
+                          <span
+                            className="transition-transform duration-500 ease-out absolute inset-0 translate-y-full group-hover/link:translate-y-0"
+                            aria-hidden="true"
+                          >
+                            Official {formatDisplayLabel(brand.name)} Website
+                          </span>
                         </span>
-                        <span
-                          className="transition-transform duration-500 ease-out absolute inset-0 translate-y-full group-hover/link:translate-y-0"
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="14"
+                          height="14"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          className="transition-transform duration-500 ease-out group-hover/link:translate-x-0.5 group-hover/link:translate-y-0.5"
                           aria-hidden="true"
                         >
-                          Official {brand.name} Website
-                        </span>
-                      </span>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        className="transition-transform duration-500 ease-out group-hover/link:translate-x-0.5 group-hover/link:translate-y-0.5"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M9 17.3497C9 17.3497 15.9383 17.8924 16.9154 16.9154C17.8924 15.9383 17.3496 9 17.3496 9M16.5 16.5L6.5 6.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </a>
-                  </div>
-                )}
-              </div>
+                          <path
+                            d="M9 17.3497C9 17.3497 15.9383 17.8924 16.9154 16.9154C17.8924 15.9383 17.3496 9 17.3496 9M16.5 16.5L6.5 6.5"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                      </a>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </section>
 
@@ -243,7 +247,7 @@ export default async function BrandDetailPage({
               action={{ label: 'Browse All Products', href: '/products' }}
             />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-8">
               {products.map((product, index) => (
                 <div key={product._id}>
                   <ProductCard product={product} priority={index < 3} />

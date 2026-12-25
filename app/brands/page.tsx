@@ -104,15 +104,15 @@ export default async function BrandsPage() {
               description="Please check back later for brand updates."
             />
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
               {brands.map((brand) => (
                 <Link
                   key={brand._id}
                   href={`/brands/${brand.slug.current}`}
-                  className="group flex flex-col h-full bg-white p-3 sm:p-3.5 transition-[border-color] duration-200"
+                  className="group flex flex-col h-full bg-white p-2 sm:p-3.5 transition-[border-color] duration-200"
                 >
                   {/* Clean Studio Logo Plinth */}
-                  <div className="relative aspect-[16/10] sm:aspect-[5/4] w-full rounded-[10px] bg-[#fafaf9] border border-black/[0.04] overflow-hidden flex items-center justify-center p-7 sm:p-8 shrink-0">
+                  <div className="relative aspect-[4/3] sm:aspect-[5/4] w-full rounded-[10px] bg-[#fafaf9] border border-black/[0.04] overflow-hidden flex items-center justify-center p-4 sm:p-8 shrink-0">
                     {brand.logo ? (
                       <div className="relative w-full h-full">
                         <Image
@@ -130,11 +130,11 @@ export default async function BrandsPage() {
                   </div>
 
                   {/* Equal-Height Brand Metadata & Kobbe-Style CTA */}
-                  <div className="pt-3.5 px-1.5 pb-1 flex-1 flex flex-col gap-2">
-                    <h2 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 truncate group-hover:text-neutral-700 transition-colors">
+                  <div className="pt-2.5 sm:pt-3.5 px-1 sm:px-1.5 pb-1 flex-1 flex flex-col gap-1.5 sm:gap-2">
+                    <h2 className="text-[14px] sm:text-[17px] font-medium leading-[1.35] sm:leading-[1.4] tracking-[0.006em] text-neutral-950 truncate group-hover:text-neutral-700 transition-colors">
                       {formatDisplayLabel(brand.name)}
                     </h2>
-                    <p className="text-xs sm:text-[13px] tracking-[0.008em] text-neutral-500 line-clamp-2 leading-[1.6] min-h-[2.6rem]">
+                    <p className="text-[11px] sm:text-[13px] tracking-[0.008em] text-neutral-500 line-clamp-2 leading-[1.55] sm:leading-[1.6] min-h-[2.2rem] sm:min-h-[2.6rem]">
                       {brand.description || `Explore ${formatDisplayLabel(brand.name)} home appliances`}
                     </p>
                     <div className="mt-auto pt-2">
