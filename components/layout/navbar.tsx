@@ -76,6 +76,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [dropdownOpen, setDropdownOpen] = useState(false)
+  const [isMobileNav, setIsMobileNav] = useState(false)
   const [wishlistImpact, setWishlistImpact] = useState(false)
   const [impactKey, setImpactKey] = useState(0)
   const [cartImpact, setCartImpact] = useState(false)
@@ -84,12 +85,20 @@ export default function Navbar() {
   const desktopNavRef = useRef<HTMLElement | null>(null)
   const navHoverIndicatorRef = useRef<HTMLSpanElement | null>(null)
 
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)')
+    const sync = () => setIsMobileNav(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
+
   useSharedHoverIndicator({
     containerRef: desktopNavRef,
     indicatorRef: navHoverIndicatorRef,
     itemSelector: '[data-navbar-nav-item]',
     minMediaQuery: '(min-width: 1024px)',
-    deps: [pathname],
+    deps: [pathname, isMobileNav],
   })
 
   const {
@@ -364,121 +373,127 @@ export default function Navbar() {
             }`}
         >
           {/* Desktop Navigation Links */}
-          <nav ref={desktopNavRef} className="relative hidden lg:flex items-center gap-1">
-            <span
-              ref={navHoverIndicatorRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute top-0 left-0 z-0 rounded-[6px] bg-white/75 opacity-0 will-change-[transform,width,height]"
-            />
-            {navigationLinks.map((link) => {
-              const isActive = pathname === link.href
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  data-navbar-nav-item
-                  data-active={isActive ? 'true' : undefined}
-                  className={`relative h-8 flex items-center px-3 text-sm font-medium transition-colors rounded-[6px] focus-visible:outline-none ${isActive
-                    ? 'z-[2] bg-white text-black shadow-xs'
-                    : 'z-[1] text-neutral-600 hover:text-black focus-visible:text-black [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent hover:bg-white/50'
-                    }`}
-                >
-                  {link.label}
-                </Link>
-              )
-            })}
-          </nav>
+          {!isMobileNav && (
+            <>
+              <nav ref={desktopNavRef} className="relative flex items-center gap-1">
+                <span
+                  ref={navHoverIndicatorRef}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 left-0 z-0 rounded-[6px] bg-white/75 opacity-0 will-change-[transform,width,height]"
+                />
+                {navigationLinks.map((link) => {
+                  const isActive = pathname === link.href
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      data-navbar-nav-item
+                      data-active={isActive ? 'true' : undefined}
+                      className={`relative h-8 flex items-center px-3 text-sm font-medium transition-colors rounded-[6px] focus-visible:outline-none ${isActive
+                        ? 'z-[2] bg-white text-black shadow-xs'
+                        : 'z-[1] text-neutral-600 hover:text-black focus-visible:text-black [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent hover:bg-white/50'
+                        }`}
+                    >
+                      {link.label}
+                    </Link>
+                  )
+                })}
+              </nav>
 
-          {/* Desktop Divider between navigation links and actions */}
-          <div className="hidden lg:block h-4 w-px bg-black/[0.08] mx-0.5" />
+              {/* Desktop Divider between navigation links and actions */}
+              <div className="h-4 w-px bg-black/[0.08] mx-0.5" />
+            </>
+          )}
 
           {/* Mobile Navigation Dropdown (< lg): 2-column menu (Products/Brands/Categories | About Us/My Orders/Settings) */}
-          <VibrantDropdown
-            isOpen={mobileMenuOpen}
-            onOpenChange={setMobileMenuOpen}
-            width={264}
-            align="end"
-            buttonWidth={32}
-            buttonHeight={32}
-            buttonRadius={6}
-            panelRadius={14}
-            gap={8}
-            layerZIndex={60}
-            className="lg:hidden shrink-0"
-            trigger={
-              <span
-                className="size-8 rounded-[6px] bg-white hover:bg-neutral-100 text-black shadow-xs flex items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? (
-                  <HugeiconsIcon icon={Cancel01Icon} size={16} />
-                ) : (
-                  <Menu09DuotoneIcon size={16} strokeWidth={2} />
-                )}
-              </span>
-            }
-          >
-            <div className="grid grid-cols-2 gap-1">
-              <div className="flex flex-col">
-                <VibrantDropdownItem
-                  href="/products"
-                  active={pathname === '/products'}
-                  fontWeight="normal"
-                  className="justify-start gap-2"
-                  onClick={() => setMobileMenuOpen(false)}
+          {isMobileNav && (
+            <VibrantDropdown
+              isOpen={mobileMenuOpen}
+              onOpenChange={setMobileMenuOpen}
+              width={264}
+              align="end"
+              buttonWidth={32}
+              buttonHeight={32}
+              buttonRadius={6}
+              panelRadius={14}
+              gap={8}
+              layerZIndex={60}
+              className="shrink-0"
+              trigger={
+                <span
+                  className="size-8 rounded-[6px] bg-white hover:bg-neutral-100 text-black shadow-xs flex items-center justify-center transition-transform active:scale-95 cursor-pointer shrink-0"
+                  aria-label="Toggle menu"
                 >
-                  Products
-                </VibrantDropdownItem>
-                <VibrantDropdownItem
-                  href="/brands"
-                  active={pathname === '/brands'}
-                  fontWeight="normal"
-                  className="justify-start gap-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Brands
-                </VibrantDropdownItem>
-                <VibrantDropdownItem
-                  href="/categories"
-                  active={pathname === '/categories'}
-                  fontWeight="normal"
-                  className="justify-start gap-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Categories
-                </VibrantDropdownItem>
+                  {mobileMenuOpen ? (
+                    <HugeiconsIcon icon={Cancel01Icon} size={16} />
+                  ) : (
+                    <Menu09DuotoneIcon size={16} strokeWidth={2} />
+                  )}
+                </span>
+              }
+            >
+              <div className="grid grid-cols-2 gap-1">
+                <div className="flex flex-col">
+                  <VibrantDropdownItem
+                    href="/products"
+                    active={pathname === '/products'}
+                    fontWeight="normal"
+                    className="justify-start gap-2"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Products
+                  </VibrantDropdownItem>
+                  <VibrantDropdownItem
+                    href="/brands"
+                    active={pathname === '/brands'}
+                    fontWeight="normal"
+                    className="justify-start gap-2"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Brands
+                  </VibrantDropdownItem>
+                  <VibrantDropdownItem
+                    href="/categories"
+                    active={pathname === '/categories'}
+                    fontWeight="normal"
+                    className="justify-start gap-2"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Categories
+                  </VibrantDropdownItem>
+                </div>
+                <div className="flex flex-col">
+                  <VibrantDropdownItem
+                    href="/about"
+                    active={pathname === '/about'}
+                    fontWeight="normal"
+                    className="justify-start gap-2"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    About Us
+                  </VibrantDropdownItem>
+                  <VibrantDropdownItem
+                    href="/orders"
+                    active={pathname === '/orders' || pathname?.startsWith('/orders/')}
+                    fontWeight="normal"
+                    className="justify-start gap-2"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    My Orders
+                  </VibrantDropdownItem>
+                  <VibrantDropdownItem
+                    href="/settings"
+                    active={pathname === '/settings' || pathname?.startsWith('/settings/')}
+                    fontWeight="normal"
+                    className="justify-start gap-2"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    Settings
+                  </VibrantDropdownItem>
+                </div>
               </div>
-              <div className="flex flex-col">
-                <VibrantDropdownItem
-                  href="/about"
-                  active={pathname === '/about'}
-                  fontWeight="normal"
-                  className="justify-start gap-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  About Us
-                </VibrantDropdownItem>
-                <VibrantDropdownItem
-                  href="/orders"
-                  active={pathname === '/orders' || pathname?.startsWith('/orders/')}
-                  fontWeight="normal"
-                  className="justify-start gap-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  My Orders
-                </VibrantDropdownItem>
-                <VibrantDropdownItem
-                  href="/settings"
-                  active={pathname === '/settings' || pathname?.startsWith('/settings/')}
-                  fontWeight="normal"
-                  className="justify-start gap-2"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Settings
-                </VibrantDropdownItem>
-              </div>
-            </div>
-          </VibrantDropdown>
+            </VibrantDropdown>
+          )}
 
           {/* Auth: Single Login button when signed out, Profile Dropdown when signed in */}
           {loading ? (
@@ -552,25 +567,27 @@ export default function Navbar() {
                   label="Signed in as"
                   value={user.email}
                 />
-                <div className="hidden lg:block">
-                  <VibrantDropdownItem
-                    href="/orders"
-                    active={pathname === '/orders'}
-                    fontWeight="normal"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    My Orders
-                  </VibrantDropdownItem>
-                  <VibrantDropdownItem
-                    href="/settings"
-                    active={pathname === '/settings' || pathname?.startsWith('/settings/')}
-                    fontWeight="normal"
-                    onClick={() => setDropdownOpen(false)}
-                  >
-                    Settings
-                  </VibrantDropdownItem>
-                  <VibrantDropdownSeparator />
-                </div>
+                {!isMobileNav && (
+                  <div>
+                    <VibrantDropdownItem
+                      href="/orders"
+                      active={pathname === '/orders'}
+                      fontWeight="normal"
+                      onClick={() => setDropdownOpen(false)}
+                    >
+                      My Orders
+                    </VibrantDropdownItem>
+                    <VibrantDropdownItem
+                      href="/settings"
+                      active={pathname === '/settings' || pathname?.startsWith('/settings/')}
+                      fontWeight="normal"
+                      onClick={() => setDropdownOpen(false)}
+                    >
+                      Settings
+                    </VibrantDropdownItem>
+                    <VibrantDropdownSeparator />
+                  </div>
+                )}
                 <VibrantDropdownItem
                   variant="destructive"
                   fontWeight="normal"

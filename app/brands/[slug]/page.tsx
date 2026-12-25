@@ -22,6 +22,7 @@ import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
 import type { Product } from '@/types/product'
+import { formatDisplayLabel } from '@/lib/utils'
 
 interface Brand {
   _id: string
@@ -147,7 +148,7 @@ export default async function BrandDetailPage({
             <span aria-hidden="true">/</span>
             <Link href="/brands" className="hover:text-foreground transition-colors">Brands</Link>
             <span aria-hidden="true">/</span>
-            <span className="text-foreground font-medium capitalize">{brand.name}</span>
+            <span className="text-foreground font-medium">{formatDisplayLabel(brand.name)}</span>
           </nav>
           <div className="md:hidden mb-5">
             <BackButtonLink
@@ -175,8 +176,8 @@ export default async function BrandDetailPage({
 
               <div className={brand.logo ? 'lg:col-span-8 lg:order-1 min-w-0' : 'lg:col-span-12 min-w-0'}>
                 <div className="flex flex-wrap items-baseline gap-2">
-                  <h1 className="text-2xl sm:text-3xl md:text-[34px] font-medium leading-[1.18] tracking-[-0.02em] text-neutral-950 capitalize">
-                    {brand.name}
+                  <h1 className="text-2xl sm:text-3xl md:text-[34px] font-medium leading-[1.18] tracking-[-0.02em] text-neutral-950">
+                    {formatDisplayLabel(brand.name)}
                   </h1>
                   <span className="text-xs sm:text-sm font-normal text-neutral-400 tabular-nums">
                     ({products.length})

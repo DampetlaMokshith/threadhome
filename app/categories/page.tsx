@@ -17,6 +17,7 @@ import {
 import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import { EmptyState } from '@/components/ui/empty-state'
+import { formatDisplayLabel } from '@/lib/utils'
 
 interface Category {
   _id: string
@@ -129,11 +130,11 @@ export default async function CategoriesPage() {
 
                   {/* Equal-Height Category Metadata & Kobbe-Style CTA */}
                   <div className="pt-3.5 px-1.5 pb-1 flex-1 flex flex-col gap-2">
-                    <h2 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 capitalize truncate group-hover:text-neutral-700 transition-colors">
-                      {category.name.trim()}
+                    <h2 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 truncate group-hover:text-neutral-700 transition-colors">
+                      {formatDisplayLabel(category.name)}
                     </h2>
                     <p className="text-xs sm:text-[13px] tracking-[0.008em] text-neutral-500 line-clamp-2 leading-[1.6] min-h-[2.6rem]">
-                      {category.description || `Browse ${category.name.trim()} appliances`}
+                      {category.description || `Browse ${formatDisplayLabel(category.name)} appliances`}
                     </p>
                     <div className="mt-auto pt-2">
                       <span className="inline-flex items-center gap-0.5 text-xs font-medium leading-tight whitespace-nowrap text-neutral-900">

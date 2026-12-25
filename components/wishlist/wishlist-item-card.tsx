@@ -17,6 +17,7 @@ import { getLoginUrl } from '@/lib/auth-redirect'
 import { TextMorph } from '@/components/ui/text-morph'
 import { toast } from 'sonner'
 import { sound } from '@/lib/sound'
+import { formatDisplayLabel } from '@/lib/utils'
 
 interface WishlistItemCardProps {
   product: Product
@@ -204,10 +205,10 @@ export function WishlistItemCard({
       {/* Open Editorial Metadata & Single Minimal Action Row */}
       <div className="pt-3.5 px-1.5 flex-1 flex flex-col gap-1.5">
         <div className="flex items-center justify-between gap-2 min-h-[16px]">
-          <p className="text-[11px] sm:text-xs font-medium tracking-[0.008em] text-neutral-500 capitalize truncate">
-            {product.brand?.name}
+          <p className="text-[11px] sm:text-xs font-medium tracking-[0.008em] text-neutral-500 truncate">
+            {formatDisplayLabel(product.brand?.name)}
             {product.brand?.name && product.category?.name ? ' · ' : ''}
-            {product.category?.name}
+            {formatDisplayLabel(product.category?.name)}
           </p>
 
           {product.averageRating > 0 && (

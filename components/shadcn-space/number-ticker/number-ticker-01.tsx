@@ -23,7 +23,7 @@ export function NumberTicker({
   locale = false,
   className,
 }: NumberTickerProps) {
-  const [value, setValue] = useState(start);
+  const [value, setValue] = useState(end);
   const [hasStarted, setHasStarted] = useState(false);
   const spanRef = useRef<HTMLSpanElement | null>(null);
   const startTimeRef = useRef<number | null>(null);
@@ -41,16 +41,17 @@ export function NumberTicker({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
+          setValue(start);
           setHasStarted(true);
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: 0.1 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [end]);
+  }, [start, end]);
 
   useEffect(() => {
     if (!hasStarted) return;

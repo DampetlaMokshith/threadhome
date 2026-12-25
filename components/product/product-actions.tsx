@@ -5,9 +5,20 @@ import { useRouter } from 'next/navigation'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   ArrowLeft01Icon,
+  Delete02Icon,
   FavouriteIcon,
   StarIcon,
 } from '@hugeicons/core-free-icons'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+import HoldButton from '@/components/HoldButton'
 import { Button } from '@/components/ui/button'
 import { QuantityStepperButton } from '@/components/ui/quantity-stepper-button'
 import { SwipeButton } from '@/components/ui/swipe-button'
@@ -86,6 +97,7 @@ export function ProductActions({
   const [isInCart, setIsInCart] = useState(false)
   const [cartItemQuantity, setCartItemQuantity] = useState<number>(0)
   const [isInWishlist, setIsInWishlist] = useState(false)
+  const [confirmWishlistRemoveOpen, setConfirmWishlistRemoveOpen] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const quantitySeqRef = useRef(0)
   const wishlistBusyRef = useRef(false)
@@ -296,56 +308,45 @@ export function ProductActions({
       return
     }
 
-    wishlistBusyRef.current = true
+    if (isInWishlist) {
+      setConfirmWishlistRemoveOpen(true)
+      return
+    }
 
-    if (!isInWishlist) {
-      sound.wishlist()
-      const mainImgEl = document.querySelector('[data-product-main-image="true"]')
-      if (mainImgEl && productImage) {
-        const rect = mainImgEl.getBoundingClientRect()
-        triggerFlight({
-          sourceRect: rect,
-          imageUrl: productImage,
-          productId,
-          title: productTitle,
-          target: 'wishlist',
-          sourceElement: mainImgEl,
-          objectFit: 'contain',
-        })
-      }
+    wishlistBusyRef.current = true
+    sound.wishlist()
+    const mainImgEl = document.querySelector('[data-product-main-image="true"]')
+    if (mainImgEl && productImage) {
+      const rect = mainImgEl.getBoundingClientRect()
+      triggerFlight({
+        sourceRect: rect,
+        imageUrl: productImage,
+        productId,
+        title: productTitle,
+        target: 'wishlist',
+        sourceElement: mainImgEl,
+        objectFit: 'contain',
+      })
     }
 
     setIsLoading(true)
 
     try {
-      if (isInWishlist) {
-        await removeFromWishlist(productId)
-        setIsInWishlist(false)
-        sound.tap()
-        toast.success('Removed from wishlist', {
-          description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} removed`,
-          action: {
-            label: 'View Wishlist',
-            onClick: () => { window.location.href = '/wishlist' },
-          },
-        })
-      } else {
-        await addToWishlist({
-          product_id: productId,
-          product_handle: productHandle,
-          title: productTitle,
-          price: price,
-          image: productImage
-        })
-        setIsInWishlist(true)
-        toast.success('Added to wishlist', {
-          description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} saved`,
-          action: {
-            label: 'View Wishlist',
-            onClick: () => { window.location.href = '/wishlist' },
-          },
-        })
-      }
+      await addToWishlist({
+        product_id: productId,
+        product_handle: productHandle,
+        title: productTitle,
+        price: price,
+        image: productImage
+      })
+      setIsInWishlist(true)
+      toast.success('Added to wishlist', {
+        description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} saved`,
+        action: {
+          label: 'View Wishlist',
+          onClick: () => { window.location.href = '/wishlist' },
+        },
+      })
 
       window.dispatchEvent(new Event('wishlistUpdated'))
     } catch (error) {
@@ -357,6 +358,51 @@ export function ProductActions({
       setIsLoading(false)
     }
   }
+
+  const confirmRemoveFromWishlist = async () => {
+    if (!productId || wishlistBusyRef.current) return
+
+    wishlistBusyRef.current = true
+    setIsLoading(true)
+    try {
+      await removeFromWishlist(productId)
+      setIsInWishlist(false)
+      setConfirmWishlistRemoveOpen(false)
+      sound.tap()
+      toast.success('Removed from wishlist', {
+        description: `${productTitle.length > 28 ? productTitle.slice(0, 28) + '...' : productTitle} removed`,
+        action: {
+          label: 'View Wishlist',
+          onClick: () => { window.location.href = '/wishlist' },
+        },
+      })
+      window.dispatchEvent(new Event('wishlistUpdated'))
+    } catch (error) {
+      console.error('Error removing from wishlist:', error)
+      const errorMessage = error instanceof Error ? error.message : 'Failed to remove from wishlist'
+      toast.error(errorMessage)
+    } finally {
+      wishlistBusyRef.current = false
+      setIsLoading(false)
+    }
+  }
+
+  const handleDoubleTapWishlistRef = useRef<() => void>(() => {})
+  handleDoubleTapWishlistRef.current = () => {
+    if (!isInWishlist) {
+      void handleWishlist()
+    } else {
+      sound.wishlist()
+    }
+  }
+
+  useEffect(() => {
+    const onDoubleTapLike = () => {
+      handleDoubleTapWishlistRef.current()
+    }
+    window.addEventListener('productDoubleTapWishlist', onDoubleTapLike)
+    return () => window.removeEventListener('productDoubleTapWishlist', onDoubleTapLike)
+  }, [])
 
   const handleMobileBack = () => {
     if (window.history.length > 1) {
@@ -698,6 +744,67 @@ export function ProductActions({
         )}
       </Accordion>
       </div>
+
+      {/* Confirmation Dialog for Wishlist Removal */}
+      <AlertDialog
+        open={confirmWishlistRemoveOpen}
+        onOpenChange={(open) => {
+          if (!open) setConfirmWishlistRemoveOpen(false)
+        }}
+      >
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader className="items-start text-left">
+            <AlertDialogTitle className="text-left">Remove from wishlist?</AlertDialogTitle>
+            <AlertDialogDescription className="text-left">
+              Do you want to remove{' '}
+              <span className="font-medium">
+                {productTitle.length > 40
+                  ? `${productTitle.substring(0, 40)}...`
+                  : productTitle}
+              </span>{' '}
+              from wishlist?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="grid grid-cols-2 gap-3 mt-4 w-full">
+            <AlertDialogCancel
+              onClick={() => setConfirmWishlistRemoveOpen(false)}
+              className="w-full rounded-[14px] border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-800 font-medium h-11 text-[15px] transition-colors"
+            >
+              Close
+            </AlertDialogCancel>
+            <HoldButton
+              doneLabel="Removed"
+              backgroundColor="#27272a"
+              fillColor="#ef4444"
+              textColor="#f5f5f5"
+              fillTextColor="#ffffff"
+              size="md"
+              radius={14}
+              fillDirection="right"
+              holdTime={2000}
+              releaseTime={200}
+              pressScale={0.97}
+              wave
+              waveAmplitude={6}
+              glow
+              resetAfter={1200}
+              icon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              doneIcon={<HugeiconsIcon icon={Delete02Icon} className="h-4 w-4" />}
+              onHold={() => {
+                setTimeout(() => {
+                  void confirmRemoveFromWishlist()
+                }, 350)
+              }}
+              onTap={() => {
+                toast.info('Press and hold to remove from wishlist')
+              }}
+              className="w-full"
+            >
+              Hold to remove
+            </HoldButton>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

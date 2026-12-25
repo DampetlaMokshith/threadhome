@@ -16,6 +16,7 @@ import { ButtonWithIconDemo } from '@/components/shadcn-space/button/button-01'
 import { fetchSanity } from '@/sanity/lib/fetch'
 import { toast } from 'sonner'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
+import { formatDisplayLabel } from '@/lib/utils'
 
 interface Brand {
   _id?: string
@@ -39,13 +40,7 @@ interface FooterProps {
   showProductCatalog?: boolean
 }
 
-const DEFAULT_PRODUCTS = [
-  { title: 'Neo QLED 4K Smart TV', slug: 'samsung-neo-qled-4k' },
-  { title: 'OLED C3 4K TV', slug: 'lg-oled-c3-4k' },
-  { title: 'Bravia XR Series', slug: 'sony-bravia-xr' },
-  { title: 'InstaView Refrigerator', slug: 'lg-instaview' },
-  { title: 'Purifier Hot+Cool', slug: 'dyson-purifier-hot-cool' },
-]
+const DEFAULT_PRODUCTS: Product[] = []
 
 const DEFAULT_CATEGORIES = [
   { name: 'Television', slug: 'television' },
@@ -56,9 +51,6 @@ const DEFAULT_CATEGORIES = [
 const DEFAULT_BRANDS = [
   { name: 'Samsung', slug: 'samsung' },
   { name: 'LG', slug: 'lg' },
-  { name: 'Sony', slug: 'sony' },
-  { name: 'Dyson', slug: 'dyson' },
-  { name: 'Philips', slug: 'philips' },
 ]
 
 export default function Footer({ showProductCatalog = false }: FooterProps) {
@@ -68,8 +60,17 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
   const [brands, setBrands] = useState<Brand[]>([])
   const [categories, setCategories] = useState<Category[]>([])
   const [products, setProducts] = useState<Product[]>([])
+  const [isMobileViewport, setIsMobileViewport] = useState(false)
   const [canvasNearViewport, setCanvasNearViewport] = useState(false)
   const canvasSentinelRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const sync = () => setIsMobileViewport(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   useEffect(() => {
     if (!showProductCatalog || canvasNearViewport) return
@@ -323,7 +324,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                         href={`/brands/${getSlugString(brand.slug)}`}
                         className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
                       >
-                        {brand.name}
+                        {formatDisplayLabel(brand.name)}
                       </Link>
                     </li>
                   ))}
@@ -341,7 +342,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                         href={`/categories/${getSlugString(category.slug)}`}
                         className="text-muted-foreground hover:text-foreground text-xs sm:text-sm font-normal transition-colors block py-0.5"
                       >
-                        {category.name}
+                        {formatDisplayLabel(category.name)}
                       </Link>
                     </li>
                   ))}
@@ -349,7 +350,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
               </div>
             )
 
-            const productCol = (
+            const productCol = displayProducts.length > 0 ? (
               <div className="lg:col-span-2">
                 <p className="text-foreground text-xs sm:text-sm font-medium tracking-normal mb-3.5 sm:mb-4">Product</p>
                 <ul className="space-y-2 sm:space-y-1.5">
@@ -365,7 +366,7 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
                   ))}
                 </ul>
               </div>
-            )
+            ) : null
 
             const connectCol = (
               <div className="lg:col-span-2">
@@ -395,38 +396,36 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
               </div>
             )
 
-            return (
-              <>
-                {/* Mobile (< sm): 2 independent flex columns so Category/Connect never stretch to Product height */}
-                <div className="sm:hidden space-y-8">
-                  <div>
-                    <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
+            return isMobileViewport ? (
+              /* Mobile (< sm): 2 independent flex columns so Category/Connect never stretch to Product height */
+              <div className="space-y-8">
+                <div>
+                  <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
+                </div>
+                <div className="grid grid-cols-2 gap-x-8 items-start">
+                  <div className="flex flex-col gap-8 min-w-0">
+                    {companyCol}
+                    {categoryCol}
+                    {connectCol}
                   </div>
-                  <div className="grid grid-cols-2 gap-x-8 items-start">
-                    <div className="flex flex-col gap-8 min-w-0">
-                      {companyCol}
-                      {categoryCol}
-                      {connectCol}
-                    </div>
-                    <div className="flex flex-col gap-8 min-w-0">
-                      {brandCol}
-                      {productCol}
-                    </div>
+                  <div className="flex flex-col gap-8 min-w-0">
+                    {brandCol}
+                    {productCol}
                   </div>
                 </div>
-
-                {/* Desktop & Tablet (sm+): unchanged 3/12-column grid */}
-                <div className="hidden sm:grid gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12">
-                  <div className="sm:col-span-3 lg:col-span-2 mb-2 lg:mb-0">
-                    <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
-                  </div>
-                  {companyCol}
-                  {brandCol}
-                  {categoryCol}
-                  {productCol}
-                  {connectCol}
+              </div>
+            ) : (
+              /* Desktop & Tablet (sm+): single 3/12-column grid in DOM */
+              <div className="grid gap-x-8 gap-y-10 sm:grid-cols-3 lg:grid-cols-12">
+                <div className="sm:col-span-3 lg:col-span-2 mb-2 lg:mb-0">
+                  <VibrantBrandLogo variant="standalone" iconSize={32} showLabel={false} />
                 </div>
-              </>
+                {companyCol}
+                {brandCol}
+                {categoryCol}
+                {productCol}
+                {connectCol}
+              </div>
             )
           })()}
         </div>

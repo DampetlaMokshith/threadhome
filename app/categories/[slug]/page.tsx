@@ -22,6 +22,7 @@ import Navbar from '@/components/layout/navbar'
 import Footer from '@/components/layout/footer'
 import ProductCard from '@/components/product/product-card'
 import type { Product } from '@/types/product'
+import { formatDisplayLabel } from '@/lib/utils'
 
 interface Category {
   _id: string
@@ -140,7 +141,7 @@ export default async function CategoryDetailPage({
             <span aria-hidden="true">/</span>
             <Link href="/categories" className="hover:text-foreground transition-colors">Categories</Link>
             <span aria-hidden="true">/</span>
-            <span className="text-foreground font-medium capitalize">{displayName}</span>
+            <span className="text-foreground font-medium">{formatDisplayLabel(displayName)}</span>
           </nav>
           <div className="md:hidden mb-5">
             <BackButtonLink

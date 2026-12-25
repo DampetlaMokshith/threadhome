@@ -30,7 +30,7 @@ import { TextMorph } from '@/components/ui/text-morph'
 import { getSanityImageUrl } from '@/lib/sanity-image-helper'
 import { sound } from '@/lib/sound'
 import { useSharedHoverIndicator } from '@/lib/use-shared-hover-indicator'
-import { cn } from '@/lib/utils'
+import { cn, formatDisplayLabel } from '@/lib/utils'
 import type { Product } from '@/types/product'
 
 export interface HomeCategory {
@@ -214,7 +214,7 @@ const HOME_REVIEWS = [
     city: 'Bengaluru',
     product: 'Samsung 55" Neo QLED 4K',
     quote:
-      'Used Hob AI to check glare handling for a south-facing living room before ordering. Delivered to Indiranagar in 48 hours with the GST invoice ready in my account.',
+      'Used ThreadHome’s Ask Hob AI to check glare handling for a south-facing living room before ordering. Delivered to Indiranagar in 48 hours with the GST invoice ready in my account.',
   },
   {
     initials: 'VM',
@@ -483,13 +483,13 @@ export function FeaturedProductsSection({
                       sound.tap()
                       setSelectedSlug(cat.slug.current)
                     }}
-                    className={`relative shrink-0 min-h-[34px] px-4 rounded-full text-xs sm:text-sm font-medium capitalize transition-colors cursor-pointer focus-visible:outline-none ${
+                    className={`relative shrink-0 min-h-[34px] px-4 rounded-full text-xs sm:text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none ${
                       active
                         ? 'z-[2] bg-[#27272a] text-[#f5f5f5] shadow-xs'
                         : 'z-[1] text-neutral-600 hover:text-black focus-visible:text-black [@media(hover:hover)_and_(pointer:fine)]:hover:bg-transparent hover:bg-white/60'
                     }`}
                   >
-                    {cat.name}
+                    {formatDisplayLabel(cat.name)}
                   </button>
                 )
               })}
@@ -559,11 +559,11 @@ export function FeaturedProductsSection({
                     </div>
 
                     <div className="pt-3.5 px-1.5 pb-1 flex-1 flex flex-col gap-2">
-                      <h4 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 capitalize truncate group-hover:text-neutral-700 transition-colors">
-                        {category.name.trim()}
+                      <h4 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 truncate group-hover:text-neutral-700 transition-colors">
+                        {formatDisplayLabel(category.name)}
                       </h4>
                       <p className="text-xs sm:text-[13px] tracking-[0.008em] text-neutral-500 line-clamp-2 leading-[1.6] min-h-[2.6rem]">
-                        {category.description || `Browse ${category.name.trim()} appliances`}
+                        {category.description || `Browse ${formatDisplayLabel(category.name)} appliances`}
                       </p>
                       <div className="mt-auto pt-2">
                         <span className="inline-flex items-center gap-0.5 text-xs font-medium leading-tight whitespace-nowrap text-neutral-900">
@@ -660,11 +660,11 @@ export function FeaturedProductsSection({
                     </div>
 
                     <div className="pt-3.5 px-1.5 pb-1 flex-1 flex flex-col gap-2">
-                      <h4 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 capitalize truncate group-hover:text-neutral-700 transition-colors">
-                        {brand.name}
+                      <h4 className="text-[16px] sm:text-[17px] font-medium leading-[1.4] tracking-[0.006em] text-neutral-950 truncate group-hover:text-neutral-700 transition-colors">
+                        {formatDisplayLabel(brand.name)}
                       </h4>
                       <p className="text-xs sm:text-[13px] tracking-[0.008em] text-neutral-500 line-clamp-2 leading-[1.6] min-h-[2.6rem]">
-                        {brand.description || `Explore ${brand.name} home appliances`}
+                        {brand.description || `Explore ${formatDisplayLabel(brand.name)} home appliances`}
                       </p>
                       <div className="mt-auto pt-2">
                         <span className="inline-flex items-center gap-0.5 text-xs font-medium leading-tight whitespace-nowrap text-neutral-900">

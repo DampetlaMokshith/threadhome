@@ -2,12 +2,13 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
-import { motion, animate, useMotionValue } from 'framer-motion'
+import { motion, animate, useMotionValue, AnimatePresence } from 'framer-motion'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
   Cancel01Icon,
   ChevronLeftIcon,
   ChevronRightIcon,
+  FavouriteIcon,
   RotateLeft01Icon,
   SearchAddIcon,
   SearchMinusIcon,
@@ -41,12 +42,16 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
   const [isMobile, setIsMobile] = useState(false)
   const [zoomOpen, setZoomOpen] = useState(false)
   const [zoomScale, setZoomScale] = useState(1)
+  const [heartBurstKey, setHeartBurstKey] = useState(0)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const thumbnailsRef = useRef<HTMLDivElement | null>(null)
   const trackIndexRef = useRef<number>(totalImages > 1 ? 1 : 0)
   const hasInitializedRef = useRef(false)
   const didDragRef = useRef(false)
   const skipNextAnimateRef = useRef(false)
+  const lastTapTimeRef = useRef(0)
+  const singleTapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const heartBurstTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const pinchStartDistRef = useRef<number | null>(null)
   const pinchStartScaleRef = useRef<number>(1)
   const zoomSwipeStartRef = useRef<{ x: number; y: number } | null>(null)
@@ -79,6 +84,13 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
       window.removeEventListener('keydown', handleEsc)
     }
   }, [zoomOpen])
+
+  useEffect(() => {
+    return () => {
+      if (singleTapTimerRef.current) clearTimeout(singleTapTimerRef.current)
+      if (heartBurstTimerRef.current) clearTimeout(heartBurstTimerRef.current)
+    }
+  }, [])
 
   const rebaseIfAtClone = useCallback(() => {
     if (totalImages <= 1 || !containerRef.current) return trackIndexRef.current
@@ -202,8 +214,9 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
 
       const controls = animate(x, targetX, {
         type: 'spring',
-        stiffness: 300,
-        damping: 30,
+        stiffness: 340,
+        damping: 32,
+        mass: 0.85,
         onComplete: () => {
           if (totalImages <= 1 || !containerRef.current) return
           const w = containerRef.current.offsetWidth || 1
@@ -291,9 +304,14 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
             <motion.div
               className="flex h-full touch-pan-y"
               drag="x"
-              dragElastic={0.2}
+              dragElastic={0.18}
               dragMomentum={false}
               onDragStart={() => {
+                if (singleTapTimerRef.current) {
+                  clearTimeout(singleTapTimerRef.current)
+                  singleTapTimerRef.current = null
+                }
+                lastTapTimeRef.current = 0
                 const rebased = rebaseIfAtClone()
                 if (rebased !== trackIndex) {
                   skipNextAnimateRef.current = true
@@ -314,9 +332,9 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 const velocity = info.velocity.x
 
                 let step = 0
-                if (Math.abs(velocity) > 500) {
+                if (Math.abs(velocity) > 320) {
                   step = velocity > 0 ? -1 : 1
-                } else if (Math.abs(offset) > containerWidth * 0.25) {
+                } else if (Math.abs(offset) > containerWidth * 0.18) {
                   step = offset > 0 ? -1 : 1
                 }
 
@@ -327,9 +345,27 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                 }
               }}
               onClick={() => {
-                if (isMobile && !didDragRef.current) {
-                  setZoomScale(1)
-                  setZoomOpen(true)
+                if (!isMobile || didDragRef.current) return
+                const now = Date.now()
+                if (now - lastTapTimeRef.current < 280) {
+                  if (singleTapTimerRef.current) {
+                    clearTimeout(singleTapTimerRef.current)
+                    singleTapTimerRef.current = null
+                  }
+                  lastTapTimeRef.current = 0
+                  setHeartBurstKey((k) => k + 1)
+                  if (heartBurstTimerRef.current) clearTimeout(heartBurstTimerRef.current)
+                  heartBurstTimerRef.current = setTimeout(() => {
+                    setHeartBurstKey(0)
+                  }, 700)
+                  window.dispatchEvent(new CustomEvent('productDoubleTapWishlist'))
+                } else {
+                  lastTapTimeRef.current = now
+                  singleTapTimerRef.current = setTimeout(() => {
+                    singleTapTimerRef.current = null
+                    setZoomScale(1)
+                    setZoomOpen(true)
+                  }, 280)
                 }
               }}
               style={{ x }}
@@ -361,6 +397,32 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
               })}
             </motion.div>
           </Lens>
+
+          {/* Mobile-Only Double-Tap Heart Burst */}
+          <AnimatePresence>
+            {isMobile && heartBurstKey > 0 && (
+              <motion.div
+                key={heartBurstKey}
+                initial={{ opacity: 0, scale: 0.65 }}
+                animate={{ opacity: 1, scale: 2.15 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 420,
+                  damping: 22,
+                }}
+                className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center sm:hidden"
+                aria-hidden="true"
+              >
+                <div className="size-16  flex items-center justify-center">
+                  <HugeiconsIcon
+                    icon={FavouriteIcon}
+                    className="size-8 fill-[#e11d48] text-[#e11d48]"
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         {/* Dot Indicators — mobile only, hidden on sm+ where thumbnails are sufficient */}
