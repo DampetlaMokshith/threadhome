@@ -124,9 +124,9 @@ export function AuthSplitShell({
           alt="ThreadHome coastal home illustration"
           fill
           priority
+          quality={80}
           sizes="40vw"
           className="object-cover object-[24%_bottom] select-none pointer-events-none"
-          unoptimized
         />
 
         {/* Subtle bottom dark gradient overlay so editorial quote stays legible */}

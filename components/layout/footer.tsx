@@ -441,8 +441,9 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
             alt="ThreadHome Village"
             width={2560}
             height={853}
-            sizes="100vw"
-            loading="lazy"
+            quality={80}
+            sizes="(max-width: 1920px) 100vw, 1920px"
+            loading="eager"
             className="pointer-events-none w-full h-full object-cover object-bottom select-none"
           />
           <Image
@@ -450,8 +451,9 @@ export default function Footer({ showProductCatalog = false }: FooterProps) {
             alt="Boat"
             width={290}
             height={94}
+            quality={80}
             sizes="(max-width: 640px) 160px, 290px"
-            loading="lazy"
+            loading="eager"
             className="footer-boat pointer-events-none absolute select-none"
           />
         </div>
