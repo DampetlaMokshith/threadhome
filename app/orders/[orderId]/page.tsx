@@ -146,7 +146,7 @@ export default function OrderDetailPage({ params }: { params: Promise<{ orderId:
         setOrder(orderData)
         setCurrentUser(authResult.data?.user ?? null)
       } catch (error) {
-        console.error('Error loading order:', error)
+        if (process.env.NODE_ENV === 'development') console.error('Error loading order:', error)
       } finally {
         setIsLoading(false)
       }

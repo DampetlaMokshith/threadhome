@@ -275,7 +275,7 @@ export function ProductActions({
       })
       return true
     } catch (error) {
-      console.error('Error adding to cart:', error)
+      if (process.env.NODE_ENV === 'development') console.error('Error adding to cart:', error)
       sound.error()
       const errorMessage = error instanceof Error ? error.message : 'Failed to add to cart'
       toast.error(errorMessage)
@@ -350,7 +350,7 @@ export function ProductActions({
 
       window.dispatchEvent(new Event('wishlistUpdated'))
     } catch (error) {
-      console.error('Error updating wishlist:', error)
+      if (process.env.NODE_ENV === 'development') console.error('Error updating wishlist:', error)
       const errorMessage = error instanceof Error ? error.message : 'Failed to update wishlist'
       toast.error(errorMessage)
     } finally {
@@ -378,7 +378,7 @@ export function ProductActions({
       })
       window.dispatchEvent(new Event('wishlistUpdated'))
     } catch (error) {
-      console.error('Error removing from wishlist:', error)
+      if (process.env.NODE_ENV === 'development') console.error('Error removing from wishlist:', error)
       const errorMessage = error instanceof Error ? error.message : 'Failed to remove from wishlist'
       toast.error(errorMessage)
     } finally {

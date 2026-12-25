@@ -154,7 +154,7 @@ export function WriteReviewDialog({
       onOpenChange(false)
       router.refresh()
     } catch (error) {
-      console.error('Error submitting review:', error)
+      if (process.env.NODE_ENV === 'development') console.error('Error submitting review:', error)
       toast.error('Failed to submit review', {
         description: error instanceof Error ? error.message : 'Please try again later.',
       })

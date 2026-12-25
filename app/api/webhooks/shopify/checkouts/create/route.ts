@@ -17,10 +17,7 @@ export async function POST(request: NextRequest) {
 
     if (checkoutData.email) {
       const supabase = await getServerSupabaseClient()
-      const userId = await findPublicUserByEmail(checkoutData.email, supabase)
-      if (userId) {
-        console.log('[Shopify Checkout/Create] Matched user:', userId)
-      }
+      await findPublicUserByEmail(checkoutData.email, supabase)
     }
 
     return NextResponse.json({

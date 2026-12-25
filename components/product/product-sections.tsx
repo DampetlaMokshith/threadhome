@@ -355,7 +355,7 @@ export function ProductSections({ product, productImage }: ProductSectionsProps)
       })
       router.refresh()
     } catch (error) {
-      console.error('Error deleting review:', error)
+      if (process.env.NODE_ENV === 'development') console.error('Error deleting review:', error)
       toast.error('Failed to delete review', {
         description: error instanceof Error ? error.message : 'Please try again later.',
       })

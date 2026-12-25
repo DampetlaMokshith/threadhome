@@ -388,8 +388,7 @@ export function ProductImageCarousel({ images, productTitle }: ProductImageCarou
                       className="max-w-full max-h-full object-contain select-none pointer-events-none"
                       draggable={false}
                       priority={extIdx === 1 || (totalImages <= 1 && extIdx === 0)}
-                      fetchPriority={extIdx === 1 || (totalImages <= 1 && extIdx === 0) ? 'high' : undefined}
-                      loading="eager"
+                      loading={extIdx === 1 || (totalImages <= 1 && extIdx === 0) ? undefined : 'eager'}
                       decoding={extIdx <= 1 ? 'sync' : 'async'}
                     />
                   </div>

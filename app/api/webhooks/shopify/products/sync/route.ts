@@ -83,9 +83,6 @@ export async function POST(request: NextRequest) {
     }
 
     const shopifyProduct = JSON.parse(body)
-    const topic = request.headers.get('x-shopify-topic')
-
-    console.log(`[Shopify Webhook] ${topic} - Product ID: ${shopifyProduct.id}`)
 
     // Transform and sync to Sanity
     if (!process.env.SANITY_API_WRITE_TOKEN) {
@@ -99,8 +96,6 @@ export async function POST(request: NextRequest) {
 
     // Create or update in Sanity
     await sanityWriteClient.createOrReplace(sanityProduct)
-
-    console.log(`[Sanity] Synced product: ${sanityProduct.title}`)
 
     return NextResponse.json({
       success: true,

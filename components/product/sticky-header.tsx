@@ -118,7 +118,7 @@ export function StickyHeader({
       toast.success('Added to cart')
       router.push('/cart')
     } catch (error) {
-      console.error('Error adding to cart:', error)
+      if (process.env.NODE_ENV === 'development') console.error('Error adding to cart:', error)
       toast.error('Failed to add to cart')
     }
   }

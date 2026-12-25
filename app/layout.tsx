@@ -9,6 +9,7 @@ import { WishlistFlightProvider } from "@/components/wishlist/wishlist-flight-pr
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SmoothScrollProvider } from "@/components/smooth-scroll-provider";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { ConsoleBanner } from "@/components/layout/console-banner";
 import { CORE_KEYWORDS, DEFAULT_OG_IMAGE, getSiteUrl, SITE_NAME } from "@/lib/seo";
 
 const switzer = localFont({
@@ -143,6 +144,7 @@ export default function RootLayout({
               <WishlistFlightProvider>
                 <TooltipProvider delayDuration={200} skipDelayDuration={300}>
                   <SmoothScrollProvider />
+                  <ConsoleBanner />
                   {children}
                   <Toaster />
                   <SpeedInsights />

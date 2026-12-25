@@ -242,6 +242,7 @@ export const MediaBetweenText = forwardRef<
                 src={mediaUrl}
                 alt={alt || `${firstText} ${secondText}`}
                 fill
+                sizes="(max-width: 768px) 100vw, 480px"
                 className={cn("object-cover", mediaClassName)}
               />
             </div>
